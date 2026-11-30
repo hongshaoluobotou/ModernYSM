@@ -24,7 +24,7 @@
 
 | 模组 | 适配情况／限制 | 获取链接 |
 |---|---|---|
-| Touhou Little Maid | Fabric / NeoForge 已接入女仆模型、纹理、动画、预览与轮盘；TLM 无 Forge 版。需配套分支，上游包不保证可替代 | [配套 Releases](https://github.com/hongshaoluobotou/TouhouLittleMaid/releases) · [分支源码](https://github.com/hongshaoluobotou/TouhouLittleMaid) |
+| Touhou Little Maid | Fabric / NeoForge 已接入女仆模型、纹理、动画、预览与轮盘；TLM 无 Forge 版。 | [配套 Releases](https://github.com/hongshaoluobotou/TouhouLittleMaid/releases) · [分支源码](https://github.com/hongshaoluobotou/TouhouLittleMaid) |
 | Iris | 已有兼容回退；部分半透明模型改为镂空显示，可能丢失渐变透明 | [Modrinth](https://modrinth.com/mod/iris) · [源码](https://github.com/IrisShaders/Iris) |
 | Sodium | 不作全组合兼容承诺；使用光影时同时核对 Iris 及前置 | [Modrinth](https://modrinth.com/mod/sodium) · [源码](https://github.com/CaffeineMC/sodium) |
 | Freecam | 已处理游离相机与身体判定，不代表所有版本已完整验证 | [Modrinth](https://modrinth.com/mod/freecam) · [源码](https://github.com/MinecraftFreecam/Freecam) |
@@ -51,6 +51,25 @@
 | Oculus | 旧光影联动未恢复，当前路线为 Iris | [Modrinth](https://modrinth.com/mod/oculus) · [源码](https://github.com/Asek3/Oculus) |
 | OptiFine | 旧光影联动未恢复；不提供公开完整源码 | [官方下载](https://optifine.net/downloads) · [官网](https://optifine.net/home) |
 | PatPat | YSM 自绘女仆摸头未接入，不能沿用 TLM 的适配结论 | [Modrinth](https://modrinth.com/mod/patpat) · [源码](https://github.com/LopyMine/PatPat) |
+
+<details>
+<summary><strong>Fabric：Carpet 系列适配</strong>（专门实机适配的）</summary>
+
+已针对以下 Carpet 系列模组进行专门适配与冲突规避。用户已在 Minecraft 26.3 的 Fabric 环境中，将 ModernYSM、TLM 与这些模组共同使用并完成测试，**未发现问题**。测试结论对应下列版本组合。清单仅统计启用的 `.jar`，不包含 `.old`、`.disabled` 等停用文件。
+
+- **Carpet** `26.3+v260915`：[源码／发布](https://github.com/gnembon/fabric-carpet)；**CarpetGUI** `2.0.0`：[源码／发布](https://github.com/hotpad100c/carpetgui)。
+- **TIS Addition** `1.84.0`：[源码／发布](https://github.com/TISUnion/Carpet-TIS-Addition) · [官网](https://carpet.tis.world)；**AMS Addition** `26.3`：[源码／发布](https://github.com/Minecraft-AMS/Carpet-AMS-Addition) · [官网](https://minecraft-ams.github.io/carpetamsaddition/)。
+- **GUGU Addition** `1.1.3`：[Modrinth](https://modrinth.com/mod/carpet-gugu-addition) · [源码](https://github.com/DaCong114514qwq/Carpet-GUGU-Addition)；**Gugle Carpet Addition** `2.12.8+build.97`（包装版）：[项目](https://github.com/Gu-ZT/gugle-carpet-addition) · [包装器源码](https://github.com/Cjsah/ModWrapper)。
+- **Ayaka Addition** `0.24.0`：[源码／发布](https://github.com/AyakaCraft/Carpet-Ayaka-Addition)；**Extra Extras** `26.3-1.4.2`：[源码／发布](https://github.com/Thedustbustr/Carpet-Extra-Extras)。
+- **Ice Addition** `3.6.3`：[源码／发布](https://github.com/Ice2974/Carpet-Ice-Addition)；**IGNY Addition** `1.21.1`：[源码／发布](https://github.com/liuyuexiaoyu1/Carpet-Igny-Addition)。
+- **Org Addition** `1.46.0`：[源码／发布](https://github.com/fcsailboat/Carpet-Org-Addition)；**PRY Addition** `1.3.1`：[源码／发布](https://github.com/brokeyuan/Carpet-PRY-Addition)。
+- **ROF Addition** `1.6.4.1`：[源码／发布](https://github.com/Melationin/ROF-Carpet-Addition)；**REMS Addition** `1.3.33`：[源码／发布](https://github.com/Hure-herd/REMS-Carpet-Addition)。
+- **Crystal Carpet Addition** `1.15.0+mc26.3`：[Modrinth](https://modrinth.com/mod/crystalcarpetaddition) · [源码](https://github.com/Crystal0404/CrystalCarpetAddition)；**Aji Addition** `2.3.0`：[Modrinth](https://modrinth.com/mod/carpet-aji-addition) · [源码](https://github.com/aji110905/Carpet-Aji-Addition)。
+- **FGA Addition** `1.7.1`：[源码／发布](https://github.com/halfkite/Carpet-FGA-Addition)。
+
+以上均为 **MC 26.3 构建**，部分模组自身版本号与 Minecraft 版本不同；下载时请查看对应发布说明。
+
+</details>
 
 ## 一些摘要
 
