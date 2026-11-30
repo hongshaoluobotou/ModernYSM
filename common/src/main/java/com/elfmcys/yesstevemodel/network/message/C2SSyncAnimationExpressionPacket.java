@@ -15,6 +15,9 @@ public class C2SSyncAnimationExpressionPacket {
     }
 
     public static void encode(C2SSyncAnimationExpressionPacket message, FriendlyByteBuf buf) {
+        if (message.floatData.size() > 255) {
+            throw new IllegalArgumentException("Too many animation expression arguments");
+        }
         buf.writeByte(message.floatData.size());
         for (Float floatDatum : message.floatData) {
             buf.writeFloat(floatDatum);
@@ -22,7 +25,7 @@ public class C2SSyncAnimationExpressionPacket {
     }
 
     public static C2SSyncAnimationExpressionPacket decode(FriendlyByteBuf buf) {
-        int size = buf.readByte();
+        int size = buf.readUnsignedByte();
         FloatArrayList floatArrayList = new FloatArrayList(size);
         for (int i = 0; i < size; i++) {
             floatArrayList.add(buf.readFloat());

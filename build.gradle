@@ -5,12 +5,22 @@ plugins {
 }
 
 repositories {
+	// ImageStream 已固化进仓库（libs/maven，来源与更新方式见该目录内的 pom 注释）。
+	// 它原本是 jitpack 的 -SNAPSHOT（changing module）：超过 24 小时每次构建都要向
+	// jitpack 发 HEAD 校验，网络抖动/超时会让 configure 阶段直接失败（只有 --offline 能过）。
+	// 改为本地固定版本后，构建不再依赖 jitpack 的可用性。
+	maven {
+		name = "YSMBundled"
+		url = rootProject.file('libs/maven')
+		content {
+			includeGroup "com.github.TartaricAlkaline"
+		}
+	}
 	maven {
 		name = "JitPack"
 		url = "https://jitpack.io"
 		content {
 			includeGroup "com.github.OpenYSM"
-			includeGroup "com.github.TartaricAlkaline"
 		}
 	}
 	maven {
@@ -28,12 +38,19 @@ repositories {
 
 subprojects {
 	repositories {
+		// 见根工程 repositories 的说明：ImageStream 已本地固化，不再走 jitpack 快照。
+		maven {
+			name = "YSMBundled"
+			url = rootProject.file('libs/maven')
+			content {
+				includeGroup "com.github.TartaricAlkaline"
+			}
+		}
 		maven {
 			name = "JitPack"
 			url = "https://jitpack.io"
 			content {
 				includeGroup "com.github.OpenYSM"
-				includeGroup "com.github.TartaricAlkaline"
 			}
 		}
 		maven {

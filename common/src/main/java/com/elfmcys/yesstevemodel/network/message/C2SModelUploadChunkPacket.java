@@ -14,7 +14,7 @@ public record C2SModelUploadChunkPacket(long uploadId, int offset, byte[] data) 
     }
 
     public static C2SModelUploadChunkPacket decode(FriendlyByteBuf buf) {
-        return new C2SModelUploadChunkPacket(buf.readVarLong(), buf.readVarInt(), buf.readByteArray());
+        return new C2SModelUploadChunkPacket(buf.readVarLong(), buf.readVarInt(), buf.readByteArray(ServerModelUploadManager.CHUNK_SIZE));
     }
 
     public static void handle(C2SModelUploadChunkPacket message, PacketContext ctx) {

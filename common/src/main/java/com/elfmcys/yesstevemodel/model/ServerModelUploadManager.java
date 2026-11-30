@@ -117,10 +117,16 @@ public final class ServerModelUploadManager {
         if (session == null || !session.is(player)) {
             return;
         }
-        if (offset < 0 || offset + data.length > session.totalBytes) {
+        if (!isValidChunk(session.totalBytes, offset, data.length)) {
             return;
         }
         session.receive(offset, data);
+    }
+
+    /** 只接受协议约定的完整片段（最后一片可较短），用减法避免 offset 加法溢出。 */
+    static boolean isValidChunk(int totalBytes, int offset, int length) {
+        return offset >= 0 && offset < totalBytes && offset % CHUNK_SIZE == 0
+                && length == Math.min(CHUNK_SIZE, totalBytes - offset);
     }
 
     public static void onFinish(ServerPlayer player, long uploadId) {

@@ -113,6 +113,7 @@ public final class ClientPlayerJoinNotification {
     }
 
     private static void onPlayerQuit(LocalPlayer player) {
+        com.elfmcys.yesstevemodel.client.upload.ModelUploadSession.onDisconnect();
         handshakeProbeIndex = -1;
         sessionId++;
         if (notified) {

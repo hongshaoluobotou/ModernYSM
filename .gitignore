@@ -89,6 +89,8 @@ fabric.properties
 # FG7 的 dev 运行目录（Slime Launcher 用 runs/main/{client,server}）
 **/runs/
 /logs/
+/fabric/logs/
+/.ci/
 !src/**/build/
 
 # Ignore Gradle GUI config

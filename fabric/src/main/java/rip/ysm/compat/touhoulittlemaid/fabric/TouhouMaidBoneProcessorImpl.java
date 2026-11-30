@@ -2,6 +2,7 @@ package rip.ysm.compat.touhoulittlemaid.fabric;
 
 import com.elfmcys.yesstevemodel.geckolib3.geo.animated.AnimatedGeoBone;
 import com.elfmcys.yesstevemodel.geckolib3.geo.animated.AnimatedGeoModel;
+import com.elfmcys.yesstevemodel.client.compat.touhoulittlemaid.TouhouMaidBoneProcessor;
 
 public final class TouhouMaidBoneProcessorImpl {
 
@@ -9,10 +10,10 @@ public final class TouhouMaidBoneProcessorImpl {
     }
 
     public static Object createLocationBone(AnimatedGeoBone bone) {
-        return null;
+        return TouhouMaidBoneProcessor.createLocationBone(bone);
     }
 
     public static Object createLocationModel(AnimatedGeoModel model) {
-        return null;
+        return TouhouMaidBoneProcessor.createLocationModel(model);
     }
 }

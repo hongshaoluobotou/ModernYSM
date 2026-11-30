@@ -9,6 +9,7 @@ import com.elfmcys.yesstevemodel.util.data.OrderedStringMap;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.TamableAnimal;
 import org.apache.commons.lang3.StringUtils;
 import rip.ysm.api.network.PacketContext;
 
@@ -63,9 +64,15 @@ public class C2SPlayAnimationPacket {
     }
 
     private static void handleCapability(C2SPlayAnimationPacket message, ServerPlayer sender) {
+        if (message.animationIndex < -1) {
+            return;
+        }
         if (message.entityId != -1) {
             Entity entity = sender.level().getEntity(message.entityId);
             if (TouhouMaidCompat.isMaidEntity(entity)) {
+                if (!(entity instanceof TamableAnimal tameable) || !tameable.isOwnedBy(sender)) {
+                    return;
+                }
                 TouhouMaidCompat.registerAnimationRoulette(entity, message.category, message.animationIndex);
                 return;
             }

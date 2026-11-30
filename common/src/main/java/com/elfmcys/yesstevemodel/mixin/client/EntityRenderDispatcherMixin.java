@@ -6,6 +6,7 @@ import com.elfmcys.yesstevemodel.client.renderer.CustomFishingHookRenderer;
 import com.elfmcys.yesstevemodel.client.renderer.CustomProjectileRenderer;
 import com.elfmcys.yesstevemodel.client.renderer.CustomVehicleRenderer;
 import com.elfmcys.yesstevemodel.client.renderer.GeoBufferSource;
+import com.elfmcys.yesstevemodel.client.renderer.MaidRenderBridge;
 import com.elfmcys.yesstevemodel.config.GeneralConfig;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -34,6 +35,8 @@ import java.util.Map;
  * {@code renderer.submit(state, poseStack, collector, camera)} 调用：
  * <ul>
  *   <li>玩家：命中 YSM 模型时改走 {@code CustomPlayerRenderer#renderPlayer}（submit 体系）；</li>
+ *   <li>乘客：渲染任何实体前先套用其所在载具自定义模型的乘客挂点（原
+ *       {@code ModelPreviewRenderer#renderVehicleModel}），仅修改 poseStack，不接管渲染；</li>
  *   <li>弹射物/鱼钩/载具：命中时经 {@link GeoBufferSource} 延迟提交自定义 Geo 模型；</li>
  *   <li>接管时跳过 vanilla {@code EntityRenderer#submit}（1.20.1 语义：取消原版模型渲染，避免叠画），
  *       但手动补提交名牌（{@link EntityRendererInvoker}，虚分派到 AvatarRenderer 重载）与缰绳，
@@ -79,11 +82,23 @@ public class EntityRenderDispatcherMixin {
             float partialTick = ysm$stateToPartialTick.getOrDefault(state, 0.0f);
             EntityRenderDispatcher dispatcher = (EntityRenderDispatcher) (Object) this;
             int packedLight = dispatcher.getPackedLightCoords(entity, partialTick);
+            // 1.20.1 ModelPreviewRenderer#renderVehicleModel：每个实体（含乘客）渲染前先套用
+            // 所在载具自定义模型的乘客挂点（PassengerLocator）。移植时曾被放进下方的载具分支，
+            // 而载具分支收到的是载具自身（getVehicle() 为 null）→ 恒为 no-op，乘客被留在原版
+            // 座椅位置，被自定义载具模型（如酒狐矿车）整个包住，表现为“女仆上矿车后隐身”。
+            if (!GeneralConfig.DISABLE_VEHICLE_MODEL.get()) {
+                CustomVehicleRenderer.applyPassengerPose(entity, poseStack, partialTick);
+            }
             if (entity instanceof Player player) {
                 if (state instanceof AvatarRenderState avatarState) {
                     // onRenderPlayerPre 的返回值是"已取消"语义（true = 跳过 vanilla），与 handled 一致。
                     handled = ReplacePlayerRenderEvent.onRenderPlayerPre(player, partialTick, poseStack, submitNodeCollector, camera, avatarState);
                 }
+            } else if (MaidRenderBridge.renderIfAvailable(entity, state, partialTick, poseStack, submitNodeCollector, packedLight)) {
+                // 26.3 submit 体系：女仆的 YSM 模型几何已由 Fabric 侧钩子（MaidRenderHook）提交。
+                // handled 刻意保持 false：必须继续调用 original.call(...)，让 TLM 的
+                // EntityMaidRenderer#submit 先提交聊天气泡（名牌）后按 ModelType.YSM 提前 return，
+                // 既保留气泡又避免与原版模型叠画。
             } else if (entity instanceof Projectile projectile) {
                 if (!GeneralConfig.DISABLE_PROJECTILE_MODEL.get()) {
                     GeoBufferSource bufferSource = new GeoBufferSource();
@@ -99,7 +114,6 @@ public class EntityRenderDispatcherMixin {
                     }
                 }
             } else if (!GeneralConfig.DISABLE_VEHICLE_MODEL.get()) {
-                CustomVehicleRenderer.applyPassengerPose(entity, poseStack, partialTick);
                 GeoBufferSource bufferSource = new GeoBufferSource();
                 boolean keepVanilla = CustomVehicleRenderer.renderVehicle(entity, entity.getYRot(), partialTick, poseStack, bufferSource, packedLight);
                 handled = !keepVanilla;

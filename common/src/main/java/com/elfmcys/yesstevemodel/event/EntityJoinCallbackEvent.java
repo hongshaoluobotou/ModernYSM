@@ -25,6 +25,8 @@ public class EntityJoinCallbackEvent {
         if (PlatformAPI.isServer()) {
             return;
         }
+        // 实体 ID 只在当前连接内有效，不能把旧服务器的待执行模型状态带入下次连接。
+        ClientEvents.onPlayDisconnect(callbackCache::invalidateAll);
         // 原 Architectury EntityEvent.ADD（客户端侧）
         ClientEvents.onEntityLoad((entity, level) -> {
             if (!YesSteveModel.isAvailable() || !level.isClientSide()) {

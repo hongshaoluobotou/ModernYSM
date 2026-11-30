@@ -34,7 +34,8 @@ public class CustomVehicleRenderer {
 
     /**
      * 26.3 port: 原 ModelPreviewRenderer#renderVehicleModel（乘客在自定义载具模型上的位姿挂接）
-     * 迁移到本类，供 EntityRenderDispatcherMixin 在 vanilla 渲染载具前应用乘客骨骼变换。
+     * 迁移到本类，供 EntityRenderDispatcherMixin 在渲染每个实体（含乘客）前应用乘客骨骼变换。
+     * 与 1.20.1 一致：不返回是否命中，未命中时不做任何位姿修改。
      */
     public static void applyPassengerPose(Entity entity, PoseStack poseStack, float partialTick) {
         Entity vehicle = entity.getVehicle();
@@ -52,9 +53,10 @@ public class CustomVehicleRenderer {
             poseStack.rotate(Axis.YP.rotationDegrees(180.0f - bodyRotation));
             RenderUtils.prepMatrixForLocator(poseStack, list);
             poseStack.rotate(Axis.YN.rotationDegrees(180.0f - bodyRotation));
-            // 26.3 port: getPassengersRidingOffset/getMyRidingOffset 已删除，
-            // 乘客竖直偏移以 getPassengerRidingPosition(entity).y（相对载具的座椅高度）近似。
-            double myRidingOffset = -vehicle.getPassengerRidingPosition(entity).y;
+            // 26.3 port: getPassengersRidingOffset/getMyRidingOffset 已删除，改用原版 positionRider
+            // 实际施加的乘客竖直偏移（乘客插值 Y - 载具插值 Y），与 1.20.1 的
+            // -(vehicle.getPassengersRidingOffset()) - entity.getMyRidingOffset() 等价。
+            double myRidingOffset = -(Mth.lerp(partialTick, entity.yo, entity.getY()) - Mth.lerp(partialTick, vehicle.yo, vehicle.getY()));
             if (((entity instanceof Player) && PlayerCapability.get(entity).isPresent()) || TouhouLittleMaidCompat.isMaidRideable(entity)) {
                 myRidingOffset -= 0.5d;
             }

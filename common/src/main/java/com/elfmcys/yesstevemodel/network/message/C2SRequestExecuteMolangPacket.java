@@ -4,6 +4,7 @@ import com.elfmcys.yesstevemodel.network.NetworkHandler;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.TamableAnimal;
 import rip.ysm.api.network.PacketContext;
 
 public class C2SRequestExecuteMolangPacket {
@@ -35,6 +36,9 @@ public class C2SRequestExecuteMolangPacket {
     public static void handleOnServer(C2SRequestExecuteMolangPacket message, ServerPlayer sender) {
         Entity entity;
         if (sender == null || !sender.isAlive() || (entity = sender.level().getEntity(message.entityId)) == null) {
+            return;
+        }
+        if (entity != sender && (!(entity instanceof TamableAnimal tameable) || !tameable.isOwnedBy(sender))) {
             return;
         }
         NetworkHandler.sendToTrackingEntity(new S2CExecuteMolangPacket(message.entityId, message.animationName), entity);

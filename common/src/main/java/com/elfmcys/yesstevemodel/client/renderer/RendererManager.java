@@ -39,14 +39,18 @@ public class RendererManager {
         vehicleRenderer = null;
     }
 
-    private static void initRenderers(ResourceManager resourceManager) {
-        if (!YesSteveModel.isAvailable()) {
-            return;
-        }
-        // 26.3 port: EntityRendererProvider.Context 构造参数已扩充（MapRenderer/EquipmentAssetManager/
-        // AtlasManager/PlayerSkinRenderCache/PalettedTextureManager 等），按 Minecraft 单例逐个补齐。
+    /**
+     * 26.3 port: EntityRendererProvider.Context 构造参数已扩充（MapRenderer/EquipmentAssetManager/
+     * AtlasManager/PlayerSkinRenderCache/PalettedTextureManager 等），按 Minecraft 单例逐个补齐。
+     *
+     * <p>抽成 public 是为了让加载器侧的 TLM 女仆渲染器（fabric/.../MaidRenderHook）也能构造
+     * 同款 context：26.3 的女仆替换渲染器不再注册进 EntityRenderers，而是由 mixin 在
+     * EntityRenderDispatcher.submit 处直接调用 renderEntity，需要自行准备 context。
+     * 行为与原 initRenderers 内联版本完全一致。</p>
+     */
+    public static EntityRendererProvider.Context createContext(ResourceManager resourceManager) {
         EntityRenderDispatcher entityRenderDispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
-        EntityRendererProvider.Context context = new EntityRendererProvider.Context(
+        return new EntityRendererProvider.Context(
                 entityRenderDispatcher,
                 new net.minecraft.client.renderer.block.BlockModelResolver(Minecraft.getInstance().getModelManager()),
                 Minecraft.getInstance().getItemModelResolver(),
@@ -59,6 +63,13 @@ public class RendererManager {
                 Minecraft.getInstance().font,
                 Minecraft.getInstance().playerSkinRenderCache(),
                 Minecraft.getInstance().getPalettedTextureManager());
+    }
+
+    private static void initRenderers(ResourceManager resourceManager) {
+        if (!YesSteveModel.isAvailable()) {
+            return;
+        }
+        EntityRendererProvider.Context context = createContext(resourceManager);
         playerRenderer = new CustomPlayerRenderer(context);
         projectileRenderer = new ProjectileRenderer(context);
         handRenderer = new HandItemRenderer();

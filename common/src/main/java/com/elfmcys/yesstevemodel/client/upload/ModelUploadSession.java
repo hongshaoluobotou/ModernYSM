@@ -62,6 +62,15 @@ public final class ModelUploadSession {
         return serverLimitsKnown;
     }
 
+    public static synchronized void onDisconnect() {
+        // 上传 ID 和限额均属于当前连接，不能在重连后继续发送旧会话片段。
+        instance = null;
+        serverLimitsKnown = false;
+        lastMaxTotalBytes = 16777216;
+        lastChunksPerTick = 4;
+        notifyListeners();
+    }
+
     public static int getLastMaxTotalBytes() {
         return lastMaxTotalBytes;
     }
@@ -88,7 +97,7 @@ public final class ModelUploadSession {
     }
 
     public static void addListener(Listener l) {
-        listeners.add(l);
+        listeners.addIfAbsent(l);
     }
 
     public static void removeListener(Listener l) {

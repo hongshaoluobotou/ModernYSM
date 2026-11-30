@@ -20,6 +20,9 @@ public final class YesSteveModelFabricClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        // 对应 1.20.1 forge client setup 中 TouhouLittleMaidCompat.init() 的调用位置：
+        // 纯客户端部分（动画状态表 + 渲染桥）在此初始化。
+        com.elfmcys.yesstevemodel.client.compat.touhoulittlemaid.TouhouLittleMaidCompat.init();
         // 客户端接收处理器（S2C 包）——payload 类本身保持加载器/端中立，实现类只在物理客户端加载
         com.elfmcys.yesstevemodel.network.ClientPayloadSink.install(
                 new com.elfmcys.yesstevemodel.client.net.ClientPayloadSinkImpl());

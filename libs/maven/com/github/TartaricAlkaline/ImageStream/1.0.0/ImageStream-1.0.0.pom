@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 本地固化的 ImageStream（AVIF/WEBP/JPEG 解码器）；来源与更新方式见同目录的 README.md。 -->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.github.TartaricAlkaline</groupId>
+  <artifactId>ImageStream</artifactId>
+  <version>1.0.0</version>
+  <packaging>jar</packaging>
+  <name>ImageStream</name>
+  <description>Pure java avif, webp, jpeg parser (vendored from commit b543665ea5)</description>
+  <url>https://github.com/TartaricAlkaline/ImageStream</url>
+</project>

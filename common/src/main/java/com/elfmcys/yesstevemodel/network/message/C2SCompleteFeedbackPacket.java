@@ -22,7 +22,12 @@ public record C2SCompleteFeedbackPacket(FeedbackData feedbackData) {
     public static void handle(C2SCompleteFeedbackPacket message, PacketContext ctx) {
         if (ctx.isServerSide() && ctx.getSender() != null) {
             ServerPlayer sender = ctx.getSender();
-            ctx.enqueueWork(() -> handleOnServer(message, sender.level()));
+            ctx.enqueueWork(() -> {
+                // 客户端只能回报自己的变量，不能借目标实体 ID 改写其他玩家的模型状态。
+                if (message.feedbackData.flags() == sender.getId()) {
+                    handleOnServer(message, sender.level());
+                }
+            });
         }
     }
 

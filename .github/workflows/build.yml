@@ -37,6 +37,17 @@ jobs:
           distribution: temurin
           java-version: '25'
       - uses: gradle/actions/setup-gradle@0b6dd653ba04f4f93bf581ec31e66cbd7dcb644d # v4
+      # TLM 是编译期软依赖；干净 runner 没有开发机的 Maven local。
+      - name: Checkout matching TLM
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: hongshaoluobotou/TouhouLittleMaid
+          ref: 8ace2df6f13b3b4ff2e6051f81f5fac841f2c053
+          path: .ci/tlm
+      - name: Prepare TLM compile dependency
+        shell: bash
+        working-directory: .ci/tlm
+        run: bash ./gradlew :fabric:publishToMavenLocal :neoforge:publishToMavenLocal --no-daemon --console=plain
       # 根工程没有编译任务；build 会依次驱动 fabric / neoforge / forge 三个子工程
       - name: Compile, test and package
         shell: bash

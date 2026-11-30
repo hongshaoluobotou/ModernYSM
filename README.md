@@ -1,72 +1,66 @@
-# Farewell thoughts
+# ModernYSM · Minecraft 26.3
 
-YSM已经官方开源，我们的目标已经达成，所以是时候收场了。
+**把史蒂夫换成你喜欢的角色。**额外增加了客户端模型上传服务器功能
 
-**说好了要进行一场别样的迭代大战，现在怎么跑路了？**
+1. 在「选项 → 控制」中找到 YSM 的模型菜单、动画轮盘等按键，按需修改。
+2. 自定义模型放入游戏目录的 `config/yes_steve_model/custom/`；该目录支持 `.ysm` 模型文件。
+3. 玩家与服务器都安装配套版本时，可以使用服务器模型同步；上传是否开放、大小限制及能否切换模型由服主配置,默认都是开的。
 
-**这确实是我们原本的想法，但是现在YSM官方开源了，我们应该让步**，对于我们对YSM的改进，例如UI改进，加载改进，内存优化，GPU渲染等我们相信官方开源的YSM也会逐步实现，所以，我们的目标达成了，我们跑路了！没必要留恋，抛下执念转向官方的生态，才是正确的。
+配置文件：
+- `config/yes_steve_model-client.toml`：界面、显示与客户端行为。
+- `config/yes_steve_model-server.toml`：服务器模型切换、上传等规则。
 
-## 开源到底是不是"既定的"
+本分支面向 **Minecraft 26.3**，支持 **Fabric / NeoForge / Forge**。模组 ID 仍为 `yes_steve_model`，发布文件名使用 `openysm`喵；
 
-YSM最终转向开源是我们两个月以来施压的结果，一些TartaricAcid先生的孝子贤孙总是用"YSM其实早就想开源了，开源是既定的"这种愚蠢的借口否定我们的努力，我只想说我相信如果没有YSMParser/OpenYSM出现YSM几年内都不可能开源，如果开源是既定的，何必继续花几千元续费花费5000人民币购买的VMProtect。
+## 运行需求
+* Fabric 要 Fabric Loader ≥ 0.19.5 和任意26.3版本的 Fabric API喵
+* NeoForge 26.3.0.99，其他版本不知道喵
+* Forge 26.3-66.1.2，其他版本不知道喵
 
-许多人在指点江山之前并不了解VMProtect的付费机制，首次购买后发放的版本本身即可永久使用，每年续费只是为获取更新服务，即便不续费，原有版本也不受影响。如果不追求更新，可一直正常使用。所以"因续费不起VMProtect而开源"的说法根本站不住脚。更何况近期更新内容几乎都与ARM/MacOS支持相关，[而作为一个官方能说出玩游戏就好好用windows的mod我相信他们根本不会在意MacOS用户](https://web.archive.org/web/20240730025323/https://github.com/TartaricAcid/ysm/issues/79)，根本无需为此续费。他们续费就是还想用最新的VMProtect继续保护这一套模型壳子。（无法防止倒卖，只能防止修改，然而倒卖的人根本没心情修改）
+## 联动mod适配情况
 
-YSM的团队看到开源版本蓬勃发展，各种改进与移植层出不穷时，他们意识到如果不做一个官方开源抢占生态迟早会被OpenYSM篡位，闭源版本那么几个人（可能高达一个甚至两个）开发不可能写的过开源社区，开源社区有的是人乐意去移植到他们从来没有关心过的版本，[支持他们从来不支持的操作系统](https://web.archive.org/web/20240730025323/https://github.com/TartaricAcid/ysm/issues/79)，看到自己的生态风雨飘摇了，才会决定开源。
+> [!WARNING]
+> 联动mod可能有很多bug，即便有✓。遇到bug请务必开个issue
 
-**我们研究他的加密，实现解密，反渲染，以及重新实现YSM新版本的所有功能，都是我们为了这个目标付出的努力，不能被开源是既定的否定，我们相信如果YSMParser/OpenYSM不出现，YSM几年之内都不能开源，这种破坏自己亲手建立起来的秩序的行为任何人都干不出来。**
+| 模组 | 适配情况／限制 | 获取链接 |
+|---|---|---|
+| Touhou Little Maid | Fabric / NeoForge 已接入女仆模型、纹理、动画、预览与轮盘；TLM 无 Forge 版。需配套分支，上游包不保证可替代 | [配套 Releases](https://github.com/hongshaoluobotou/TouhouLittleMaid/releases) · [分支源码](https://github.com/hongshaoluobotou/TouhouLittleMaid) |
+| Iris | 已有兼容回退；部分半透明模型改为镂空显示，可能丢失渐变透明 | [Modrinth](https://modrinth.com/mod/iris) · [源码](https://github.com/IrisShaders/Iris) |
+| Sodium | 不作全组合兼容承诺；使用光影时同时核对 Iris 及前置 | [Modrinth](https://modrinth.com/mod/sodium) · [源码](https://github.com/CaffeineMC/sodium) |
+| Freecam | 已处理游离相机与身体判定，不代表所有版本已完整验证 | [Modrinth](https://modrinth.com/mod/freecam) · [源码](https://github.com/MinecraftFreecam/Freecam) |
+| Tweakeroo | 已处理游离相机与身体判定，不代表所有版本已完整验证 | [Modrinth](https://modrinth.com/mod/tweakeroo) · [源码](https://github.com/maruohon/tweakeroo) |
+| Better Combat | 旧版战斗联动未恢复 | [Modrinth](https://modrinth.com/mod/better-combat) · [源码](https://github.com/ZsoltMolnarrr/BetterCombat) |
+| Player Animator | 旧版动画联动未恢复 | [Modrinth](https://modrinth.com/mod/playeranimator) · [源码](https://github.com/KosmX/fabricPlayerAnimation) |
+| TaCZ | 旧版武器联动未恢复 | [Modrinth](https://modrinth.com/mod/timeless-and-classics-zero) · [源码](https://github.com/MCModderAnchor/TACZ) |
+| Superb Warfare | 旧版武器联动未恢复 | [Modrinth](https://modrinth.com/mod/superb-warfare) · [源码](https://github.com/Mercurows/SuperbWarfare) |
+| SlashBlade | 旧版武器联动未恢复 | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/slashblade) · [源码／后继版本](https://github.com/flammpfeil/SlashBlade) |
+| Iron's Spells 'n Spellbooks | 旧版施法联动未恢复 | [Modrinth](https://modrinth.com/mod/irons-spells-n-spellbooks) · [源码](https://github.com/iron431/Irons-Spells-n-Spellbooks) |
+| Curios | 旧版装备联动未恢复 | [Modrinth](https://modrinth.com/mod/curios) · [源码](https://github.com/TheIllusiveC4/Curios) |
+| Simple Hats | 旧版帽子联动未恢复，不能沿用 TLM 的适配结论 | [Modrinth](https://modrinth.com/mod/simple-hats) · [源码](https://github.com/fonnymunkey/SimpleHats) |
+| Cosmetic Armor Reworked | 旧版外观装备联动未恢复；源码入口见下载页 Source | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/cosmetic-armor-reworked) |
+| Sophisticated Backpacks | 旧版背包联动未恢复 | [Modrinth](https://modrinth.com/mod/sophisticated-backpacks) · [源码](https://github.com/P3pp3rF1y/SophisticatedBackpacks) |
+| Carry On | 旧版搬运动作联动未恢复 | [Modrinth](https://modrinth.com/mod/carry-on) · [源码](https://github.com/Tschipp/CarryOn) |
+| ParCool | 旧版动作联动未恢复 | [Modrinth](https://modrinth.com/mod/parcool) · [源码](https://github.com/alRex-U/ParCool) |
+| First-person Model | 旧版第一人称联动未恢复 | [Modrinth](https://modrinth.com/mod/first-person-model) · [源码](https://github.com/tr7zw/FirstPersonModel) |
+| Real Camera | 旧版相机联动未恢复 | [Modrinth](https://modrinth.com/mod/real-camera) · [源码](https://github.com/xTracr/RealCamera) |
+| SWEM | 旧版载具联动未恢复 | [Modrinth](https://modrinth.com/mod/swem) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/swem) |
+| Immersive Aircraft | 旧版载具联动未恢复 | [Modrinth](https://modrinth.com/mod/immersive-aircraft) · [源码](https://github.com/Luke100000/ImmersiveAircraft) |
+| Simple Planes | 旧版载具联动未恢复 | [Modrinth](https://modrinth.com/mod/simple-planes) · [源码](https://github.com/przemykomo/simple-planes) |
+| Create | 旧版专用联动未恢复 | [Modrinth](https://modrinth.com/mod/create) · [源码](https://github.com/Creators-of-Create/Create) |
+| Immersive Melodies | 旧版乐器联动未恢复 | [Modrinth](https://modrinth.com/mod/immersive-melodies) · [源码](https://github.com/Luke100000/ImmersiveMelodies) |
+| Oculus | 旧光影联动未恢复，当前路线为 Iris | [Modrinth](https://modrinth.com/mod/oculus) · [源码](https://github.com/Asek3/Oculus) |
+| OptiFine | 旧光影联动未恢复；不提供公开完整源码 | [官方下载](https://optifine.net/downloads) · [官网](https://optifine.net/home) |
+| PatPat | YSM 自绘女仆摸头未接入，不能沿用 TLM 的适配结论 | [Modrinth](https://modrinth.com/mod/patpat) · [源码](https://github.com/LopyMine/PatPat) |
 
-![vmp.png](images/vmp.png)
+## 一些摘要
 
-当然无论如何，开源是一个Mod发展的正道，不说完成度怎么样，开源了就是好，TartaricAcid、番茄布丁等YSM开发者就此事最终做了一个正确的决定，致敬。
+- **GLFW → SDL3**
+- **直接 OpenGL / 旧原生渲染 → Blaze3D / RenderPipeline（26.3 Renderpearl）抽象**：面向 **OpenGL / Vulkan / Metal** 后端体系
+- **即时绘制 → extract / submit + GUI 独立预览**
+- 旧 Architectury / Cardinal Components 依赖已由当前平台层替代
 
-# 原始README
+## 致谢与授权
 
-<div align="center">
-  <img src="images/banner.png" alt="logo"/>
-  <h2>OpenYSM</h2>
-  <p>YSM 开源替代品，基于LgeacyYSM</p>
+感谢 Yes Steve Model、LegacyYSM、OpenYSM 及所有模型作者和贡献者。
 
-  <p>
-    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="License"/></a>
-    <a href="https://t.me/NoSteveModel"><img src="https://img.shields.io/badge/Telegram-@NoSteveModel-26A5E4?logo=telegram&logoColor=white" alt="Telegram"/></a>
-  </p>
-</div>
-
-## 说明
-
-OpenYSM 是一款基于 [Yes Steve Model](https://modrinth.com/mod/yes-steve-model) 的模组，它修改了原版玩家模型，其核心使用 [GeckoLib](https://github.com/bernie-g/geckolib) 库，并采用了 Minecraft 基岩版的模型和动画文件。这使得玩家可以根据自己的喜好自定义玩家模型和动画。
-
-本项目基于LgeacyYSM，目标是提供一个完全开源、可自由修改和分发的替代品。 
-本项目使用可选的C++库实现更快速的渲染，项目位于[OpenYSMDev/openysm.cpp](https://github.com/OpenYSMDev/openysm.cpp)
-
-## 构建
-
-```bash
-git clone https://github.com/OpenYSMDev/ModernYSM.git
-cd ModernYSM
-./gradlew build
-```
-
-构建产物位于 `build/<platform>/libs/` 目录下。
-
-## 贡献
-
-欢迎任何形式的贡献，包括但不限于提交 Issue、改进文档、修复 Bug、新增功能。
-
-## 开源协议
-
-### 源代码协议
-
-本项目的源代码采用 MIT License 开放，您可以自由地使用、修改和分发代码，仅需要保留原始的版权声明。
-
-详细的许可证条款请参见 [LICENSE](LICENSE) 文件。
-
-### 模型资源协议
-
-仓库中自带的模型文件采用不同的协议：
-
-- 默认模型: 采用 CC0 (Creative Commons Zero) 协议，完全开放，无任何使用限制
-- 酒狐 (Wine Fox) 模型: 采用 CC BY-NC-SA 4.0 协议，允许非商业使用，需要署名，并且衍生作品需要采用相同协议
-
-请在使用相应模型时严格遵守对应的协议要求。
+代码遵循仓库内的 [MIT 许可证](LICENSE.txt)

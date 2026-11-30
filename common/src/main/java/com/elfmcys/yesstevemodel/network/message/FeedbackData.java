@@ -9,6 +9,9 @@ public record FeedbackData(int entityId, Object2FloatArrayMap<String> stringValu
                            Int2FloatArrayMap intValues, int flags) {
 
     public static void writeToBuf(FeedbackData message, FriendlyByteBuf buf) {
+        if (message.stringValues.size() > 255) {
+            throw new IllegalArgumentException("Too many feedback variables: " + message.stringValues.size());
+        }
         buf.writeInt(message.entityId);
         buf.writeVarInt(message.flags);
         buf.writeByte(message.stringValues.size());
@@ -23,7 +26,7 @@ public record FeedbackData(int entityId, Object2FloatArrayMap<String> stringValu
         Int2FloatArrayMap int2FloatArrayMap;
         int entityId = buf.readInt();
         int varInt = buf.readVarInt();
-        int entryCount = buf.readByte();
+        int entryCount = buf.readUnsignedByte();
         if (useInternedKeys) {
             int[] iArr = new int[entryCount];
             float[] fArr = new float[entryCount];

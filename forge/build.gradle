@@ -77,10 +77,10 @@ configurations {
 dependencies {
 	implementation minecraft.dependency("net.minecraftforge:forge:${project.forge_version}")
 
-	implementation "com.github.TartaricAlkaline:ImageStream:-SNAPSHOT"
+	implementation "com.github.TartaricAlkaline:ImageStream:1.0.0"
 	// 运行期需要但 Forge 不自带的库 → 内嵌进 jar（JarJar：META-INF/jarjar/*.jar + metadata.json）。
 	// 注意：服务端也用（YSMFolderDeserializer 解析 .ysm 包内 AVIF/WEBP 贴图），不是纯客户端依赖。
-	jarJarEmbedded "com.github.TartaricAlkaline:ImageStream:-SNAPSHOT"
+	jarJarEmbedded "com.github.TartaricAlkaline:ImageStream:1.0.0"
 
 	// Night Config：Forge 自带 3.7.4（ConfigSpec 的底层 TOML 库），不再声明版本避免两份实现
 }
