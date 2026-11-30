@@ -47,7 +47,10 @@ jobs:
       - name: Prepare TLM compile dependency
         shell: bash
         working-directory: .ci/tlm
-        run: bash ./gradlew :fabric:publishToMavenLocal :neoforge:publishToMavenLocal --no-daemon --console=plain
+        run: |
+          bash ./gradlew :fabric:publishToMavenLocal :neoforge:publishToMavenLocal -I ../../.github/tlm-publish.gradle --no-daemon --console=plain
+          test -f "$HOME/.m2/repository/com/github/tartaricacid/touhoulittlemaid-fabric/2.0.0-fabric+mc26.3/touhoulittlemaid-fabric-2.0.0-fabric+mc26.3.pom"
+          test -f "$HOME/.m2/repository/com/github/tartaricacid/neoforge/2.0.0-neoforge+mc26.3/neoforge-2.0.0-neoforge+mc26.3.pom"
       # 根工程没有编译任务；build 会依次驱动 fabric / neoforge / forge 三个子工程
       - name: Compile, test and package
         shell: bash
