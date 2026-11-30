@@ -10,9 +10,10 @@ group = project.maven_group
 
 repositories {
 	// Touhou Little Maid 联动：由 ../TouhouLittleMaid 的 :neoforge:publishToMavenLocal 发布。
-	// 用 content 过滤，避免 mavenLocal 里的其它残留坐标干扰正常依赖解析。
-	mavenLocal {
-		content {
+	// 独占本地解析：无关远程仓库的 5xx 不应阻断 CI 已发布的 TLM 构件。
+	exclusiveContent {
+		forRepository { mavenLocal() }
+		filter {
 			includeGroup "com.github.tartaricacid"
 		}
 	}
