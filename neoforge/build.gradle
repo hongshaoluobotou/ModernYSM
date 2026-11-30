@@ -8,16 +8,6 @@ plugins {
 version = project.mod_version
 group = project.maven_group
 
-repositories {
-	// Touhou Little Maid 联动：由 ../TouhouLittleMaid 的 :neoforge:publishToMavenLocal 发布。
-	// 独占本地解析：无关远程仓库的 5xx 不应阻断 CI 已发布的 TLM 构件。
-	exclusiveContent {
-		forRepository { mavenLocal() }
-		filter {
-			includeGroup "com.github.tartaricacid"
-		}
-	}
-}
 
 base {
 	archivesName = project.archives_name
@@ -87,13 +77,15 @@ dependencies {
 	// 与 fabric 模块不同，这里不再声明 3.8.1，避免运行期出现两份实现。
 
 	// Touhou Little Maid 联动：软依赖，运行期由 ModList 判定。
-	// 消费前先在 ../TouhouLittleMaid 执行：./gradlew :neoforge:publishToMavenLocal
+	// 使用 Zaku Maven 上的固定构件，不需要本地编译女仆。
 	// 26.3 已去混淆，MDG 无 mod* 重映射配置，故用原生 compileOnly；
 	// additionalRuntimeClasspath 只进 dev run 的 classpath（带 mods.toml 会被 FML 识别为 mod），不参与发布。
-	compileOnly "com.github.tartaricacid:neoforge:${tlm_neoforge_version}"
+	compileOnly("com.github.tartaricacid:touhoulittlemaid-neoforge:${tlm_neoforge_version}") {
+		transitive = false
+	}
 	if (tlm_dev_runtime.toBoolean()) {
 		// 置 false 可验证「TLM 缺失」的软依赖路径
-		runtimeOnly "com.github.tartaricacid:neoforge:${tlm_neoforge_version}"
+		runtimeOnly "com.github.tartaricacid:touhoulittlemaid-neoforge:${tlm_neoforge_version}"
 	}
 }
 

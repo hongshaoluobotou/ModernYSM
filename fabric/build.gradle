@@ -25,14 +25,6 @@ repositories {
 		name = "Ladysnake"
 		url = "https://maven.ladysnake.org/releases"
 	}
-	// Touhou Little Maid 联动：由 ../TouhouLittleMaid 的 :fabric:publishToMavenLocal 发布。
-	// 独占本地解析：无关远程仓库的 5xx 不应阻断 CI 已发布的 TLM 构件。
-	exclusiveContent {
-		forRepository { mavenLocal() }
-		filter {
-			includeGroup "com.github.tartaricacid"
-		}
-	}
 	flatDir {
 		dirs rootProject.file('libs')
 	}
@@ -94,10 +86,12 @@ dependencies {
 	// Touhou Little Maid 联动：软依赖，运行期由 ModList 判定。
 	// 走 Maven 坐标（而不是 fileTree 扫同级仓库的 build/libs）：版本显式、可移植，
 	// 不再隐式依赖 ../TouhouLittleMaid 的构建产物路径与 jar 命名。
-	// 消费前先在 ../TouhouLittleMaid 执行：./gradlew :fabric:publishToMavenLocal
+	// 使用 Zaku Maven 上的固定构件，不需要本地编译女仆。
 	// 注意：26.3 已去混淆，Loom 不会创建 mod* 重映射配置（modImplementation/modCompileOnly 均不存在），
 	// 因此这里用原生 compileOnly + Loom 的 localRuntime（后者只进 dev 运行期 classpath，不参与发布）。
-	compileOnly "com.github.tartaricacid:touhoulittlemaid-fabric:${tlm_version}"
+	compileOnly("com.github.tartaricacid:touhoulittlemaid-fabric:${tlm_version}") {
+		transitive = false
+	}
 	if (tlm_dev_runtime.toBoolean()) {
 		// 置 false 可验证「TLM 缺失」的软依赖路径
 		localRuntime "com.github.tartaricacid:touhoulittlemaid-fabric:${tlm_version}"

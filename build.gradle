@@ -38,6 +38,27 @@ repositories {
 
 subprojects {
 	repositories {
+		// 女仆由独立 CI 发布；构建不再依赖开发机 Maven Local。
+		exclusiveContent {
+			forRepository {
+				maven {
+					name = "Zaku"
+					url = "https://maven.zaku.ltd/"
+				}
+			}
+			filter { includeGroup "com.github.tartaricacid" }
+		}
+		// TLM 的 Fabric 发布元数据包含 Cloth Config 的 Modrinth 坐标。
+		// 独占该 group，避免向无关仓库查询或受其故障影响。
+		exclusiveContent {
+			forRepository {
+				maven {
+					name = "Modrinth"
+					url = "https://api.modrinth.com/maven"
+				}
+			}
+			filter { includeGroup "maven.modrinth" }
+		}
 		// 见根工程 repositories 的说明：ImageStream 已本地固化，不再走 jitpack 快照。
 		maven {
 			name = "YSMBundled"
