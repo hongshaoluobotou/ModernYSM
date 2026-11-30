@@ -22,7 +22,13 @@ sourceSets {
 					'../compat-stubs/src/main/java'
 			// relativePath 使用 Gradle 的统一分隔符；不要用平台相关的 absolutePath 字符串。
 			def stubSource = rootProject.file('compat-stubs/src/main/java').toPath().toAbsolutePath().normalize()
+			def commonSource = rootProject.file('common/src/main/java').toPath().toAbsolutePath().normalize()
 			exclude { FileTreeElement e ->
+				def path = e.relativePath.pathString
+				if (path == 'rip/ysm/compat/gun' && e.file.toPath().toAbsolutePath().normalize().startsWith(commonSource)) return false
+				if (path == 'rip/ysm/compat/gun/tacz' || path.startsWith('rip/ysm/compat/gun/tacz/')) {
+					return !e.file.toPath().toAbsolutePath().normalize().startsWith(commonSource)
+				}
 				e.relativePath.pathString.startsWith('rip/ysm/compat/') &&
 					!e.file.toPath().toAbsolutePath().normalize().startsWith(stubSource)
 			}

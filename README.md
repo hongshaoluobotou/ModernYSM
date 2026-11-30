@@ -22,7 +22,7 @@
 > [!WARNING]
 > 联动mod可能有很多bug，即便有✓。遇到bug请务必开个issue
 
-| 模组 | 适配情况／限制 | 获取链接 |
+| 模组 | 适配情况／限制 | 链接 |
 |---|---|---|
 | Touhou Little Maid | Fabric / NeoForge 已接入女仆模型、纹理、动画、预览与轮盘；TLM 无 Forge 版。 | [配套 Releases](https://github.com/hongshaoluobotou/TouhouLittleMaid/releases) · [分支源码](https://github.com/hongshaoluobotou/TouhouLittleMaid) |
 | Iris | 已有兼容回退；部分半透明模型改为镂空显示，可能丢失渐变透明 | [Modrinth](https://modrinth.com/mod/iris) · [源码](https://github.com/IrisShaders/Iris) |
@@ -31,7 +31,7 @@
 | Tweakeroo | 已处理游离相机与身体判定，不代表所有版本已完整验证 | [Modrinth](https://modrinth.com/mod/tweakeroo) · [源码](https://github.com/maruohon/tweakeroo) |
 | Better Combat | 旧版战斗联动未恢复 | [Modrinth](https://modrinth.com/mod/better-combat) · [源码](https://github.com/ZsoltMolnarrr/BetterCombat) |
 | Player Animator | 旧版动画联动未恢复 | [Modrinth](https://modrinth.com/mod/playeranimator) · [源码](https://github.com/KosmX/fabricPlayerAnimation) |
-| TaCZ | 旧版武器联动未恢复 | [Modrinth](https://modrinth.com/mod/timeless-and-classics-zero) · [源码](https://github.com/MCModderAnchor/TACZ) |
+| TaCZ (fork) | [3个fork](#tacz-fork)均已适配，含第一人称和第三人称的动作和模型 | [见下表 TaCZ (fork)](#tacz-fork)|
 | Superb Warfare | 旧版武器联动未恢复 | [Modrinth](https://modrinth.com/mod/superb-warfare) · [源码](https://github.com/Mercurows/SuperbWarfare) |
 | SlashBlade | 旧版武器联动未恢复 | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/slashblade) · [源码／后继版本](https://github.com/flammpfeil/SlashBlade) |
 | Iron's Spells 'n Spellbooks | 旧版施法联动未恢复 | [Modrinth](https://modrinth.com/mod/irons-spells-n-spellbooks) · [源码](https://github.com/iron431/Irons-Spells-n-Spellbooks) |
@@ -51,6 +51,14 @@
 | Oculus | 旧光影联动未恢复，当前路线为 Iris | [Modrinth](https://modrinth.com/mod/oculus) · [源码](https://github.com/Asek3/Oculus) |
 | OptiFine | 旧光影联动未恢复；不提供公开完整源码 | [官方下载](https://optifine.net/downloads) · [官网](https://optifine.net/home) |
 | PatPat | YSM 自绘女仆摸头未接入，不能沿用 TLM 的适配结论 | [Modrinth](https://modrinth.com/mod/patpat) · [源码](https://github.com/LopyMine/PatPat) |
+
+### TaCZ (fork)
+
+| 移植线 | 已验证版本 | Fabric | NeoForge | Forge | 获取链接 |
+|---|---|---|---|---|---|
+| q14433686-arch | `1.2.0+fabric.26.3.R1` | ✓ | 无对应版 | 无对应版 | [源码／发布](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial) |
+| Modrinth unofficial port | `0.8.6+fabric26.3` | ✓ | 无对应版 | 无对应版 | [Modrinth](https://modrinth.com/mod/tacz-refabricated-unofficial-port) |
+| TACZ-updated | `1.1.8+mc26.3` | ✓ | ✓ | ✓ | [源码／发布](https://github.com/fmpapierz/TACZ-updated) |
 
 <details>
 <summary><strong>Fabric：Carpet 系列适配</strong>（专门实机适配的）</summary>

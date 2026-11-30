@@ -36,9 +36,14 @@ sourceSets {
 			// 注意：FileTreeElement 对目录也会回调，且 relativePath 无尾部斜杠，
 			// 因此这里用不带斜杠的前缀匹配，避免整目录被误排除。
 			def neoforgeSource = rootProject.file('neoforge/src/main/java').toPath().toAbsolutePath().normalize()
+			def commonSource = rootProject.file('common/src/main/java').toPath().toAbsolutePath().normalize()
 			exclude { FileTreeElement e ->
 				def relativePath = e.relativePath.pathString
 				def absolutePath = e.file.toPath().toAbsolutePath().normalize()
+				if (relativePath == 'rip/ysm/compat/gun' && absolutePath.startsWith(commonSource)) return false
+				if (relativePath == 'rip/ysm/compat/gun/tacz' || relativePath.startsWith('rip/ysm/compat/gun/tacz/')) {
+					return !absolutePath.startsWith(commonSource)
+				}
 				if (relativePath == 'rip/ysm/compat/touhoulittlemaid' ||
 						relativePath.startsWith('rip/ysm/compat/touhoulittlemaid/')) {
 					return !absolutePath.startsWith(neoforgeSource)

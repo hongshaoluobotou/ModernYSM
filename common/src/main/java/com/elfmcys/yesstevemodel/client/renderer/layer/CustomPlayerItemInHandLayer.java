@@ -57,14 +57,38 @@ public class CustomPlayerItemInHandLayer extends GeoLayerRenderer<CustomPlayerEn
                 if (SlashBladeCompat.isSlashBladeItem(offhandItem)) {
                     SlashBladeRenderer.renderRightWaist(animatedGeoModel, poseStack, bufferSource, packedLightIn, offhandItem);
                 } else {
-                    if (!SWarfareCompat.isGunItem(offhandItem)) {
+                    if (!SWarfareCompat.isGunItem(offhandItem) && !hasTaczHolster(offhandItem, animatedGeoModel)) {
                         renderItem(animatedGeoModel, entity, offhandItem, ItemDisplayContext.THIRD_PERSON_LEFT_HAND, HumanoidArm.LEFT, poseStack, submitNodeCollector, packedLightIn);
                     }
                 }
             }
             poseStack.popPose();
-            TacCompat.applyItemTransform(offhandItem, animatedGeoModel, entity, poseStack, packedLightIn, partialTick);
+            renderTaczHolster(offhandItem, animatedGeoModel, entity, poseStack, submitNodeCollector, packedLightIn);
             SWarfareCompat.applyGunTransform(offhandItem, animatedGeoModel, entity, poseStack, packedLightIn, partialTick);
+        }
+    }
+
+    private boolean hasTaczHolster(ItemStack stack, AnimatedGeoModel model) {
+        var access = com.elfmcys.yesstevemodel.client.compat.tacz.TaczAccess.get();
+        if (access == null || !access.isGun(stack)) return false;
+        return !(access.gunType(stack).equals("pistol") ? model.tacPistolBones() : model.tacRifleBones()).isEmpty();
+    }
+
+    private void renderTaczHolster(ItemStack stack, AnimatedGeoModel model, LivingEntity entity,
+                                  PoseStack pose, SubmitNodeCollector collector, int light) {
+        if (!hasTaczHolster(stack, model)) return;
+        var access = com.elfmcys.yesstevemodel.client.compat.tacz.TaczAccess.get();
+        boolean pistol = access.gunType(stack).equals("pistol");
+        pose.pushPose();
+        try {
+            if (RenderUtils.prepMatrixForLocator(pose, pistol ? model.tacPistolBones() : model.tacRifleBones())) return;
+            if (pistol) pose.translate(0, -0.125, 0);
+            pose.scale(0.65f, 0.65f, 0.65f);
+            pose.rotate(Axis.YP.rotationDegrees(pistol ? -90 : -180));
+            if (pistol) pose.rotate(Axis.ZP.rotationDegrees(90));
+            submitItem(entity, stack, ItemDisplayContext.FIXED, pose, collector, light);
+        } finally {
+            pose.popPose();
         }
     }
 
@@ -108,7 +132,16 @@ public class CustomPlayerItemInHandLayer extends GeoLayerRenderer<CustomPlayerEn
         ItemStackRenderState itemRenderState = new ItemStackRenderState();
         this.itemModelResolver.updateForLiving(itemRenderState, itemStack, itemDisplayContext, livingEntity);
         if (!itemRenderState.isEmpty()) {
-            itemRenderState.submit(poseStack, submitNodeCollector, packedLight, OverlayTexture.NO_OVERLAY, 0);
+            if (TacCompat.isGun(itemStack)) {
+                // SpecialModelRenderer 在 submit 内同步读取上下文，再把几何放入延迟队列。
+                try (var ignored = new com.elfmcys.yesstevemodel.client.compat.tacz.TaczRenderScope(
+                        livingEntity == net.minecraft.client.Minecraft.getInstance().player,
+                        itemStack == livingEntity.getMainHandItem())) {
+                    itemRenderState.submit(poseStack, submitNodeCollector, packedLight, OverlayTexture.NO_OVERLAY, 0);
+                }
+            } else {
+                itemRenderState.submit(poseStack, submitNodeCollector, packedLight, OverlayTexture.NO_OVERLAY, 0);
+            }
         }
     }
 }

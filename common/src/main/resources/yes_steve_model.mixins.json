@@ -16,6 +16,7 @@
     "client.KeyboardHandlerMixin", "client.MouseHandlerMixin",
     "client.EntityRenderDispatcherMixin", "client.EntityRendererInvoker", "client.WorldRendererMixin",
     "client.FirstPersonHandsAndItemsRendererMixin",
+    "client.AvatarRendererTaczHandMixin",
     "client.ClientPacketListenerRespawnMixin",
     "client.RenderPipelinesInvoker", "client.RenderTypeAccessor"
   ],
@@ -44,6 +45,8 @@
     "// 【wrap 点】client.FirstPersonHandsAndItemsRendererMixin —— @Mixin(FirstPersonHandsAndItemsRenderer)：",
     "//   @Inject(cancellable) renderPlayerHand(PoseStack,SubmitNodeCollector,int,HumanoidArm,PlayerRenderState) HEAD→ReplacePlayerHandRenderEvent（手持物品手臂接管，true 取消）；",
     "//   @Inject submitHandsWithItems(F,PoseStack,SubmitNodeCollector,PlayerRenderState,FirstPersonHandsAndItemsRenderState) HEAD→RenderFirstPlayerBackground + resetFrame（背景肢体）。",
+    "// 【TACZ 手臂入口】client.AvatarRendererTaczHandMixin —— renderRightHand/renderLeftHand(PoseStack,SubmitNodeCollector,int,Identifier,boolean) HEAD：",
+    "//   TACZ 枪包直接调用 AvatarRenderer，绕过 renderPlayerHand；持枪时复用 YSM 手臂替换并保留枪包骨骼矩阵，无自定义手臂或禁用配置时保留 vanilla。",
     "// 【反射入口（无注入逻辑）】client.RenderPipelinesInvoker —— @Invoker RenderPipelines#register(RenderPipeline) static（阶段② 自定义管线进 shader 编译/预热清单）。",
     "// 【反射入口】client.RenderTypeAccessor —— @Invoker RenderType#create(String,RenderSetup) + @Accessor state（包私有，YsmRenderTypes 构建/映射）。",
     "// 【反射入口】client.GuiGraphicsExtractorAccessor —— @Accessor GuiGraphicsExtractor#guiRenderState（Pie 经 addGuiElement 提交）。",
