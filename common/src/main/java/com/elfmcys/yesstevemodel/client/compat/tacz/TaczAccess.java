@@ -64,6 +64,27 @@ public final class TaczAccess {
         return !stack.isEmpty() && gunClass.isInstance(stack.getItem());
     }
 
+    // 可选接口独立解析，旧发行线缺失时不能关闭整个 TACZ 兼容。
+    private static final class KeptItemHolder {
+        static final Method GET = find();
+
+        private static Method find() {
+            try {
+                return Class.forName("com.tacz.guns.api.client.other.KeepingItemRenderer")
+                        .getMethod("getCurrentRenderItem");
+            } catch (ReflectiveOperationException | LinkageError e) {
+                return null;
+            }
+        }
+    }
+
+    /** 与 TACZ 的收枪过渡一致：暂存物品优先，结束后回到真实主手。 */
+    public boolean isRenderingMainHandGun(ItemStack mainHand) {
+        Method getter = KeptItemHolder.GET;
+        Object kept = getter == null ? null : call(getter, null);
+        return isGun(kept instanceof ItemStack stack && !stack.isEmpty() ? stack : mainHand);
+    }
+
     private Object call(Method method, Object target, Object... args) {
         try {
             return method.invoke(target, args);
