@@ -64,10 +64,8 @@ public interface IGeoRenderer<T extends AnimatableEntity<?>> {
             if (z3) {
                 return YsmRenderTypes.entityTranslucent(resourceLocation);
             }
-            // 旧版预览使用双面 cutout；法阵等单面建模的特效可能把有贴图的一侧背向相机。
-            return RenderBridge.preview
-                    ? YsmRenderTypes.entityCutoutNoCull(resourceLocation)
-                    : YsmRenderTypes.entityCutoutCull(resourceLocation);
+            // 官方 26.1.2 的模型统一使用双面 cutout，不按预览或世界区分。
+            return YsmRenderTypes.entityCutoutNoCull(resourceLocation);
         }
         if (z2) {
             return RenderTypes.outline(resourceLocation);

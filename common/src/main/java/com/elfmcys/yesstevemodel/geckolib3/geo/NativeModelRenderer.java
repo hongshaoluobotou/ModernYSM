@@ -2,7 +2,6 @@
 
 package com.elfmcys.yesstevemodel.geckolib3.geo;
 
-import com.elfmcys.yesstevemodel.client.bridge.RenderBridge;
 import com.elfmcys.yesstevemodel.geckolib3.geo.render.built.GeoModel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -52,7 +51,7 @@ public class NativeModelRenderer {
     static void renderMeshWithBackdrop(VertexConsumer buffer, PoseStack.Pose pose, GeoModel model, float[] boneParams, float[] stateBuffer, int textureIndex, int renderPartMask, int packedLight, int packedOverlay, float red, float green, float blue, float alpha, PreviewBackdrop backdrop) {
         // 渲染管线原生适配（阶段①）：旧 GPU/SIMD native 分流（GpuRenderPath/IrisRenderPath + ysm-core natives）
         // 已整体移除，统一走 CPU 骨骼变换 + GeoBufferSource→SubmitNodeCollector 提交。
-        // 阶段② 将以官方 RenderPipeline（shader 侧背面剔除/混合）恢复单面渲染，见 AGENTS.md 路线图。
+        // 世界和预览共用骨骼、法线及网格生成算法。
         renderModel(
                 buffer,
                 pose,
@@ -64,7 +63,7 @@ public class NativeModelRenderer {
                 packedLight,
                 packedOverlay,
                 red, green, blue, alpha,
-                RenderBridge.preview, backdrop
+                backdrop
         );
     }
 
@@ -77,7 +76,7 @@ public class NativeModelRenderer {
             int textureIndex, int renderPartMask,
             int packedLight, int packedOverlay,
             float r, float g, float b, float a,
-            boolean usePreviewNormals, PreviewBackdrop backdrop) {
+            PreviewBackdrop backdrop) {
 
         if (mesh.bakedBones == null || mesh.bakedBones.isEmpty()) return;
 
@@ -116,17 +115,13 @@ public class NativeModelRenderer {
                     | ((int) (b * shade * 255.0f) & 0xFF);
             Matrix4f localBoneMat = scratch.transforms[i];
             globalBoneMat.set(rootPoseMat).mul(localBoneMat);
-            boolean keepNormalLength = usePreviewNormals && buildPreviewBoneNormal(scratch.localNormal, localBoneMat);
-            if (!usePreviewNormals) {
-                localBoneMat.normal(scratch.localNormal);
-            }
+            boolean keepNormalLength = buildBoneNormal(scratch.localNormal, localBoneMat);
             globalNormalMat.set(rootNormalMC).mul(scratch.localNormal);
             int currentPackedLight = bone.glow ? FULLBRIGHT_LIGHT : packedLight;
 
             for (GeoModel.BakedCube cube : bone.cubes) {
                 for (GeoModel.BakedQuad quad : cube.quads) {
-                    // 渲染管线原生适配（阶段①）：不做 CPU 背面剔除，cullable cube 全部双面渲染
-                    //（26.3 拿不到投影矩阵，CPU 行列式判定已删；单面渲染待阶段② shader 侧恢复）。
+                    // 暂不做 CPU 逐面剔除；与实体双面管线配合，避免单面特效丢失。
                     tempNorm.set(quad.normal[0], quad.normal[1], quad.normal[2]).mul(globalNormalMat);
                     if (!keepNormalLength && tempNorm.lengthSquared() > 0.0f) {
                         tempNorm.normalize();
@@ -147,7 +142,7 @@ public class NativeModelRenderer {
     // 26.3 port: LightTexture 已删除；fullbright 打包光值 (block=15, sky=15) 直接使用常量 0xF000F0。
     private static final int FULLBRIGHT_LIGHT = 0xF000F0;
 
-    static boolean buildPreviewBoneNormal(Matrix3f normal, Matrix4f bone) {
+    static boolean buildBoneNormal(Matrix3f normal, Matrix4f bone) {
         float determinant = Math.abs(bone.determinant3x3());
         if (!Float.isFinite(determinant)) {
             normal.zero();
