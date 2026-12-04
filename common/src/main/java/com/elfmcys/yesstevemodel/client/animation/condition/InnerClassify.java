@@ -3,6 +3,8 @@ package com.elfmcys.yesstevemodel.client.animation.condition;
 import rip.ysm.compat.touhoulittlemaid.TouhouLittleMaidCompat;
 import rip.ysm.compat.slashblade.SlashBladeCompat;
 import com.elfmcys.yesstevemodel.util.ItemTagsConstants;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.*;
@@ -22,6 +24,11 @@ public class InnerClassify {
         Item item = itemStack.getItem();
         if (SlashBladeCompat.isSlashBladeItem(itemStack)) {
             return "slashblade";
+        }
+        // 模型包沿用 spear 表示三叉戟；原版长矛使用独立的 lance 动画。
+        if (itemStack.is(ItemTags.SPEARS) || itemStack.has(DataComponents.KINETIC_WEAPON)
+                || itemStack.getUseAnimation() == ItemUseAnimation.SPEAR) {
+            return "lance";
         }
         // TODO port: 26.3 移除 SwordItem（工具改组件化），仅用物品标签判断
         if (itemStack.is(ItemTagsConstants.SWORDS)) {

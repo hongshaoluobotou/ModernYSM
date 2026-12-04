@@ -119,7 +119,7 @@ public class ConditionSwing {
         }
         ItemUseAnimation anim = entity.getItemInHand(hand).getUseAnimation();
         if (this.extraTes.contains(anim)) {
-            return this.extraPre + anim.name().toLowerCase(Locale.US);
+            return this.extraPre + EquipmentUtil.getItemUseAnimationName(anim);
         }
         return EMPTY;
     }
