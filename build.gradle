@@ -34,11 +34,11 @@ repositories {
 
 subprojects {
 	repositories {
-		// Touhou Little Maid 来自 Zaku 的固定构件，不依赖开发机的 Maven Local。
+		// Touhou Little Maid 来自 zaku 的固定构件，不依赖开发机的 Maven Local。
 		exclusiveContent {
 			forRepository {
 				maven {
-					name = "Zaku"
+					name = "zaku"
 					url = "https://maven.zaku.ltd/"
 				}
 			}

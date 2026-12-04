@@ -37,7 +37,7 @@ jobs:
           distribution: temurin
           java-version: '25'
       - uses: gradle/actions/setup-gradle@0b6dd653ba04f4f93bf581ec31e66cbd7dcb644d # v4
-      # TLM 编译依赖直接从 Zaku Maven 拉取固定版本，不再现编另一仓库。
+      # TLM 编译依赖直接从 zaku maven 拉取固定版本，不再现编另一仓库。
       # 根工程没有编译任务；build 覆盖四个子工程。
       - name: Compile, test and package
         shell: bash
@@ -47,7 +47,7 @@ jobs:
         if: matrix.os == 'ubuntu-latest'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: openysm-fabric
+          name: openysm-fabric-26.3
           path: |
             fabric-26.3/build/libs/openysm-*.jar
             !**/*-sources.jar
@@ -56,7 +56,7 @@ jobs:
         if: matrix.os == 'ubuntu-latest'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: openysm-neoforge
+          name: openysm-neoforge-26.3
           path: |
             neoforge-26.3/build/libs/openysm-*.jar
             !**/*-sources.jar
@@ -74,7 +74,7 @@ jobs:
         if: matrix.os == 'ubuntu-latest'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: openysm-forge
+          name: openysm-forge-26.3
           path: |
             forge-26.3/build/libs/openysm-*.jar
             !**/*-sources.jar
