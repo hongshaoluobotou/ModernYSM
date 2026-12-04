@@ -37,8 +37,8 @@ public interface IGeoRenderer<T extends AnimatableEntity<?>> {
         animatable.resetAnimationState();
         PreviewBackdrop backdrop = RenderBridge.preview && animatable instanceof PlayerPreviewEntity preview
                 ? PreviewBackdrop.forPlayer(preview) : PreviewBackdrop.NONE;
-        NativeModelRenderer.renderMesh(vertexConsumer, poseStack.last(), model.getGeoModel(), model.getMatrixData(), model.getAbsPivotData(), i, 0, i2, i3, f2, f3, f4, f5,
-                backdrop.bone(), backdrop.shade());
+        NativeModelRenderer.renderMeshWithBackdrop(vertexConsumer, poseStack.last(), model.getGeoModel(), model.getMatrixData(), model.getAbsPivotData(), i, 0, i2, i3, f2, f3, f4, f5,
+                backdrop);
         setCurrentModelRenderCycle(EModelRenderCycle.REPEATED);
     }
 
