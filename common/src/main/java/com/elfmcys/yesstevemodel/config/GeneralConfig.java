@@ -24,8 +24,6 @@ public class GeneralConfig {
 
     public static BooleanValue DISABLE_EXTERNAL_FP_ANIM;
 
-    public static BooleanValue USE_COMPATIBILITY_RENDERER;
-
     public static DoubleValue SOUND_VOLUME;
 
     public static BooleanValue SHOW_MODEL_ID_FIRST;
@@ -33,8 +31,6 @@ public class GeneralConfig {
     public static BooleanValue SOPHISTICATEDBACKPACK;
 
     public static BooleanValue PARCOOL;
-
-    public static BooleanValue USE_GPU_RENDERER;
 
     public static BooleanValue LAZY_MODEL_LOADING;
 
@@ -105,10 +101,8 @@ public class GeneralConfig {
         DISABLE_VEHICLE_MODEL = builder.define("DisableVehicleModel", false);
         builder.comment("Disable first person animation from other mods.");
         DISABLE_EXTERNAL_FP_ANIM = builder.define("DisableExternalFirstPersonAnim", false);
-        builder.comment("If rendering errors occur, try turning on this.");
-        USE_COMPATIBILITY_RENDERER = builder.define("UseCompatibilityRenderer", false);
-        builder.comment("Test renderer.");
-        USE_GPU_RENDERER = builder.define("UseGpuRenderer", true);
+        builder.remove("UseCompatibilityRenderer");
+        builder.remove("UseGpuRenderer");
         LAZY_MODEL_LOADING = builder.define("LazyModelLoading", true);
         builder.comment("Always use client-only mode");
         FORCE_CLIENT_MODE = builder.define("ForceClientMode", false);

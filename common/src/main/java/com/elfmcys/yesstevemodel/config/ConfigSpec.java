@@ -82,6 +82,15 @@ public final class ConfigSpec {
             return this;
         }
 
+        /** 删除当前配置组中已废弃的键及其注释，保留其他用户配置。 */
+        public Builder remove(String key) {
+            List<String> fullPath = new ArrayList<>(path);
+            fullPath.add(key);
+            config.remove(fullPath);
+            config.removeComment(fullPath);
+            return this;
+        }
+
         public BooleanValue define(String key, boolean defaultValue) {
             return register(new BooleanValue(key, defaultValue));
         }

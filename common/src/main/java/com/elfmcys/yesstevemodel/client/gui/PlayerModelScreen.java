@@ -498,13 +498,10 @@ public class PlayerModelScreen extends Screen implements IGuiWidget {
         int pageY = this.guiTop + 223;
         Objects.requireNonNull(this.font);
         guiGraphics.text(font, str, iWidth, pageY - (9 / 2), 15986656);
-        // 渲染管线原生适配（阶段①）：SIMD/GPU 标签已随 native 路径删除；仅保留兼容渲染器提示。
-        String renderer = GeneralConfig.USE_COMPATIBILITY_RENDERER.get() ? "Compatibility" : "Standard";
-        // 配置项 UseGpuRenderer 保留在设置界面（阶段② 自定义 RenderPipeline 落地后将重新接上语义）。
         String strVersionString = rip.ysm.api.PlatformAPI.getOwnVersion();
         guiGraphics.pose().pushMatrix();
         guiGraphics.pose().translate(0.0f, 0.0f);
-        guiGraphics.text(this.font, strVersionString + " (" + renderer + ")", this.guiLeft + 2, this.guiTop + 226, 0x404040);
+        guiGraphics.text(this.font, strVersionString, this.guiLeft + 2, this.guiTop + 226, 0x404040);
         guiGraphics.pose().popMatrix();
         renderBreadcrumb(guiGraphics, mouseX, mouseY);
         renderSyncStatus(guiGraphics);

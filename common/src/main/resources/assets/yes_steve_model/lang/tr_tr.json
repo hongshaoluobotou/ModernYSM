@@ -32,7 +32,6 @@
   "gui.yes_steve_model.config.print_animation_roulette_msg": "Animasyon rulet oynama mesajının yazdırılıp yazdırılmayacağı",
   "gui.yes_steve_model.config.disable_self_hands": "Kendi Ellerinin Oluşmasını Engeller",
   "gui.yes_steve_model.config.disable_player_render": "Ekstra oyuncu modelini devre dışı bırak",
-  "gui.yes_steve_model.config.use_compatibility_renderer": "Uyumluluk oluşturucusunu kullan",
   "gui.yes_steve_model.config.sound_volume": "Animasyon Ses Düzeyi: ",
   "gui.yes_steve_model.disclaimer.read": "Kullanım Şartlarını Okudum ve Kabul Ediyorum",
   "gui.yes_steve_model.disclaimer.close": "Kapat",
