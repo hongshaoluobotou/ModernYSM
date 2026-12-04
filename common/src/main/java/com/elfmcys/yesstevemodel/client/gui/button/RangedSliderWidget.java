@@ -1,8 +1,9 @@
 package com.elfmcys.yesstevemodel.client.gui.button;
 
+import com.elfmcys.yesstevemodel.util.MathCompat;
+import com.elfmcys.yesstevemodel.client.gui.YsmGuiPipelines;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -72,11 +73,11 @@ public class RangedSliderWidget extends AbstractSliderButton {
     }
 
     private double snapToNearest(double value) {
-        if (stepSize <= 0D) return Mth.clamp(value, 0D, 1D);
-        value = Mth.lerp(Mth.clamp(value, 0D, 1D), this.minValue, this.maxValue);
+        if (stepSize <= 0D) return MathCompat.clamp(value, 0D, 1D);
+        value = Mth.lerp(MathCompat.clamp(value, 0D, 1D), this.minValue, this.maxValue);
         value = (stepSize * Math.round(value / stepSize));
-        if (this.minValue > this.maxValue) value = Mth.clamp(value, this.maxValue, this.minValue);
-        else value = Mth.clamp(value, this.minValue, this.maxValue);
+        if (this.minValue > this.maxValue) value = MathCompat.clamp(value, this.maxValue, this.minValue);
+        else value = MathCompat.clamp(value, this.minValue, this.maxValue);
         return Mth.map(value, this.minValue, this.maxValue, 0D, 1D);
     }
 
@@ -110,26 +111,26 @@ public class RangedSliderWidget extends AbstractSliderButton {
         int yPasses = canvasHeight / fillerHeight;
         int remainderHeight = canvasHeight % fillerHeight;
 
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, u, v, leftBorder, topBorder, textureWidth, textureHeight);
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, x + leftBorder + canvasWidth, y, u + leftBorder + fillerWidth, v, rightBorder, topBorder, textureWidth, textureHeight);
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y + topBorder + canvasHeight, u, v + topBorder + fillerHeight, leftBorder, bottomBorder, textureWidth, textureHeight);
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, x + leftBorder + canvasWidth, y + topBorder + canvasHeight, u + leftBorder + fillerWidth, v + topBorder + fillerHeight, rightBorder, bottomBorder, textureWidth, textureHeight);
+        guiGraphics.blit(YsmGuiPipelines.TEXTURED, texture, x, y, u, v, leftBorder, topBorder, textureWidth, textureHeight);
+        guiGraphics.blit(YsmGuiPipelines.TEXTURED, texture, x + leftBorder + canvasWidth, y, u + leftBorder + fillerWidth, v, rightBorder, topBorder, textureWidth, textureHeight);
+        guiGraphics.blit(YsmGuiPipelines.TEXTURED, texture, x, y + topBorder + canvasHeight, u, v + topBorder + fillerHeight, leftBorder, bottomBorder, textureWidth, textureHeight);
+        guiGraphics.blit(YsmGuiPipelines.TEXTURED, texture, x + leftBorder + canvasWidth, y + topBorder + canvasHeight, u + leftBorder + fillerWidth, v + topBorder + fillerHeight, rightBorder, bottomBorder, textureWidth, textureHeight);
 
         for (int i = 0; i < xPasses + (remainderWidth > 0 ? 1 : 0); i++) {
             int drawWidth = (i == xPasses ? remainderWidth : fillerWidth);
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, x + leftBorder + (i * fillerWidth), y, u + leftBorder, v, drawWidth, topBorder, textureWidth, textureHeight);
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, x + leftBorder + (i * fillerWidth), y + topBorder + canvasHeight, u + leftBorder, v + topBorder + fillerHeight, drawWidth, bottomBorder, textureWidth, textureHeight);
+            guiGraphics.blit(YsmGuiPipelines.TEXTURED, texture, x + leftBorder + (i * fillerWidth), y, u + leftBorder, v, drawWidth, topBorder, textureWidth, textureHeight);
+            guiGraphics.blit(YsmGuiPipelines.TEXTURED, texture, x + leftBorder + (i * fillerWidth), y + topBorder + canvasHeight, u + leftBorder, v + topBorder + fillerHeight, drawWidth, bottomBorder, textureWidth, textureHeight);
 
             for (int j = 0; j < yPasses + (remainderHeight > 0 ? 1 : 0); j++) {
                 int drawHeight = (j == yPasses ? remainderHeight : fillerHeight);
-                guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, x + leftBorder + (i * fillerWidth), y + topBorder + (j * fillerHeight), u + leftBorder, v + topBorder, drawWidth, drawHeight, textureWidth, textureHeight);
+                guiGraphics.blit(YsmGuiPipelines.TEXTURED, texture, x + leftBorder + (i * fillerWidth), y + topBorder + (j * fillerHeight), u + leftBorder, v + topBorder, drawWidth, drawHeight, textureWidth, textureHeight);
             }
         }
 
         for (int j = 0; j < yPasses + (remainderHeight > 0 ? 1 : 0); j++) {
             int drawHeight = (j == yPasses ? remainderHeight : fillerHeight);
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y + topBorder + (j * fillerHeight), u, v + topBorder, leftBorder, drawHeight, textureWidth, textureHeight);
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, x + leftBorder + canvasWidth, y + topBorder + (j * fillerHeight), u + leftBorder + fillerWidth, v + topBorder, rightBorder, drawHeight, textureWidth, textureHeight);
+            guiGraphics.blit(YsmGuiPipelines.TEXTURED, texture, x, y + topBorder + (j * fillerHeight), u, v + topBorder, leftBorder, drawHeight, textureWidth, textureHeight);
+            guiGraphics.blit(YsmGuiPipelines.TEXTURED, texture, x + leftBorder + canvasWidth, y + topBorder + (j * fillerHeight), u + leftBorder + fillerWidth, v + topBorder, rightBorder, drawHeight, textureWidth, textureHeight);
         }
     }
 }

@@ -50,11 +50,18 @@ public class TextureButton extends Button {
         }
     }
 
+    //#if MC>=260400
+    public void extractContents(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        float partialTick = guiGraphics.partialTicks();
+    //#else
     public void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    //#endif
         Minecraft minecraft = Minecraft.getInstance();
         Font font = minecraft.font;
         guiGraphics.fillGradient(getX(), getY(), getX() + this.width, getY() + this.height, -12369342, -12369342);
-        renderPlayerPreview(guiGraphics, partialTick);
+        renderPlayerPreview(guiGraphics);
         String str = this.previewEntity.getCurrentTextureName();
         MutableComponent mutableComponentLiteral = Component.literal(ModelMetadataPresenter.getLocalizedModelString(this.modelAssembly, "files.player.texture.%s".formatted(str), str));
         List listSplit = font.split(mutableComponentLiteral, 50);
@@ -64,7 +71,7 @@ public class TextureButton extends Button {
         } else {
             guiGraphics.centeredText(font, mutableComponentLiteral, getX() + (this.width / 2), (getY() + this.height) - 15, 15986656);
         }
-        if (isHoveredOrFocused()) {
+        if ((isHovered() || isFocused())) {
             guiGraphics.fillGradient(getX(), getY() + 1, getX() + 1, (getY() + this.height) - 1, -790560, -790560);
             guiGraphics.fillGradient(getX(), getY(), getX() + this.width, getY() + 1, -790560, -790560);
             guiGraphics.fillGradient((getX() + this.width) - 1, getY() + 1, getX() + this.width, (getY() + this.height) - 1, -790560, -790560);
@@ -72,7 +79,7 @@ public class TextureButton extends Button {
         }
     }
 
-    public void renderPlayerPreview(GuiGraphicsExtractor guiGraphics, float partialTick) {
+    public void renderPlayerPreview(GuiGraphicsExtractor guiGraphics) {
         // 26.3 port: 与 1.20.1 TextureButton 逐值对照 ——
         //   scissor (x, y, width, height-20)；
         //   renderLivingEntityPreview(x + width/2, y + height/2 + 24, 35, ...,
@@ -80,6 +87,6 @@ public class TextureButton extends Button {
         // → pitch -10、yaw 20、feet 锚定 (x + w/2, y + h/2 + 24)。PiP 自带区域裁剪（region 即纹理）。
         ModelPreviewRenderer.renderFixed(guiGraphics, getX(), getY(), getX() + this.width, getY() + this.height - 20,
                 35.0f, -10.0f, 20.0f,
-                getX() + this.width / 2.0f, getY() + this.height / 2.0f + 24.0f, this.previewEntity, partialTick);
+                getX() + this.width / 2.0f, getY() + this.height / 2.0f + 24.0f, this.previewEntity);
     }
 }

@@ -1,5 +1,6 @@
 package com.elfmcys.yesstevemodel.client.gui;
 
+import com.elfmcys.yesstevemodel.util.MathCompat;
 import com.elfmcys.yesstevemodel.client.ClientModelManager;
 import com.elfmcys.yesstevemodel.client.model.ModelAssembly;
 import com.elfmcys.yesstevemodel.config.GeneralConfig;
@@ -15,7 +16,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import org.apache.commons.lang3.StringUtils;
 import rip.ysm.gpu.BlurStack;
 import rip.ysm.pinyin.PinyinMatcher;
@@ -244,7 +244,7 @@ public class SearchSuggestions {
             return false;
         }
         int max = Math.max(0, entries.size() - maxVisible());
-        scrollOffset = Mth.clamp(scrollOffset - (int) Math.signum(delta), 0, max);
+        scrollOffset = MathCompat.clamp(scrollOffset - (int) Math.signum(delta), 0, max);
         return true;
     }
 

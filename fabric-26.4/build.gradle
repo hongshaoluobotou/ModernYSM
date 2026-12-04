@@ -1,0 +1,64 @@
+// Minecraft 26.4 Fabric 目标。复用 Fabric 源码，使用独立的依赖版本和模组元数据。
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+version = project.mod_version
+group = project.maven_group
+base { archivesName = project.archives_name }
+ext.preprocessTarget = [mc: 260400, sourceLoader: 'fabric-26.3', overlay: '264']
+apply from: rootProject.file('gradle/preprocess.gradle')
+
+loom { mods { yes_steve_model { sourceSet sourceSets.main } } }
+sourceSets {
+    main {
+        java {
+            setSrcDirs([preprocessedSource('common'), preprocessedSource('fabric-26.3'), preprocessedSource('compat-stubs')])
+            def commonSource = preprocessedSource('common').toPath()
+            def stubSource = preprocessedSource('compat-stubs').toPath()
+            exclude { e ->
+                def path = e.relativePath.pathString
+                def absolutePath = e.file.toPath()
+                if (path == 'rip/ysm/compat/gun' && absolutePath.startsWith(commonSource)) return false
+                if (path == 'rip/ysm/compat/gun/tacz' || path.startsWith('rip/ysm/compat/gun/tacz/')) return !absolutePath.startsWith(commonSource)
+                if (path.startsWith('rip/ysm/compat/')) return !absolutePath.startsWith(stubSource)
+                return path.contains('/compat/touhoulittlemaid') || path.contains('/gui/TouhouMaid') || path.contains('/gui/button/TouhouMaid')
+            }
+        }
+        resources {
+            setSrcDirs(['src/main/resources', '../common/src/main/resources', '../fabric-26.3/src/main/resources'])
+            exclude 'yes_steve_model_263.mixins.json'
+            exclude { it.path == 'fabric.mod.json' && it.file.parentFile == rootProject.file('fabric-26.3/src/main/resources') }
+        }
+    }
+    test.java.srcDir '../common/src/test/java'
+}
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version_264}"
+    implementation "net.fabricmc:fabric-loader:${loader_version_264}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version_264}"
+    implementation 'com.github.TartaricAlkaline:ImageStream:1.0.0'
+    include 'com.github.TartaricAlkaline:ImageStream:1.0.0'
+    ['core', 'toml'].each {
+        implementation "com.electronwill.night-config:${it}:3.8.1"
+        include "com.electronwill.night-config:${it}:3.8.1"
+    }
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+tasks.named('test') { useJUnitPlatform() }
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') { expand version: project.version }
+}
+java {
+    withSourcesJar()
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
+    options.compilerArgs.addAll(['-Xlint:none', '-nowarn', '-Xmaxerrs', '1000'])
+}
+jar { from(rootProject.file('LICENSE')) }

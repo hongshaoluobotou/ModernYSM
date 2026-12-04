@@ -7,6 +7,7 @@ import com.elfmcys.yesstevemodel.client.entity.PlayerPreviewEntity;
 import com.elfmcys.yesstevemodel.client.gui.ModelMetadataPresenter;
 import com.elfmcys.yesstevemodel.client.renderer.ModelPreviewRenderer;
 import com.elfmcys.yesstevemodel.client.renderer.RendererManager;
+import com.elfmcys.yesstevemodel.client.renderer.pip.PipScissors;
 import com.elfmcys.yesstevemodel.geckolib3.core.molang.util.StringPool;
 import com.elfmcys.yesstevemodel.network.NetworkHandler;
 import com.elfmcys.yesstevemodel.network.message.C2SRequestSwitchModelPacket;
@@ -80,24 +81,35 @@ public final class TextureGrid extends OptionRow<Object> {
         int c = cols();
         int slotW = TEX_BTN_W + TEX_GAP;
         int slotH = TEX_BTN_H + TEX_GAP;
-        for (int i = 0; i < textureNames.size(); i++) {
+        var clip = PipScissors.peek(g);
+        int first = 0;
+        int end = textureNames.size();
+        if (clip != null) {
+            // 材质格是一整行控件，单独排除已滚出视口的卡片，避免提取不可见模型。
+            float screenY = getY() + g.pose().m21();
+            int firstRow = Math.max(0, (int) Math.floor((clip.top() - screenY - TEX_BTN_H) / slotH) + 1);
+            int endRow = Math.max(0, (int) Math.ceil((clip.bottom() - screenY) / slotH));
+            first = Math.min(end, firstRow * c);
+            end = Math.min(end, endRow * c);
+        }
+        String currentTexture = currentTextureName();
+        for (int i = first; i < end; i++) {
             int col = i % c;
             int row = i / c;
             int x = getX() + col * slotW;
             int y = getY() + row * slotH;
-            renderSlot(g, x, y, i, mouseX, mouseY, partialTick);
+            renderSlot(g, x, y, i, mouseX, mouseY, currentTexture);
         }
     }
 
-    private void renderSlot(GuiGraphicsExtractor g, int x, int y, int idx, int mx, int my, float pt) {
+    private void renderSlot(GuiGraphicsExtractor g, int x, int y, int idx, int mx, int my, String currentTexture) {
         String name = textureNames.get(idx);
         PlayerPreviewEntity holder = holders[idx];
-        String currentTex = currentTextureName();
-        boolean selected = name.equals(currentTex);
+        boolean selected = name.equals(currentTexture);
         boolean hover = mx >= x && mx < x + TEX_BTN_W && my >= y && my < y + TEX_BTN_H;
         int bg = selected ? 0x90333333 : (hover ? 0x90171717 : 0x90000000);
         g.fill(x, y, x + TEX_BTN_W, y + TEX_BTN_H, bg);
-        renderHolderPreview(g, x, y, holder, pt);
+        renderHolderPreview(g, x, y, holder);
         Component label = Component.literal(ModelMetadataPresenter.getLocalizedModelString(owner.renderContext, "files.player.texture.%s".formatted(name), name));
         int textY = y + TEX_BTN_H - 12;
         int tw = Minecraft.getInstance().font.width(label);
@@ -117,12 +129,12 @@ public final class TextureGrid extends OptionRow<Object> {
         return PlayerCapability.get(mc.player).map(PlayerCapability::getCurrentTextureName).orElse(StringPool.EMPTY);
     }
 
-    private void renderHolderPreview(GuiGraphicsExtractor g, int x, int y, PlayerPreviewEntity holder, float pt) {
+    private void renderHolderPreview(GuiGraphicsExtractor g, int x, int y, PlayerPreviewEntity holder) {
         // 26.3 port: 与 1.20.1 逐值对照 —— scissor (x, y, TEX_BTN_W, TEX_BTN_H-20)；
         // renderLivingEntityPreview(x + TEX_BTN_W/2, y + TEX_BTN_H/2 + 24, 35, ...)，feet 锚定 y + TEX_BTN_H/2 + 24。
         // PiP 自带区域裁剪（region 即 PiP 纹理），无需额外 scissor。
         ModelPreviewRenderer.renderFixed(g, x, y, x + TEX_BTN_W, y + TEX_BTN_H - 20,
-                35.0f, -10.0f, 20.0f, x + TEX_BTN_W / 2.0f, y + TEX_BTN_H / 2.0f + 24.0f, holder, pt);
+                35.0f, -10.0f, 20.0f, x + TEX_BTN_W / 2.0f, y + TEX_BTN_H / 2.0f + 24.0f, holder);
     }
 
     @Override

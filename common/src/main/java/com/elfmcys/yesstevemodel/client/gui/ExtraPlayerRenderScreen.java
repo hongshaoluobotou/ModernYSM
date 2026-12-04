@@ -80,7 +80,14 @@ public class ExtraPlayerRenderScreen extends Screen {
                 .onValueChange((checkbox, sel) -> ExtraPlayerRenderConfig.DISABLE_PLAYER_RENDER.set(sel)).build());
     }
 
+    //#if MC>=260400
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        float partialTick = guiGraphics.partialTicks();
+    //#else
     public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    //#endif
         int boxLeft = this.mouseStartX;
         int boxTop = this.mouseStartY;
         int boxRight = (int) (boxLeft + (this.rotationX));
@@ -111,7 +118,11 @@ public class ExtraPlayerRenderScreen extends Screen {
             // （PiP key 用界面实例，与 HUD 纸娃娃/主预览区分——三者都是同一个 LocalPlayer）
             ModelPreviewRenderer.renderPlayerOverlay(guiGraphics, Minecraft.getInstance().player, this.mouseStartX, this.mouseStartY, this.rotationX, this.rotationY, -500, partialTick, this);
         }
+        //#if MC>=260400
+        super.extractRenderState(guiGraphics);
+        //#else
         super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+        //#endif
     }
 
     public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {

@@ -9,7 +9,15 @@ import com.elfmcys.yesstevemodel.geckolib3.core.molang.value.IValue;
 import com.elfmcys.yesstevemodel.geckolib3.resource.GeckoLibCache;
 import com.elfmcys.yesstevemodel.molang.parser.ParseException;
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.StringArgumentType;
+//#if MC>=260400
+import static net.minecraft.commands.arguments.StringArgument.getString;
+import static net.minecraft.commands.arguments.StringArgument.greedyString;
+import static net.minecraft.commands.arguments.StringArgument.string;
+//#else
+import static com.mojang.brigadier.arguments.StringArgumentType.getString;
+import static com.mojang.brigadier.arguments.StringArgumentType.greedyString;
+import static com.mojang.brigadier.arguments.StringArgumentType.string;
+//#endif
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -51,10 +59,15 @@ public class MoLangCommand {
         LiteralArgumentBuilder<CommandSourceStack> clear = Commands.literal(CLEAR_NAME);
         LiteralArgumentBuilder<CommandSourceStack> remove = Commands.literal(REMOVE_NAME);
         LiteralArgumentBuilder<CommandSourceStack> execute = Commands.literal(EXECUTE_NAME);
-        Supplier<RequiredArgumentBuilder<CommandSourceStack, String>> expName = () -> Commands.argument(EXP_NAME_NAME, StringArgumentType.string());
-        Supplier<RequiredArgumentBuilder<CommandSourceStack, String>> exp = () -> Commands.argument(EXP_NAME, StringArgumentType.greedyString()).suggests(RootClientCommand.VARS_SUGGESTION_PROVIDER);
-        watch.then(add.then(pre.then((expName.get()).then((exp.get()).executes(commandContext -> addWatch(commandContext, MolangWatchRegistry.EvaluationPhase.PRE_ANIMATION))))).then(post.then((expName.get()).then((exp.get()).executes(commandContext2 -> addWatch(commandContext2, MolangWatchRegistry.EvaluationPhase.POST_ANIMATION)))))).then(remove.then((expName.get()).executes(MoLangCommand::removeWatch))).then(clear.executes(MoLangCommand::clearWatch));
-        molang.then(watch).then(execute.then((exp.get()).executes(MoLangCommand::executeExperssion)));
+        Supplier<RequiredArgumentBuilder<CommandSourceStack, String>> expName = () -> Commands.argument(EXP_NAME_NAME, string());
+        Supplier<RequiredArgumentBuilder<CommandSourceStack, String>> exp = () -> Commands.argument(EXP_NAME, greedyString()).suggests(RootClientCommand.VARS_SUGGESTION_PROVIDER);
+        add.then(pre.then(expName.get().then(exp.get().executes(RootClientCommand.localOnly(
+                context -> addWatch(context, MolangWatchRegistry.EvaluationPhase.PRE_ANIMATION))))));
+        add.then(post.then(expName.get().then(exp.get().executes(RootClientCommand.localOnly(
+                context -> addWatch(context, MolangWatchRegistry.EvaluationPhase.POST_ANIMATION))))));
+        watch.then(add).then(remove.then(expName.get().executes(RootClientCommand.localOnly(MoLangCommand::removeWatch))))
+                .then(clear.executes(RootClientCommand.localOnly(MoLangCommand::clearWatch)));
+        molang.then(watch).then(execute.then(exp.get().executes(RootClientCommand.localOnly(MoLangCommand::executeExperssion))));
         return molang;
     }
 
@@ -62,9 +75,9 @@ public class MoLangCommand {
         if (!isClientSide()) {
             return Command.SINGLE_SUCCESS;
         }
-        String string = StringArgumentType.getString(context, EXP_NAME_NAME);
+        String string = getString(context, EXP_NAME_NAME);
         try {
-            IValue value = GeckoLibCache.parseSimpleExpression(StringArgumentType.getString(context, EXP_NAME));
+            IValue value = GeckoLibCache.parseSimpleExpression(getString(context, EXP_NAME));
             Minecraft.getInstance().execute(() -> {
                 PlayerCapability.get(Minecraft.getInstance().player).ifPresent(cap -> {
                     AnimationDebugOverlay.getMolangWatch().addWatch(watchRegistry, string, value);
@@ -81,7 +94,7 @@ public class MoLangCommand {
         if (!isClientSide()) {
             return Command.SINGLE_SUCCESS;
         }
-        String string = StringArgumentType.getString(context, EXP_NAME_NAME);
+        String string = getString(context, EXP_NAME_NAME);
         Minecraft.getInstance().execute(() -> {
             PlayerCapability.get(Minecraft.getInstance().player).ifPresent(cap -> {
                 AnimationDebugOverlay.getMolangWatch().removeWatch(string);
@@ -107,7 +120,7 @@ public class MoLangCommand {
             return Command.SINGLE_SUCCESS;
         }
         try {
-            IValue value = GeckoLibCache.parseSimpleExpression(StringArgumentType.getString(context, EXP_NAME));
+            IValue value = GeckoLibCache.parseSimpleExpression(getString(context, EXP_NAME));
             GeoEntity<?> geoEntity = AnimationDebugOverlay.getActiveModel();
             if (geoEntity == null) {
                 geoEntity = PlayerCapability.get(Minecraft.getInstance().player).orElse(null);

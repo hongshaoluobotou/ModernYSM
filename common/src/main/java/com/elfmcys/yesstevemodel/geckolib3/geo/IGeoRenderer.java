@@ -1,5 +1,7 @@
 package com.elfmcys.yesstevemodel.geckolib3.geo;
 
+import com.elfmcys.yesstevemodel.client.bridge.RenderBridge;
+import com.elfmcys.yesstevemodel.client.entity.PlayerPreviewEntity;
 import com.elfmcys.yesstevemodel.client.renderer.YsmRenderTypes;
 import com.elfmcys.yesstevemodel.client.renderer.GeoBufferSource;
 import com.elfmcys.yesstevemodel.geckolib3.core.AnimatableEntity;
@@ -33,8 +35,10 @@ public interface IGeoRenderer<T extends AnimatableEntity<?>> {
             vertexConsumer = bufferSource.getBuffer(renderType);
         }
         animatable.resetAnimationState();
-        Identifier tex = animatable.getTextureLocation();
-        NativeModelRenderer.renderMesh(vertexConsumer, poseStack.last(), model.getGeoModel(), model.getMatrixData(), model.getAbsPivotData(), i, 0, i2, i3, f2, f3, f4, f5, tex);
+        PreviewBackdrop backdrop = RenderBridge.preview && animatable instanceof PlayerPreviewEntity preview
+                ? PreviewBackdrop.forPlayer(preview) : PreviewBackdrop.NONE;
+        NativeModelRenderer.renderMesh(vertexConsumer, poseStack.last(), model.getGeoModel(), model.getMatrixData(), model.getAbsPivotData(), i, 0, i2, i3, f2, f3, f4, f5,
+                backdrop.bone(), backdrop.shade());
         setCurrentModelRenderCycle(EModelRenderCycle.REPEATED);
     }
 
@@ -60,7 +64,10 @@ public interface IGeoRenderer<T extends AnimatableEntity<?>> {
             if (z3) {
                 return YsmRenderTypes.entityTranslucent(resourceLocation);
             }
-            return YsmRenderTypes.entityCutoutCull(resourceLocation);
+            // 旧版预览使用双面 cutout；法阵等单面建模的特效可能把有贴图的一侧背向相机。
+            return RenderBridge.preview
+                    ? YsmRenderTypes.entityCutoutNoCull(resourceLocation)
+                    : YsmRenderTypes.entityCutoutCull(resourceLocation);
         }
         if (z2) {
             return RenderTypes.outline(resourceLocation);

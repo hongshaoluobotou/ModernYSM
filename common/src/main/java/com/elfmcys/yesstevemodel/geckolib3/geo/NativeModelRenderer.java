@@ -4,23 +4,53 @@ package com.elfmcys.yesstevemodel.geckolib3.geo;
 
 import com.elfmcys.yesstevemodel.client.bridge.RenderBridge;
 import com.elfmcys.yesstevemodel.geckolib3.geo.render.built.GeoModel;
-import com.elfmcys.yesstevemodel.util.log.ChatLogger;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
-import rip.ysm.compat.oculus.OculusCompat;
 import rip.ysm.compat.optifine.OptiFineDetector;
 
+import java.util.Arrays;
+import java.util.List;
+
 public class NativeModelRenderer {
+
+    private static final ThreadLocal<MeshScratch> MESH_SCRATCH = ThreadLocal.withInitial(MeshScratch::new);
+
+    /** 只在同步构建网格时使用，不把这些矩阵交给延迟绘制回调。 */
+    private static final class MeshScratch {
+        final Matrix4f identity = new Matrix4f();
+        final Matrix4f globalBone = new Matrix4f();
+        final Matrix3f localNormal = new Matrix3f();
+        final Matrix3f globalNormal = new Matrix3f();
+        final Vector4f position = new Vector4f();
+        final Vector3f normal = new Vector3f();
+        Matrix4f[] transforms = new Matrix4f[0];
+        boolean[] calculated = new boolean[0];
+        boolean[] visible = new boolean[0];
+
+        void reset(int size) {
+            if (size > transforms.length) {
+                transforms = Arrays.copyOf(transforms, size);
+                calculated = new boolean[size];
+                visible = new boolean[size];
+            } else {
+                Arrays.fill(calculated, 0, size, false);
+            }
+        }
+    }
 
     public static void renderMesh(VertexConsumer buffer, PoseStack.Pose pose, GeoModel model, float[] boneParams, float[] stateBuffer, int textureIndex, int renderPartMask, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
         renderMesh(buffer, pose, model, boneParams, stateBuffer, textureIndex, renderPartMask, packedLight, packedOverlay, red, green, blue, alpha, null);
     }
 
     public static void renderMesh(VertexConsumer buffer, PoseStack.Pose pose, GeoModel model, float[] boneParams, float[] stateBuffer, int textureIndex, int renderPartMask, int packedLight, int packedOverlay, float red, float green, float blue, float alpha, net.minecraft.resources.Identifier textureLocation) {
+        renderMesh(buffer, pose, model, boneParams, stateBuffer, textureIndex, renderPartMask, packedLight, packedOverlay, red, green, blue, alpha, null, 1.0f);
+    }
+
+    static void renderMesh(VertexConsumer buffer, PoseStack.Pose pose, GeoModel model, float[] boneParams, float[] stateBuffer, int textureIndex, int renderPartMask, int packedLight, int packedOverlay, float red, float green, float blue, float alpha, String tintedBone, float tint) {
         // 渲染管线原生适配（阶段①）：旧 GPU/SIMD native 分流（GpuRenderPath/IrisRenderPath + ysm-core natives）
         // 已整体移除，统一走 CPU 骨骼变换 + GeoBufferSource→SubmitNodeCollector 提交。
         // 阶段② 将以官方 RenderPipeline（shader 侧背面剔除/混合）恢复单面渲染，见 AGENTS.md 路线图。
@@ -38,7 +68,7 @@ public class NativeModelRenderer {
                 packedLight,
                 packedOverlay,
                 red, green, blue, alpha,
-                isPreview
+                isPreview, tintedBone, tint
         );
     }
 
@@ -52,46 +82,47 @@ public class NativeModelRenderer {
             int textureIndex, int renderPartMask,
             int packedLight, int packedOverlay,
             float r, float g, float b, float a,
-            boolean isPreview) {
+            boolean isPreview, String tintedBone, float tint) {
 
         if (mesh.bakedBones == null || mesh.bakedBones.isEmpty()) return;
 
-        // TODO: 修復GC壓力
         Matrix4f rootPoseMat = pose.pose();
         Matrix3f rootNormalMC = pose.normal();
 
-        Matrix4f identityMat = new Matrix4f();
-        Matrix4f globalBoneMat = new Matrix4f();
-        Matrix3f localNormalMat = new Matrix3f();
-        Matrix3f globalNormalMat = new Matrix3f();
-
-        Vector4f tempPos = new Vector4f();
-        Vector3f tempNorm = new Vector3f();
-        Matrix4f[] boneLocalTransforms = new Matrix4f[mesh.bakedBones.size()];
-        boolean[] boneVisible = new boolean[mesh.bakedBones.size()];
+        MeshScratch scratch = MESH_SCRATCH.get();
+        scratch.reset(mesh.bakedBones.size());
+        Matrix4f globalBoneMat = scratch.globalBone;
+        Matrix3f globalNormalMat = scratch.globalNormal;
+        Vector4f tempPos = scratch.position;
+        Vector3f tempNorm = scratch.normal;
 
         for (int i = 0; i < mesh.bakedBones.size(); i++) {
-            calculateBoneMatrix(i, mesh.bakedBones, boneParams, boneLocalTransforms, boneVisible, identityMat, stateBuffer);
+            calculateBoneMatrix(i, mesh.bakedBones, boneParams, scratch, stateBuffer);
         }
 
 
         for (int i = 0; i < mesh.bakedBones.size(); i++) {
-            if (!boneVisible[i]) {
+            if (!scratch.visible[i]) {
                 continue;
             }
 
             GeoModel.BakedBone bone = mesh.bakedBones.get(i);
-            if (renderPartMask != 0 && bone.partMask != renderPartMask && bone.partMask != 3) {
+            if (bone.cubes.isEmpty() || (renderPartMask != 0 && bone.partMask != renderPartMask && bone.partMask != 3)) {
                 continue;
             }
 
-            Matrix4f localBoneMat = boneLocalTransforms[i];
+            float shade = tintedBone != null && tintedBone.equals(bone.name) ? tint : 1.0f;
+            if (shade == 0.0f) {
+                continue;
+            }
+            int color = (((int) (a * 255.0f) & 0xFF) << 24)
+                    | (((int) (r * shade * 255.0f) & 0xFF) << 16)
+                    | (((int) (g * shade * 255.0f) & 0xFF) << 8)
+                    | ((int) (b * shade * 255.0f) & 0xFF);
+            Matrix4f localBoneMat = scratch.transforms[i];
             globalBoneMat.set(rootPoseMat).mul(localBoneMat);
-
-            // 法線全域矩陣
-            localBoneMat.normal(localNormalMat);
-            globalNormalMat.set(rootNormalMC).mul(localNormalMat);
-
+            localBoneMat.normal(scratch.localNormal);
+            globalNormalMat.set(rootNormalMC).mul(scratch.localNormal);
             int currentPackedLight = bone.glow ? FULLBRIGHT_LIGHT : packedLight;
 
             for (GeoModel.BakedCube cube : bone.cubes) {
@@ -103,53 +134,39 @@ public class NativeModelRenderer {
                         int positionOffset = v * 3;
                         int uvOffset = v * 2;
                         tempPos.set(quad.positions[positionOffset], quad.positions[positionOffset + 1], quad.positions[positionOffset + 2], 1.0f).mul(globalBoneMat);
-                        writeVertex(vertexConsumer, tempPos.x(), tempPos.y(), tempPos.z(), r, g, b, a, quad.uvs[uvOffset], quad.uvs[uvOffset + 1], packedOverlay, currentPackedLight, tempNorm.x(), tempNorm.y(), tempNorm.z());
+                        vertexConsumer.addVertex(tempPos.x(), tempPos.y(), tempPos.z(), color,
+                                quad.uvs[uvOffset], quad.uvs[uvOffset + 1], packedOverlay, currentPackedLight,
+                                tempNorm.x(), tempNorm.y(), tempNorm.z());
                     }
                 }
             }
         }
     }
 
-    /**
-     * 26.3 port: 旧 VertexConsumer#vertex(float...) 全参数方法已删除，
-     * 改为链式 addVertex/setColor/setUv/setOverlay/setLight/setNormal。
-     * 顶点坐标为"记录时 poseStack 变换后"的最终值，直接写入。
-     */
-    private static void writeVertex(VertexConsumer vc, float x, float y, float z,
-                                    float r, float g, float b, float a,
-                                    float u, float v, int overlay, int light,
-                                    float nx, float ny, float nz) {
-        vc.addVertex(x, y, z)
-                .setColor(
-                        (int) (r * 255.0f),
-                        (int) (g * 255.0f),
-                        (int) (b * 255.0f),
-                        (int) (a * 255.0f))
-                .setUv(u, v)
-                .setOverlay(overlay)
-                .setLight(light)
-                .setNormal(nx, ny, nz);
-    }
-
     // 26.3 port: LightTexture 已删除；fullbright 打包光值 (block=15, sky=15) 直接使用常量 0xF000F0。
     private static final int FULLBRIGHT_LIGHT = 0xF000F0;
 
-    private static Matrix4f calculateBoneMatrix(int idx, java.util.List<GeoModel.BakedBone> bones, float[] boneParams, Matrix4f[] cache, boolean[] visibleCache, Matrix4f rootPose, float[] stateBuffer) {
-        if (cache[idx] != null) return cache[idx];
+    private static Matrix4f calculateBoneMatrix(int idx, List<GeoModel.BakedBone> bones, float[] boneParams,
+                                                 MeshScratch scratch, float[] stateBuffer) {
+        if (scratch.calculated[idx]) return scratch.transforms[idx];
 
         GeoModel.BakedBone bone = bones.get(idx);
-        Matrix4f parentMatrix = rootPose;
+        Matrix4f parentMatrix = scratch.identity;
         boolean isVisible = true;
 
         if (bone.parentIdx != -1) {
-            parentMatrix = calculateBoneMatrix(bone.parentIdx, bones, boneParams, cache, visibleCache, rootPose, stateBuffer);
+            parentMatrix = calculateBoneMatrix(bone.parentIdx, bones, boneParams, scratch, stateBuffer);
             // 如果父骨骼不可見，子骨骼必然跟著不可見
-            if (!visibleCache[bone.parentIdx]) {
+            if (!scratch.visible[bone.parentIdx]) {
                 isVisible = false;
             }
         }
 
-        Matrix4f localMat = new Matrix4f(parentMatrix);
+        Matrix4f localMat = scratch.transforms[idx];
+        if (localMat == null) {
+            localMat = scratch.transforms[idx] = new Matrix4f();
+        }
+        localMat.set(parentMatrix);
 
         int pOffset = idx * 12;
         float animRx = boneParams[pOffset];
@@ -203,8 +220,8 @@ public class NativeModelRenderer {
 
         localMat.translate(-bone.pivotX / 16f, -bone.pivotY / 16f, -bone.pivotZ / 16f);
 
-        cache[idx] = localMat;
-        visibleCache[idx] = isVisible; // 保存當前骨骼的可見性
+        scratch.calculated[idx] = true;
+        scratch.visible[idx] = isVisible;
         return localMat;
     }
 

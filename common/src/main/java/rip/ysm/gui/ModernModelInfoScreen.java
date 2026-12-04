@@ -1,5 +1,6 @@
 package rip.ysm.gui;
 
+import com.elfmcys.yesstevemodel.client.gui.WidgetCompat;
 import java.net.URI;
 import com.mojang.blaze3d.Blaze3D;
 import com.elfmcys.yesstevemodel.client.gui.ModelMetadataPresenter;
@@ -106,9 +107,9 @@ public class ModernModelInfoScreen extends OptionScreen {
         removeWidget(applyBtn);
         removeWidget(undoBtn);
         removeWidget(cancelBtn);
-        applyBtn.visible = false;
-        undoBtn.visible = false;
-        cancelBtn.visible = false;
+        WidgetCompat.setVisible(applyBtn, false);
+        WidgetCompat.setVisible(undoBtn, false);
+        WidgetCompat.setVisible(cancelBtn, false);
         applyBtn.active = false;
         undoBtn.active = false;
         saveBtn.setMessage(Component.translatable("gui.yes_steve_model.config.done"));
@@ -133,7 +134,7 @@ public class ModernModelInfoScreen extends OptionScreen {
             out.add(new int[]{row.getX(), top, row.getWidth(), bot - top});
         }
         FooterButton btn = saveBtn;
-        if (btn != null && btn.visible) {
+        if (btn != null && WidgetCompat.isVisible(btn)) {
             out.add(new int[]{btn.getX(), btn.getY(), btn.getWidth(), btn.getHeight()});
         }
     }

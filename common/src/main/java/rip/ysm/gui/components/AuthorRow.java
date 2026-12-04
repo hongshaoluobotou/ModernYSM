@@ -1,5 +1,6 @@
 package rip.ysm.gui.components;
 
+import com.elfmcys.yesstevemodel.client.gui.YsmGuiPipelines;
 import com.elfmcys.yesstevemodel.YesSteveModel;
 import com.elfmcys.yesstevemodel.client.gui.ModelMetadataPresenter;
 import com.elfmcys.yesstevemodel.client.upload.IResourceLocatable;
@@ -9,7 +10,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
@@ -44,7 +44,7 @@ public final class AuthorRow extends OptionRow<Object> {
         int ax = getX() + 4;
         int ay = getY() + 4;
         Identifier avatar = avatarLocatable != null ? avatarLocatable.getIdentifier().orElse(DEFAULT_AVATAR) : DEFAULT_AVATAR;
-        g.blit(RenderPipelines.GUI_TEXTURED, avatar, ax, ay, 0.0f, 0.0f, AVATAR_SIZE, AVATAR_SIZE, 64, 64);
+        g.blit(YsmGuiPipelines.TEXTURED, avatar, ax, ay, 0.0f, 0.0f, AVATAR_SIZE, AVATAR_SIZE, 64, 64);
 
         Font font = Minecraft.getInstance().font;
         String name = ModelMetadataPresenter.getLocalizedModelString(owner.renderContext, "metadata.authors.%d.name".formatted(authorIndex), author.getName());

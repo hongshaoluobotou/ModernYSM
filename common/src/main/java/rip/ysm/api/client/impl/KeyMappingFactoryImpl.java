@@ -25,6 +25,10 @@ public final class KeyMappingFactoryImpl {
 
     public static boolean isActiveAndMatches(KeyMapping keyMapping, int keyCode, int scanCode) {
         // TODO port: 26.3 KeyMapping.matches 接收 KeyEvent record
+        //#if MC>=260400
+        return keyMapping.matches(new net.minecraft.client.input.KeyEvent(keyCode, scanCode, 0, false));
+        //#else
         return keyMapping.matches(new net.minecraft.client.input.KeyEvent(keyCode, scanCode, 0));
+        //#endif
     }
 }

@@ -1,5 +1,6 @@
 package com.elfmcys.yesstevemodel.client.gui.button;
 
+import com.elfmcys.yesstevemodel.client.gui.YsmGuiPipelines;
 import com.elfmcys.yesstevemodel.YesSteveModel;
 import com.elfmcys.yesstevemodel.resource.models.ModelPackData;
 import com.elfmcys.yesstevemodel.client.gui.ModelMetadataPresenter;
@@ -9,8 +10,11 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+//#if MC>=260400
+import com.elfmcys.yesstevemodel.client.upload.UploadManager;
+//#else
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
+//#endif
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
@@ -30,21 +34,28 @@ public class PackIconButton extends Button {
         this.packData = packData;
     }
 
+    //#if MC>=260400
+    public void extractContents(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        float partialTick = guiGraphics.partialTicks();
+    //#else
     public void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    //#endif
         Minecraft minecraft = Minecraft.getInstance();
         Font font = minecraft.font;
         guiGraphics.fillGradient(getX(), getY(), getX() + this.width, getY() + this.height, -6598176, -6598176);
         Identifier location = FileTypeUtil.getPackIconLocation(this.packData.getPath());
-        // 26.3 port: getTexture(Identifier, AbstractTexture) 双参签名已移除，改用注册表缺省纹理判断
-        AbstractTexture texture = minecraft.getTextureManager().getTexture(location);
-        // 兜底：OuterFileTexture 若尚未上传（TextureManager.register 不触发上传），先在渲染线程补传
-        if (texture instanceof com.elfmcys.yesstevemodel.client.texture.OuterFileTexture outerTexture) {
-            outerTexture.ensureLoaded();
-        }
-                if (texture == minecraft.getTextureManager().getTexture(MissingTextureAtlasSprite.getLocation())) {
-            guiGraphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, default_pack_icon, getX(), getY(), 0.0f, 0.0f, this.width, this.height, this.width, this.height);
+        //#if MC>=260400
+        boolean missing = !UploadManager.isRegistered(location);
+        //#else
+        var manager = minecraft.getTextureManager();
+        boolean missing = manager.getTexture(location) == manager.getTexture(MissingTextureAtlasSprite.getLocation());
+        //#endif
+        if (missing) {
+            guiGraphics.blit(YsmGuiPipelines.TEXTURED, default_pack_icon, getX(), getY(), 0.0f, 0.0f, this.width, this.height, this.width, this.height);
         } else {
-            guiGraphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, location, getX(), getY(), 0.0f, 0.0f, this.width, this.height, this.width, this.height);
+            guiGraphics.blit(YsmGuiPipelines.TEXTURED, location, getX(), getY(), 0.0f, 0.0f, this.width, this.height, this.width, this.height);
         }
                 List listSplit = font.split(getMessage(), 45);
         if (listSplit.size() > 1) {
@@ -53,7 +64,7 @@ public class PackIconButton extends Button {
         } else {
             drawCenteredString(guiGraphics, font, getMessage(), getX() + (this.width / 2), (getY() + this.height) - 15, 5592405);
         }
-        if (isHoveredOrFocused()) {
+        if ((isHovered() || isFocused())) {
             guiGraphics.fillGradient(getX(), getY() + 1, getX() + 1, (getY() + this.height) - 1, -1982745, -1982745);
             guiGraphics.fillGradient(getX(), getY(), getX() + this.width, getY() + 1, -1982745, -1982745);
             guiGraphics.fillGradient((getX() + this.width) - 1, getY() + 1, getX() + this.width, (getY() + this.height) - 1, -1982745, -1982745);

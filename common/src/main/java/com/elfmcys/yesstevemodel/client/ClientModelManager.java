@@ -31,7 +31,6 @@ import rip.ysm.api.env.EnvType;
 import rip.ysm.api.env.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -706,7 +705,7 @@ public class ClientModelManager {
                 if (preview.getTexture() != null) {
                     Identifier loc = FileTypeUtil.getPackIconLocation(preview.getPath());
                     Minecraft.getInstance().execute(() -> {
-                        Minecraft.getInstance().getTextureManager().release(loc);
+                        UploadManager.releaseTexture(loc);
                     });
                 }
             }
@@ -909,18 +908,17 @@ public class ClientModelManager {
             if (iconTexture != null) {
                 Identifier location2 = FileTypeUtil.getPackIconLocation(packData.getPath());
                 Minecraft.getInstance().submit(() -> {
-                    // 26.3：TextureManager.register 不再触发上传，GUI 纹理必须先 ensureLoaded
-                    // （GpuTexture/view/writeToTexture），否则 blit 时 "Texture view does not exist"
-                    iconTexture.ensureLoaded();
-                    Minecraft.getInstance().getTextureManager().register(location2, iconTexture);
+                    UploadManager.releaseTexture(location2);
+                    UploadManager.registerTexture(location2, iconTexture);
                 });
             }
         }
 
         for (ModelPackData packData : modelPackMap.values()) {
-            if (!newPackMap.containsKey(packData.getPath()) && packData.getTexture() != null) {
+            var replacement = newPackMap.get(packData.getPath());
+            if ((replacement == null || replacement.getTexture() == null) && packData.getTexture() != null) {
                 Identifier location = FileTypeUtil.getPackIconLocation(packData.getPath());
-                Minecraft.getInstance().submit(() -> Minecraft.getInstance().getTextureManager().release(location));
+                Minecraft.getInstance().submit(() -> UploadManager.releaseTexture(location));
             }
         }
         modelPackMap = newPackMap;
@@ -1220,7 +1218,7 @@ public class ClientModelManager {
 
     private static void releaseModelAssembly(ModelAssembly assembly) {
         if (assembly instanceof LazyModelAssembly) return;
-        for (AbstractTexture texture : assembly.getTextures()) {
+        for (OuterFileTexture texture : assembly.getTextures()) {
             UploadManager.removeTexture(texture);
         }
     }
@@ -1404,7 +1402,7 @@ public class ClientModelManager {
         }
 
         @Override
-        public List<AbstractTexture> getTextures() {
+        public List<OuterFileTexture> getTextures() {
             ModelAssembly assembly = loadedAssembly();
             return assembly == null ? List.of() : assembly.getTextures();
         }

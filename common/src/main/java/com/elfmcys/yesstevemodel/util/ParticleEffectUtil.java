@@ -13,6 +13,16 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleEngine;
 import net.minecraft.commands.arguments.ParticleArgument;
+//#if MC>=260400
+import net.minecraft.commands.ParseContext;
+import net.minecraft.commands.arguments.ValidationWrapper;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.server.permissions.PermissionSet;
+import net.minecraft.util.context.ContextKeySet;
+import net.minecraft.world.flag.FeatureFlagSet;
+import net.minecraft.world.level.storage.loot.Validatable;
+//#endif
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.RandomSource;
@@ -77,7 +87,26 @@ public class ParticleEffectUtil {
 
     private static void spawnParticles(Entity entity, String particleId, Vector3d offset, Vector3d delta, double speed, int count, int lifetime, boolean isAbsolute, RandomSource random) throws ExecutionException, CommandSyntaxException {
         ParticleOptions particleOptions = particleCache.get(particleId, () -> {
+            //#if MC>=260400
+            // 粒子选项只依赖客户端世界的注册表，不要求存在服务端命令源。
+            return ParticleArgument.INSTANCE.parse(new StringReader(particleId), new ParseContext() {
+                @Override
+                public HolderGetter.Provider holderGetters() { return entity.level().registryAccess(); }
+
+                @Override
+                public FeatureFlagSet enabledFeatures() { return entity.level().enabledFeatures(); }
+
+                @Override
+                public PermissionSet permissions() { return PermissionSet.NO_PERMISSIONS; }
+
+                @Override
+                public <T extends Validatable> ValidationWrapper<T> getOrCreateValidationWrapper(Holder<T> holder, ContextKeySet keys) {
+                    throw new UnsupportedOperationException("Particle arguments do not validate loot objects");
+                }
+            });
+            //#else
             return ParticleArgument.readParticle(new StringReader(particleId), entity.level().registryAccess());
+            //#endif
         });
 
         if (particleOptions == null) {

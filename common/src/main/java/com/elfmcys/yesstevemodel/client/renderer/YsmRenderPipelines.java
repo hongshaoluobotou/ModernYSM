@@ -1,3 +1,4 @@
+//#if MC<260400
 package com.elfmcys.yesstevemodel.client.renderer;
 
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -106,3 +107,4 @@ public final class YsmRenderPipelines {
     public static void init() {
     }
 }
+//#endif

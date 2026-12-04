@@ -89,7 +89,8 @@ fabric.properties
 # FG7 的 dev 运行目录（Slime Launcher 用 runs/main/{client,server}）
 **/runs/
 /logs/
-/fabric/logs/
+/fabric-26.3/logs/
+/fabric-26.4/logs/
 /.ci/
 !src/**/build/
 

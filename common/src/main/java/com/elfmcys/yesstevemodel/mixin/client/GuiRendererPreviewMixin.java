@@ -9,6 +9,7 @@ import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -32,6 +33,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(GuiRenderer.class)
 public abstract class GuiRendererPreviewMixin {
 
+    @Unique
+    private final YsmPreviewRendererPool ysm$previewPool = new YsmPreviewRendererPool();
+
     @Shadow
     @Final
     private GuiRenderState renderState;
@@ -46,13 +50,18 @@ public abstract class GuiRendererPreviewMixin {
             cancellable = true)
     private void ysm$prepareYsmPreview(PictureInPictureRenderState state, int guiScale, CallbackInfo ci) {
         if (state instanceof YsmPreviewRenderState preview) {
-            YsmPreviewRendererPool.prepare(preview, this.renderState, this.featureRenderDispatcher, guiScale);
+            this.ysm$previewPool.prepare(preview, this.renderState, this.featureRenderDispatcher, guiScale);
             ci.cancel();
         }
     }
 
     @Inject(method = "render", at = @At("RETURN"))
     private void ysm$endPreviewFrame(CallbackInfo ci) {
-        YsmPreviewRendererPool.endFrame();
+        this.ysm$previewPool.endFrame();
+    }
+
+    @Inject(method = "close", at = @At("HEAD"))
+    private void ysm$closePreviewPool(CallbackInfo ci) {
+        this.ysm$previewPool.close();
     }
 }

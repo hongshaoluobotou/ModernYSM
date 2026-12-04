@@ -1,5 +1,6 @@
 package com.elfmcys.yesstevemodel.client.gui.button;
 
+import com.elfmcys.yesstevemodel.client.gui.YsmGuiPipelines;
 import com.elfmcys.yesstevemodel.YesSteveModel;
 import com.elfmcys.yesstevemodel.client.gui.ISpecialWidget;
 import rip.ysm.api.env.EnvType;
@@ -8,7 +9,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.input.InputWithModifiers;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -43,10 +43,17 @@ public class ConfigCheckBox extends AbstractButton implements ISpecialWidget {
     }
 
     @Override
+    //#if MC>=260400
+    public void extractContents(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        float partialTick = guiGraphics.partialTicks();
+    //#else
     public void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    //#endif
         // roulette.png 中 128x12 为一态纹理，纵向偏移 12 表示选中态（与旧 StateSwitchingButton initTextureValues(0,0,128,12) 对应）
         int texY = this.isStateTriggered ? 12 : 0;
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, location, getX(), getY(), 0.0f, texY, getWidth(), getHeight(), 128, 24);
+        guiGraphics.blit(YsmGuiPipelines.TEXTURED, location, getX(), getY(), 0.0f, texY, getWidth(), getHeight(), 128, 24);
         guiGraphics.text(Minecraft.getInstance().font, this.component2, getX() + 14, getY() + 2, -1, false);
     }
 

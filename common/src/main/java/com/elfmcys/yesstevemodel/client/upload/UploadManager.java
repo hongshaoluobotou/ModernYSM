@@ -1,7 +1,6 @@
 package com.elfmcys.yesstevemodel.client.upload;
 
 import com.elfmcys.yesstevemodel.YesSteveModel;
-import com.elfmcys.yesstevemodel.client.texture.ITextureMap;
 import com.elfmcys.yesstevemodel.client.texture.OuterFileTexture;
 import com.elfmcys.yesstevemodel.util.ResourceCleanupHelper;
 import com.google.common.collect.Queues;
@@ -9,8 +8,10 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import it.unimi.dsi.fastutil.Pair;
 import it.unimi.dsi.fastutil.objects.ReferenceIntMutablePair;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.client.renderer.texture.TextureManager;
+//#if MC>=260400
+import net.minecraft.client.renderer.texture.TextureResources;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+//#endif
 import net.minecraft.resources.Identifier;
 import org.apache.commons.lang3.time.StopWatch;
 
@@ -24,19 +25,23 @@ public class UploadManager {
 
     private static long textureCounter = 0;
 
-    private static final IdentityHashMap<AbstractTexture, WeakReference<TextureLocatable>> textureCache = new IdentityHashMap<>();
+    private static final IdentityHashMap<OuterFileTexture, WeakReference<TextureLocatable>> textureCache = new IdentityHashMap<>();
 
-    private static final Queue<Pair<TextureLocatable, AbstractTexture>> pendingUploads = Queues.newArrayDeque();
+    private static final Queue<Pair<TextureLocatable, OuterFileTexture>> pendingUploads = Queues.newArrayDeque();
 
-    private static final ConcurrentHashMap<AbstractTexture, ReferenceIntMutablePair<Identifier>> expiredTextures = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<OuterFileTexture, ReferenceIntMutablePair<Identifier>> expiredTextures = new ConcurrentHashMap<>();
 
     private static final Queue<Identifier> pendingReleases = Queues.newArrayDeque();
+    //#if MC>=260400
+    // ExternalTextureProvider 不拥有纹理，生命周期由本类管理。
+    private static final Map<Identifier, TextureResources> externalTextures = new HashMap<>();
+    //#endif
 
-    public static IResourceLocatable getOrCreateLocatable(AbstractTexture texture, boolean register) {
+    public static IResourceLocatable getOrCreateLocatable(OuterFileTexture texture, boolean register) {
         return getOrCreateLocatableWithSize(texture, register, 200);
     }
 
-    public static IResourceLocatable getOrCreateLocatableWithSize(AbstractTexture texture, boolean register, int sizeHint) {
+    public static IResourceLocatable getOrCreateLocatableWithSize(OuterFileTexture texture, boolean register, int sizeHint) {
         RenderSystem.assertOnRenderThread();
         WeakReference<TextureLocatable> weakReference = textureCache.get(texture);
         if (weakReference != null) {
@@ -56,8 +61,8 @@ public class UploadManager {
         } else {
             locatable = new TextureLocatable(sizeHint);
         }
-        if (texture instanceof ITextureMap) {
-            for (AbstractTexture suffixTexture : ((ITextureMap) texture).getSuffixTextures().values()) {
+        if (!texture.getSuffixTextures().isEmpty()) {
+            for (OuterFileTexture suffixTexture : texture.getSuffixTextures().values()) {
                 if (locatable.suffixTextures == null)
                     locatable.suffixTextures = new ArrayList<>(2);
 
@@ -73,7 +78,7 @@ public class UploadManager {
         return locatable;
     }
 
-    public static void removeTexture(AbstractTexture abstractTexture) {
+    public static void removeTexture(OuterFileTexture abstractTexture) {
         RenderSystem.assertOnRenderThread();
         textureCache.remove(abstractTexture);
     }
@@ -81,9 +86,9 @@ public class UploadManager {
     public static void processPendingUploads() {
         RenderSystem.assertOnRenderThread();
         if (!expiredTextures.isEmpty()) {
-            Iterator<Map.Entry<AbstractTexture, ReferenceIntMutablePair<Identifier>>> it = expiredTextures.entrySet().iterator();
+            Iterator<Map.Entry<OuterFileTexture, ReferenceIntMutablePair<Identifier>>> it = expiredTextures.entrySet().iterator();
             while (it.hasNext()) {
-                Map.Entry<AbstractTexture, ReferenceIntMutablePair<Identifier>> next = it.next();
+                Map.Entry<OuterFileTexture, ReferenceIntMutablePair<Identifier>> next = it.next();
                 int iSecondInt = next.getValue().secondInt();
                 if (iSecondInt <= 0) {
                     pendingReleases.add(next.getValue().first());
@@ -95,15 +100,14 @@ public class UploadManager {
         }
         StopWatch stopWatchCreateStarted = StopWatch.createStarted();
         do {
-            Pair<TextureLocatable, AbstractTexture> pairPoll = pendingUploads.poll();
+            Pair<TextureLocatable, OuterFileTexture> pairPoll = pendingUploads.poll();
             if (pairPoll != null) {
                 registerTexture(pairPoll.right(), pairPoll.left());
             } else {
-                TextureManager textureManager = Minecraft.getInstance().getTextureManager();
                 do {
                     Identifier resourceLocationPoll = pendingReleases.poll();
                     if (resourceLocationPoll != null) {
-                        textureManager.release(resourceLocationPoll);
+                        releaseTexture(resourceLocationPoll);
                     } else {
                         return;
                     }
@@ -113,27 +117,63 @@ public class UploadManager {
         } while (stopWatchCreateStarted.getTime() < UPLOAD_TIME_LIMIT_MS);
     }
 
-    private static void registerTexture(AbstractTexture texture, TextureLocatable locatable) {
-        if (!locatable.registered) {
-            // TODO port: 26.3 TextureManager.register 不再触发纹理加载/上传；OuterFileTexture 这类
-            // 非资源管纹理必须先在渲染线程完成 GpuTexture/TextureView 上传，否则渲染帧
-            // RenderSetup.prepareTextures 取 view 时抛 "Texture view does not exist"。
-            if (texture instanceof OuterFileTexture outerFileTexture) {
-                outerFileTexture.ensureLoaded();
-                // 26.3 port：加载失败（如非 PNG 且解码失败）时不得注册，否则渲染帧
-                // AbstractTexture.getTextureView 抛 "Texture view does not exist"。
-                // locatable 保持未注册状态，getIdentifier() 返回 empty，调用点回退默认贴图。
-                if (!outerFileTexture.isLoaded()) {
-                    return;
-                }
-            }
-            Minecraft.getInstance().getTextureManager().register(locatable.resourceLocation, texture);
+    private static void registerTexture(OuterFileTexture texture, TextureLocatable locatable) {
+        if (!locatable.registered && registerTexture(locatable.resourceLocation, texture)) {
             ResourceCleanupHelper.registerBiCleanup(locatable, locatable.resourceLocation, locatable.resolution, (resourceLocation, num) -> {
                 expiredTextures.put(texture, ReferenceIntMutablePair.of(resourceLocation, num));
             });
             locatable.markRegistered();
         }
     }
+
+    public static boolean registerTexture(Identifier id, OuterFileTexture texture) {
+        RenderSystem.assertOnRenderThread();
+        var manager = Minecraft.getInstance().getTextureManager();
+        //#if MC>=260400
+        if (externalTextures.containsKey(id)) return true;
+        try (var image = texture.decode()) {
+            if (image == null) return false;
+            var resources = TextureResources.from2dImage(id::toString, image);
+            try {
+                manager.registerProvider(id, new ExternalTextureProvider(resources));
+            } catch (RuntimeException e) {
+                resources.close();
+                throw e;
+            }
+            externalTextures.put(id, resources);
+            return true;
+        } catch (RuntimeException e) {
+            YesSteveModel.LOGGER.warn("无法加载纹理 {}", id, e);
+            return false;
+        }
+        //#else
+        texture.ensureLoaded();
+        if (!texture.isLoaded()) return false;
+        manager.register(id, texture);
+        return true;
+        //#endif
+    }
+
+    public static void releaseTexture(Identifier id) {
+        RenderSystem.assertOnRenderThread();
+        Minecraft.getInstance().getTextureManager().release(id);
+        //#if MC>=260400
+        var resources = externalTextures.remove(id);
+        if (resources != null) resources.close();
+        //#endif
+    }
+
+    //#if MC>=260400
+    public static boolean isRegistered(Identifier id) {
+        return externalTextures.containsKey(id);
+    }
+
+    public static void releaseExternalTextures() {
+        for (Identifier id : List.copyOf(externalTextures.keySet())) {
+            releaseTexture(id);
+        }
+    }
+    //#endif
 
     private static class TextureLocatable implements IResourceLocatable {
 

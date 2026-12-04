@@ -12,7 +12,7 @@ import com.elfmcys.yesstevemodel.client.entity.PlayerGeoEntity;
 import com.elfmcys.yesstevemodel.geckolib3.core.builder.Animation;
 import com.elfmcys.yesstevemodel.util.data.OrderedStringMap;
 import it.unimi.dsi.fastutil.objects.Object2ReferenceMap;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import com.elfmcys.yesstevemodel.client.texture.OuterFileTexture;
 
 import java.util.function.Consumer;
 
@@ -32,11 +32,11 @@ public class PlayerModelBundle {
 
     private final Object2ReferenceMap<String, AnimationController> animationEntries;
 
-    private final OrderedStringMap<String, ? extends AbstractTexture> textures;
+    private final OrderedStringMap<String, ? extends OuterFileTexture> textures;
 
     private final String defaultTextureName;
 
-    private final AbstractTexture defaultTexture;
+    private final OuterFileTexture defaultTexture;
 
     private final Consumer<CustomPlayerEntity> playerControllerInstaller;
 
@@ -51,8 +51,8 @@ public class PlayerModelBundle {
                              ConditionManager conditionManager,
                              ArmorConditions modelProcessor,
                              Object2ReferenceMap<String, AnimationController> animationEntries,
-                             OrderedStringMap<String, ? extends AbstractTexture> textures,
-                             String defaultTextureName, AbstractTexture defaultTexture, ModelResourceBundle modelResourceBundle) {
+                             OrderedStringMap<String, ? extends OuterFileTexture> textures,
+                             String defaultTextureName, OuterFileTexture defaultTexture, ModelResourceBundle modelResourceBundle) {
         this.mainModel = mainModel;
         this.armModel = armModel;
         this.mainAnimations = mainAnimations;
@@ -96,7 +96,7 @@ public class PlayerModelBundle {
         return this.animationEntries;
     }
 
-    public OrderedStringMap<String, ? extends AbstractTexture> getTextures() {
+    public OrderedStringMap<String, ? extends OuterFileTexture> getTextures() {
         return this.textures;
     }
 
@@ -104,7 +104,7 @@ public class PlayerModelBundle {
         return this.defaultTextureName;
     }
 
-    public AbstractTexture getDefaultTexture() {
+    public OuterFileTexture getDefaultTexture() {
         return this.defaultTexture;
     }
 

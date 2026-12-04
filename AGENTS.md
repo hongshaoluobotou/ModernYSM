@@ -4,6 +4,12 @@
 
 # AGENTS.md
 
+## Minecraft 26.4 Fabric 与 26.3 共树构建
+
+- `fabric-26.4/` 面向 Minecraft `26.4-rc-1`、Fabric Loader `0.20.1`、Fabric API `0.168.1+26.4`；`fabric-26.3/` / `neoforge-26.3/` / `forge-26.3/` 仍面向 26.3。两个 Fabric 工程共用 Loom `1.19.7` 和 Gradle Wrapper `9.8.2`。注意游戏版本的下载坐标是 `26.4-rc-1`，Loader 的版本谓词使用规范化后的 `26.4-rc.1`。
+- `gradle/preprocess.gradle` 用 ReplayMod 将共享源码、加载器源码和兼容存根生成到各模块的 `build/preprocessed/main/`，`MC` 为 `260300` 或 `260400`。在原始源码用 `//#if` / `//#else` / `//#endif` 区分版本，不要编辑生成文件。资源与 mixin JSON 不经预处理；26.3 专用管线的 mixin 在 `yes_steve_model_263.mixins.json`。
+- `./gradlew build` 构建四个模块（依赖下载后可加 `--offline`）；运行 26.4 用 `:fabric-26.4:runClient` / `:fabric-26.4:runServer`。26.4 jar 位于 `fabric-26.4/build/libs/`，CI artifact 为 `openysm-fabric-26.4`。26.4 暂未启用车万女仆联动，实体渲染走原版 RenderType，不注册 26.3 的 YSM 自定义管线。
+
 ## 移植经验总结（大方向，源自 1.20.1→26.3 全程 61 次提交）
 
 1. **构建与框架层（最容易，先做）**：multi-loader→Fabric-only、loom 单项目、Java 25。框架级平替（Architectury→Fabric API、ForgeConfigSpec→自研 ConfigSpec、Cardinal→自研 attachments、`@ExpectPlatform`→Impl 委托）都是机械活，一遍过。
@@ -31,14 +37,14 @@ Multi-loader Minecraft mod (Fabric + NeoForge + Forge): open-source replacement 
 
 ## Structure (post-2026.10 多加载器改造)
 
-- **Gradle 多工程**：根工程 `yes_steve_model` 只管共用仓库声明，每个加载器一个子工程（`include 'fabric'` / `'neoforge'` / `'forge'`）。**共享源码的目录布局保持 1.20.1 时代原样，不搬文件**：
+- **Gradle 多工程**：根工程 `yes_steve_model` 只管共用仓库声明，每个加载器与游戏版本组合对应一个子工程，项目名与目录名一致（例如 `:fabric-26.3` 与 `fabric-26.3/`）。**共享源码的目录布局保持 1.20.1 时代原样，不搬文件**：
   - `common/src/main/java` — 共享代码（由各加载器子工程的 `srcDirs` 映射进 `main` 源码集）。**与加载器无关的实现类（能力组件 `capability/impl/**`、领域桥 `rip/ysm/api/*/impl/**`）也在这里**，只有真正需要加载器 API 的那几个 `rip/ysm/api/impl/*Impl` 留在子工程里。
-  - `fabric/src/main/java` — Fabric glue（入口点 `com.elfmcys.yesstevemodel.fabric.YesSteveModelFabric` / `...client.YesSteveModelFabricClient`）+ 仅 fabric 可实现的 `rip/ysm/api/impl/**`（`PlatformAPIImpl`/`EventBusImpl`/`ClientResourceImpl`/`HudImpl`/`KeyMappingRegistryImpl`/`RegistryImpl`）+ `rip/ysm/api/network/impl/**` + `command/OpenYSMClientCommand`（Fabric 专属客户端命令源）+ fabric 专属 mixin
-  - `neoforge/src/main/java` — NeoForge glue（`com.elfmcys.yesstevemodel.neoforge.YesSteveModelNeoForge` / `...client.YesSteveModelNeoForgeClient` / `NeoForgeCapabilityHooks` / `NeoForgeClientCommands` / `NeoForgeModBus`）+ 同上一组 `rip/ysm/api/impl/**` 与 `rip/ysm/api/network/impl/**` 的 NeoForge 版 + NeoForge 专属 mixin
-  - `forge/src/main/java` — Forge glue（`com.elfmcys.yesstevemodel.forge.YesSteveModelForge` / `...client.YesSteveModelForgeClient` / `ForgeCapabilityHooks` / `ForgeClientCommands` / `ForgeModBus`）+ 同上一组 `rip/ysm/api/impl/**` 与 `rip/ysm/api/network/impl/**` 的 Forge 版 + Forge 专属 mixin（仅 `client.InventoryScreenMixin`）
+  - `fabric-26.3/src/main/java` — Fabric glue（入口点 `com.elfmcys.yesstevemodel.fabric.YesSteveModelFabric` / `...client.YesSteveModelFabricClient`）+ 仅 fabric 可实现的 `rip/ysm/api/impl/**`（`PlatformAPIImpl`/`EventBusImpl`/`ClientResourceImpl`/`HudImpl`/`KeyMappingRegistryImpl`/`RegistryImpl`）+ `rip/ysm/api/network/impl/**` + `command/OpenYSMClientCommand`（Fabric 专属客户端命令源）+ fabric 专属 mixin
+  - `neoforge-26.3/src/main/java` — NeoForge glue（`com.elfmcys.yesstevemodel.neoforge.YesSteveModelNeoForge` / `...client.YesSteveModelNeoForgeClient` / `NeoForgeCapabilityHooks` / `NeoForgeClientCommands` / `NeoForgeModBus`）+ 同上一组 `rip/ysm/api/impl/**` 与 `rip/ysm/api/network/impl/**` 的 NeoForge 版 + NeoForge 专属 mixin
+  - `forge-26.3/src/main/java` — Forge glue（`com.elfmcys.yesstevemodel.forge.YesSteveModelForge` / `...client.YesSteveModelForgeClient` / `ForgeCapabilityHooks` / `ForgeClientCommands` / `ForgeModBus`）+ 同上一组 `rip/ysm/api/impl/**` 与 `rip/ysm/api/network/impl/**` 的 Forge 版 + Forge 专属 mixin（仅 `client.InventoryScreenMixin`）
   - `compat-stubs/src/main/java` — compat 编译存根（真实现被排除期间使用）
-  - 资源：`common/src/main/resources` + `<loader>/src/main/resources`
-  - 构建产物落在 `<loader>/build/libs/`；`runClient`/`runServer` 变成 `:fabric:runClient` / `:neoforge:runClient` 等（根工程不带插件，需带子工程前缀）
+  - 资源：`common/src/main/resources` + `<加载器>-<游戏版本>/src/main/resources`
+  - 构建产物落在 `<加载器>-<游戏版本>/build/libs/`；`runClient`/`runServer` 变成 `:fabric-26.3:runClient` / `:neoforge-26.3:runClient` 等（根工程不带插件，需带子工程前缀）
 - **多加载器工具链选型（2026.10.30 定）**：走「每平台官方插件 + Gradle 多工程」，**不用第三方跨加载器插件**。调研结论：Modtrix 1.1.1 是唯一实测覆盖 26.3 三加载器的（ForgeGradle 7 + ModDevGradle + loom 都只是被它包起来），但强绑 Stonecutter 版本树与自带 locator，侵入性过大；MTK multiloader 明确只支持 Fabric+NeoForge；architectury-loom-no-remap 1.17.493 可用（Architectury 自己 26.3 在用，仓库有 `forge/262`、`neoforge/261` 测试工程，靠 `loom.platform` 一构建一平台，且 `LoomNoRemapGradlePlugin` 其实已并入 fabric-loom 主仓）。三个官方插件的依赖版本：fabric-loom 1.18.x、ModDevGradle 2.0.148 + `net.neoforged:neoforge:26.3.0.99`、ForgeGradle 7.0.x + `net.minecraftforge:forge:26.3-66.1.2`。**26.3 已去混淆，三个平台都不需要 mappings/remap**。
 - **Gradle 9 陷阱**：同一源码集内出现重复资源条目会直接中断构建（旧版静默按顺序覆盖），`processResources`/`sourcesJar` 需显式 `duplicatesStrategy`。
 - **加载器抽象契约（P2 完成，2026.10.31）**：`common` + `compat-stubs` **零 `net.fabricmc` 引用**（`grep -rn net.fabricmc common compat-stubs` 应为空）。跨模块唯一耦合点是「同 FQN 的 Impl 类由加载器模块提供」（等价 1.20.1 的 `@ExpectPlatform`，只是改成显式静态委托，零反射）：
@@ -46,53 +52,53 @@ Multi-loader Minecraft mod (Fabric + NeoForge + Forge): open-source replacement 
   - **领域桥**（`rip.ysm.api.<pkg>.<X>` → `rip.ysm.api.<pkg>.impl.<X>Impl`）：`attribute` / `capability` / `client`（`BufferBuilderBridge`、`KeyMappingFactory`、`RenderLivingBridge`）/ `config` / `entity` / `item` / `network`。
   - **`common` 侧新增的加载器无关抽象**：`rip.ysm.api.event.{YsmEvent,YsmEvents}`（数组回调事件，替代 fabric 的 `Event`/`EventFactory`）、`ServerEvents` / `ClientEvents` / `CommandEvents`、`rip.ysm.api.client.{HudRenderer,ClientResourceEvents,KeyMappingRegistry}`、`rip.ysm.api.env.{Environment,EnvType}`（替代 `net.fabricmc.api.*` 注解——**注解无运行时效果**，只作契约标记，故换成本项目自己的）。
   - **能力映射表（各加载器实现时照抄右列）**：`ServerEvents.onStarting`→`ServerLifecycleEvents.SERVER_STARTING` / NeoForge `ServerAboutToStartEvent`；`onPlayerJoin`→`ServerPlayConnectionEvents.JOIN` / NeoForge `PlayerEvent.PlayerLoggedInEvent`；`onTick`→`ServerTickEvents.END_SERVER_TICK` / `ServerTickEvent.Post`；`ClientEvents.onTick`→`END_CLIENT_TICK` / `ClientTickEvent.Post`、`onTickStart`→`START_CLIENT_TICK` / `ClientTickEvent.Pre`；`CommandEvents.onRegisterCommands`→`CommandRegistrationCallback` / `RegisterCommandsEvent`；`ClientResourceEvents`→`ResourceLoader.get(CLIENT_RESOURCES)` / `AddClientReloadListenersEvent`；`HudRenderer.register`→`HudElementRegistry.addLast` / `RegisterGuiLayersEvent`；`KeyMappingRegistry`→`KeyMappingHelper.registerKeyMapping` / `RegisterKeyMappingsEvent`；`PlatformAPI.getConfigDir`→`FabricLoader#getConfigDir` / `FMLPaths.CONFIGDIR`；`PlatformAPI.getModRoot`→`FabricLoader` 模组根 / `IModFile#getContents().getContentRoots()`（含 assets 的根，生产环境回落 zipfs）；音效注册 `rip.ysm.api.registry.RegistryBridge`→直接 `Registry.register(BuiltInRegistries.SOUND_EVENT,…)` / `RegisterEvent` 内 `event.register(Registries.SOUND_EVENT,…)`。
-  - **客户端命令下沉到加载器模块**：`OpenYSMClientCommand` / `CacheCommand` 在 `fabric/src/main/java`（Fabric 的 `FabricClientCommandSource` 与 `CommandSourceStack` 不通用），common 的 `CommandEvents` 只管服务端 dispatcher。NeoForge/Forge 侧用 `RegisterClientCommandsEvent`（源类型即 `CommandSourceStack`）自行注册等效命令。
+  - **客户端命令下沉到加载器模块**：`OpenYSMClientCommand` / `CacheCommand` 在 `fabric-26.3/src/main/java`（Fabric 的 `FabricClientCommandSource` 与 `CommandSourceStack` 不通用），common 的 `CommandEvents` 只管服务端 dispatcher。NeoForge/Forge 侧用 `RegisterClientCommandsEvent`（源类型即 `CommandSourceStack`）自行注册等效命令。
   - **能力组件包改名**：`com/elfmcys/yesstevemodel/capability/fabric/` → `.../capability/impl/`（仍在加载器模块内，属于「加载器提供实现」的一部分）。
   - **验证手法**：无头 `runClient` 里靠临时探针（`System.out.println("[P2DIAG] ...")`）逐点确认——client tick 计数、`RendererManager` 重载监听注册、`CommandRegistry` 注册回调触发、`ServerEvents.onStarting`、`ServerEvents.onPlayerJoin`；并用 `createWorldOpenFlows().createFreshLevel(...)` 自动建临时存档跑到"Handshake complete!"验证完整同步链，验证后删除探针与存档。
 - Two package roots in the codebase:
   - `com.elfmcys.yesstevemodel` — core inherited from LegacyYSM (model, geckolib3, molang, client, mixin, config...)
   - `rip.ysm` — newer OpenYSM code (api, compat, gpu, gui, legacy, security, zstd)
   - Third-party vendored: `org.concentus`, `org.gagravarr`, `net.sourceforge` (audio/opus)
-- 26.3 的 Forge 模块是 `forge/`。`libs/` holds 1.20.1 compile-only jars for the old compat system — **not used by the 26.3 build anymore** except nothing; compat (`rip.ysm.compat.*`) is disabled during the port and restored on demand.
+- `libs/legacy-1.20.1/` 保留旧联动的编译参考 jar，不接入当前构建；当前构建用的本地 Maven 依赖位于 `libs/maven/`。仓库结构与开发入口见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ## NeoForge 移植（P3，2026.11.01 完成）
 
-- **构建**：`neoforge/build.gradle` 用 `net.neoforged.moddev` 2.0.148（`neoForge { version = 26.3.0.99; runs { client(); server() }; mods { yes_steve_model { sourceSet sourceSets.main } } }`）。源码目录与 fabric 同构（`../common/src/main/java` + `src/main/java` + `../compat-stubs/src/main/java`，compat 排除规则照抄）。**night-config 不要声明**（NeoForge 自带 3.9.0，声明 3.8.1 会出现两份实现）；`ImageStream` 用 `implementation` + `jarJar`（内嵌进 jar，见 P5 章节）。
-- **元数据**：`neoforge/src/main/resources/META-INF/neoforge.mods.toml`，图标键是 **`iconFile`**（不是 `logoFile`，后者已废弃并会弹"Warning while loading mods"窗口）；mixin 配置用 `[[mixins]] config = "…"` 逐条声明（common 的 `yes_steve_model.mixins.json` + NeoForge 专属的 `yes_steve_model_neoforge.mixins.json`）。
+- **构建**：`neoforge-26.3/build.gradle` 用 `net.neoforged.moddev` 2.0.148（`neoForge { version = 26.3.0.99; runs { client(); server() }; mods { yes_steve_model { sourceSet sourceSets.main } } }`）。源码目录与 fabric 同构（`../common/src/main/java` + `src/main/java` + `../compat-stubs/src/main/java`，compat 排除规则照抄）。**night-config 不要声明**（NeoForge 自带 3.9.0，声明 3.8.1 会出现两份实现）；`ImageStream` 用 `implementation` + `jarJar`（内嵌进 jar，见 P5 章节）。
+- **元数据**：`neoforge-26.3/src/main/resources/META-INF/neoforge.mods.toml`，图标键是 **`iconFile`**（不是 `logoFile`，后者已废弃并会弹"Warning while loading mods"窗口）；mixin 配置用 `[[mixins]] config = "…"` 逐条声明（common 的 `yes_steve_model.mixins.json` + NeoForge 专属的 `yes_steve_model_neoforge.mixins.json`）。
 - **入口点**：`@Mod(YesSteveModel.MOD_ID)` 构造器里依次 `NeoForgeModBus.set(modBus)` → `YesSteveModel.init()` → `NeoForgeCapabilityHooks.register()` → `if (FMLEnvironment.getDist().isClient()) YesSteveModelNeoForgeClient.init(modBus)`。**不要用第二个 `@Mod(dist = CLIENT)` 类**——构造顺序无保证；用 `getDist().isClient()` 守卫 + 独立客户端类（`@Environment` 注解在 NeoForge 无运行时效果，客户端类被专用服务器加载会直接炸）。
 - **实体追踪同步**：fabric 的 `EntityTrackingEvents.START_TRACKING` → `NeoForge.EVENT_BUS.addListener(PlayerEvent.StartTracking.class, …)`（`getEntity()` = 观看者、`getTarget()` = 被追踪实体）。
-- **客户端命令**：`RegisterClientCommandsEvent`（游戏总线），源类型是 `CommandSourceStack`，命令体在 `neoforge/.../NeoForgeClientCommands` 重写（`OpenYSMClientCommand` 是 `FabricClientCommandSource` 专用）。
+- **客户端命令**：`RegisterClientCommandsEvent`（游戏总线），源类型是 `CommandSourceStack`，命令体在 `neoforge-26.3/.../NeoForgeClientCommands` 重写（`OpenYSMClientCommand` 是 `FabricClientCommandSource` 专用）。
 
 ### NeoForge 与 fabric 的语义差异（踩过的坑，按严重度排序）
 
 1. **`PayloadRegistrar.playBidirectional(type, codec, handler1, handler2)` 的参数顺序是「先 serverbound、后 clientbound」**（反编译 `NetworkRegistry#register` 实证：第 3 个参数进 `SERVERBOUND_HANDLERS`）。接反的后果极其隐蔽：单机（共享 JVM）里两个处理器都在，包还能"跑"，但 `PacketContext#isClientSide()` 恒反、模型同步整条链卡在 `Sync State: LOADING`（客户端只认得 default 一个模型）。**判定方法**：在 `dispatch` 里打印 disc + `isClientSide` + 线程名，看服务端线程是否拿到了 `clientSide=true`。
 2. **内建注册表在 mod 构造前就冻结**：`Registry.register(BuiltInRegistries.SOUND_EVENT, …)` 直接抛 `Registry is already frozen`。已加 `rip.ysm.api.registry.RegistryBridge`（common 门面）→ `rip.ysm.api.impl.RegistryImpl`：fabric 直接注册，NeoForge 入队 + `RegisterEvent` 里 `event.register(Registries.SOUND_EVENT, id, supplier)`。
 3. **mod 总线事件不能"随时注册"，必须提前挂监听、回调时统一落地**：`AddClientReloadListenersEvent`（资源重载）/`RegisterGuiLayersEvent`（HUD）/`RegisterKeyMappingsEvent`（键位）/`RegisterPayloadHandlersEvent`（网络）都是 mod 总线事件，且 common 侧在 mod 构造期就调用。四个实现类（`ClientResourceImpl`/`HudImpl`/`KeyMappingRegistryImpl`/`YSMChannelImpl`）统一「先入队，`init(modBus)` 挂好监听后事件触发时落地」；`KeyMapping` 对象可以提前构造（调用方要持有实例），只有 register 动作延后。
-4. **专用服务器没有 `net.minecraft.client.*`**（FML DistCleaner 在类加载时抛 `NoClassDefFoundError`），所以任何在服务端也会被链接的类都不能在方法体里引用客户端类。实测踩点：`NetworkHandler.init()` 里注册 `S2CModelSyncPayload::handle` 会链接 payload 类 → 解析到 `ClientModelManager` → `LocalPlayer` → 启动崩溃。**解法**：新增 `com.elfmcys.yesstevemodel.network.ClientPayloadSink`（中立接口 + 静态 holder），所有 `S2C*` payload 类的 handler 只保留一行委托，真正的实现（含 `Minecraft`/`PlayerCapability`/`UploadSession` 等）搬到 `client.net.ClientPayloadSinkImpl`，由各加载器的客户端入口 `ClientPayloadSink.install(new ClientPayloadSinkImpl())` 安装。**改完必须跑一次 `:neoforge:runServer` 验证**（client 能跑不代表服务端能起）。
+4. **专用服务器没有 `net.minecraft.client.*`**（FML DistCleaner 在类加载时抛 `NoClassDefFoundError`），所以任何在服务端也会被链接的类都不能在方法体里引用客户端类。实测踩点：`NetworkHandler.init()` 里注册 `S2CModelSyncPayload::handle` 会链接 payload 类 → 解析到 `ClientModelManager` → `LocalPlayer` → 启动崩溃。**解法**：新增 `com.elfmcys.yesstevemodel.network.ClientPayloadSink`（中立接口 + 静态 holder），所有 `S2C*` payload 类的 handler 只保留一行委托，真正的实现（含 `Minecraft`/`PlayerCapability`/`UploadSession` 等）搬到 `client.net.ClientPayloadSinkImpl`，由各加载器的客户端入口 `ClientPayloadSink.install(new ClientPayloadSinkImpl())` 安装。**改完必须跑一次 `:neoforge-26.3:runServer` 验证**（client 能跑不代表服务端能起）。
 5. **NeoForge patch 改了 `InventoryScreen`**：`extractEntityInInventoryFollowsMouse` 的方法体被搬到它新增的 `renderEntityInInventoryFollowsAngle`（前者只剩一句委托），继续注入 follows-mouse 会在加载期抛 `Critical injection failure … Scanned 0 target(s)`（错误只显示在早期窗口/日志里，控制台可能什么都没有）。因此 `InventoryScreenMixin` 拆成两份：fabric 注入 follows-mouse、neoforge 注入 follows-angle；`@WrapOperation` 那段（私有静态 `extractRenderState(LivingEntity)`）两边完全相同。
 6. **开发环境下类加载器不支持"目录资源"查找**：`YesSteveModel.class.getResource("/assets/yes_steve_model/builtin/default")` 在 MDG 里返回 null（FML 的内容是 composite 的 classes+resources 文件夹）。`ClientModelManager` 已改为「classpath URL 优先，失败再回落 `PlatformAPI.getModRoot()`」；NeoForge 的 `getModRoot` 遍历 `IModFile#getContents().getContentRoots()` 挑含 `assets/` 的根（生产环境回落 zipfs）。
 7. `EventBusImpl` 里客户端事件（`ClientTickEvent` 等）与服务端事件同处一类，靠「服务端不执行这些方法」保证安全（实测专用服务器启动正常）；若将来出现 `NoClassDefFoundError`，再拆 `EventBusClientImpl`。
 
 ### 已验证（无头 Xvfb，临时探针已删）
 
-- `:neoforge:runServer`：`[YSM] Loaded 27 models` → `Done (3.553s)!`（内建音效注册走 `RegisterEvent`、服务端模型扫描/配置正常）。
-- `:neoforge:runClient`：主菜单（零 mod 加载告警）→ `createFreshLevel` 建临时存档 → 第三人称截图（YSM 模型 + HUD 纸娃娃 + `YSM Model Sync State` 覆盖层）→ `PlayerModelScreen` 截图（Misc Model / Wine Fox / Default 三个包，`assemblies=27`）。第一人称/动画/交互仍需真机验收。
+- `:neoforge-26.3:runServer`：`[YSM] Loaded 27 models` → `Done (3.553s)!`（内建音效注册走 `RegisterEvent`、服务端模型扫描/配置正常）。
+- `:neoforge-26.3:runClient`：主菜单（零 mod 加载告警）→ `createFreshLevel` 建临时存档 → 第三人称截图（YSM 模型 + HUD 纸娃娃 + `YSM Model Sync State` 覆盖层）→ `PlayerModelScreen` 截图（Misc Model / Wine Fox / Default 三个包，`assemblies=27`）。第一人称/动画/交互仍需真机验收。
 
 ### 尚未做（P3 收尾项）
 
-- `fabric` 侧 dev 运行在本机解析到 LWJGL `3.4.3-snapshot`（NeoForge 是 `3.4.3+4`），Xvfb 下若不加参数创建后端会失败（`Could not retrieve OpenGL functions`）。**2026.11.02 更正：这不是环境不可用，而是 LWJGL 默认用 libEGL 找不到 `glXGetProcAddressARB`——与 Forge 同一个修法**：加 `JAVA_TOOL_OPTIONS=-Dorg.lwjgl.opengl.contextAPI=native` 即可在 Xvfb 下正常跑 `:fabric:runClient`（实测到了主菜单、进存档、开 GUI 截图全流程）。
+- `fabric` 侧 dev 运行在本机解析到 LWJGL `3.4.3-snapshot`（NeoForge 是 `3.4.3+4`），Xvfb 下若不加参数创建后端会失败（`Could not retrieve OpenGL functions`）。**2026.11.02 更正：这不是环境不可用，而是 LWJGL 默认用 libEGL 找不到 `glXGetProcAddressARB`——与 Forge 同一个修法**：加 `JAVA_TOOL_OPTIONS=-Dorg.lwjgl.opengl.contextAPI=native` 即可在 Xvfb 下正常跑 `:fabric-26.3:runClient`（实测到了主菜单、进存档、开 GUI 截图全流程）。
 
 ## Forge 移植（P4，2026.11.01 完成）
 
-- **构建**：`forge/build.gradle` 用 ForgeGradle 7（`id 'net.minecraftforge.gradle' version '[7.0.17,8)'`，实测 7.0.40）+ `net.minecraftforge:forge:26.3-66.1.2`；`settings.gradle` 的 pluginManagement 需加 `https://maven.minecraftforge.net/`。源码目录与另两个加载器同构（`../common/src/main/java` + `src/main/java` + `../compat-stubs/src/main/java`）。**night-config 不要声明**（Forge 自带 3.7.4）。
+- **构建**：`forge-26.3/build.gradle` 用 ForgeGradle 7（`id 'net.minecraftforge.gradle' version '[7.0.17,8)'`，实测 7.0.40）+ `net.minecraftforge:forge:26.3-66.1.2`；`settings.gradle` 的 pluginManagement 需加 `https://maven.minecraftforge.net/`。源码目录与另两个加载器同构（`../common/src/main/java` + `src/main/java` + `../compat-stubs/src/main/java`）。**night-config 不要声明**（Forge 自带 3.7.4）。
 - **FG7 三个坑（缺一个就构建不出可运行产物）**：
   1. 必须**显式** `id 'java'`——FG7 不再自动应用 java 插件，否则连 `sourceSets` 都没有。
   2. `sourceSets.main.output.resourcesDir = file("$buildDir/classes/java/main")`——FG7 的 mod 发现只在 classes 输出目录里找 `META-INF/mods.toml`，resources 与 classes 分离时报 `constructed 0 mods … but had 1 mods specified`。
   3. **mixin 只能写进 mod 文件的 `MIXIN MANIFEST.MF` 的 `MixinConfigs` 属性**——Forge 26.3 仍是自家 forgespi 栈（`net.minecraftforge.forgespi.locating.IModFile`，与 NeoForge 的 FancyModLoader 不是同一套），`mods.toml` 的 `[[mixins]]` 段**不生效**（那是 NeoForge 侧特性，实测加进 Forge 的 mods.toml 后 dev 仍全部 mixin 未应用）。mixin 由 `org.spongepowered.asm.launch.platform.MixinPlatformAgentDefault#prepare()` 从容器清单读 `MixinConfigs`。
      - **打包 jar**：`jar { manifest { attributes('MixinConfigs': 'yes_steve_model.mixins.json,yes_steve_model_forge.mixins.json') } }`。
-     - **dev 运行（Slime Launcher）**：mod 文件是 `build/classes/java/main` **目录**（mod 列表里的 `Manifest: NOSIGNATURE` 即它的 SecureJar 清单），该目录没有清单 → mixin 全不生效。`SecureJar` 会读取目录内 `META-INF/MANIFEST.MF`，所以仓库里提交了 `forge/src/main/resources/META-INF/MANIFEST.MF`（内容只有 `Manifest-Version` + `MixinConfigs` 两行），`processResources` 把它复制进 classes 目录即让 dev 生效；打包时 `jar { exclude 'META-INF/MANIFEST.MF' }` 排除资源里那份，只留任务清单，避免同名条目重复。
+     - **dev 运行（Slime Launcher）**：mod 文件是 `build/classes/java/main` **目录**（mod 列表里的 `Manifest: NOSIGNATURE` 即它的 SecureJar 清单），该目录没有清单 → mixin 全不生效。`SecureJar` 会读取目录内 `META-INF/MANIFEST.MF`，所以仓库里提交了 `forge-26.3/src/main/resources/META-INF/MANIFEST.MF`（内容只有 `Manifest-Version` + `MixinConfigs` 两行），`processResources` 把它复制进 classes 目录即让 dev 生效；打包时 `jar { exclude 'META-INF/MANIFEST.MF' }` 排除资源里那份，只留任务清单，避免同名条目重复。
      - **踩坑实录**：dev 下 mixin 不生效**不会**在日志里留任何 mixin 警告，症状是 mod 构造期在 `YsmRenderPipelines.<clinit>` → `RenderPipelinesInvoker.register` 抛 `java.lang.AssertionError`（mixin 未应用时 `@Invoker` 接口方法是 Mixin 生成的 AssertionError 桩），极易误判成 `@Invoker` 目标签名变更。
-- **元数据**：`forge/src/main/resources/META-INF/mods.toml`（图标键 `logoFile`，Forge 侧仍是这个名字）+ `pack.mcmeta`（26.3 用 `min_format`/`max_format`，mod 取 `97..121` 同时覆盖资源与数据包）；`yes_steve_model_forge.mixins.json` 只含 `client.InventoryScreenMixin`（Forge 只 patch 了 `CreativeModeInventoryScreen`，`InventoryScreen` 与原版一致，故与 fabric 版同为 follows-mouse）。
+- **元数据**：`forge-26.3/src/main/resources/META-INF/mods.toml`（图标键 `logoFile`，Forge 侧仍是这个名字）+ `pack.mcmeta`（26.3 用 `min_format`/`max_format`，mod 取 `97..121` 同时覆盖资源与数据包）；`yes_steve_model_forge.mixins.json` 只含 `client.InventoryScreenMixin`（Forge 只 patch 了 `CreativeModeInventoryScreen`，`InventoryScreen` 与原版一致，故与 fabric 版同为 follows-mouse）。
 - **入口点**：`@Mod(YesSteveModel.MOD_ID)` 构造器里 `ForgeModBus.set(modBus)` → `YesSteveModel.init()` → `ForgeCapabilityHooks.register()` → `FMLEnvironment.getDist().isClient()` 守卫后调 `YesSteveModelForgeClient.init()`（同 NeoForge，不用第二个 `@Mod` 类）。
 - **EventBus 7.0.6 是「每个事件类一个静态 `BUS`」**：`ServerLifecycleEvent.Starting.BUS.addListener(...)`、`TickEvent.ServerTickEvent.Post.BUS`、`PlayerEvent.PlayerLoggedInEvent.BUS` 等；`MinecraftForge.EVENT_BUS` 已退化为注解扫描兼容层，**不要按 1.20.1 的写法用**。mod 总线事件（`RegisterKeyMappingsEvent` / `RegisterClientReloadListenersEvent` / `AddGuiOverlayLayersEvent` / `RegisterClientCommandsEvent`）由 Forge 直接 `X.BUS.post(...)` 到 mod BusGroup，只有 `RegisterEvent.getBus(BusGroup)` 需要入口点存下的 BusGroup（`ForgeModBus`）。
 - **网络**：`ChannelBuilder.named(id).networkProtocolVersion(1).simpleChannel().any().flow((PacketFlow) null).add(YsmRawPayload.class, CODEC, handler).build()`（同一 handler 服务双向）；发包 `channel.send(msg, PacketDistributor.X)`；需要自己构造原生包时用 `NetworkDirection.PLAY_TO_CLIENT.buildPacket(channel, msg)`。
@@ -101,9 +107,9 @@ Multi-loader Minecraft mod (Fabric + NeoForge + Forge): open-source replacement 
 - **HUD**：`AddGuiOverlayLayersEvent.BUS.addListener` → `event.getLayers().add(id, ForgeLayer)`（`ForgeLayer#extract(GuiGraphicsExtractor, DeltaTracker)` 与本项目 `HudRenderer` 同签名，直接方法引用）。
 - **配置/资源/键位/注册表**：`ClientResourceImpl`→`RegisterClientReloadListenersEvent`、`KeyMappingRegistryImpl`→`RegisterKeyMappingsEvent`、`RegistryImpl`→`RegisterEvent`（`BuiltInRegistries` 在 mod 构造前已冻结，必须走事件）；`PlatformAPI.getConfigDir`→`FMLPaths.CONFIGDIR`、`getModRoot`→`ModList.get().getModFileById(...).getFile().findResource(...)`（`IModFile.findResource(String...)` 返回 `Path`）。
 
-### 已验证（无头 Xvfb + 打包 jar 放进 `mods/`，及 2026.11.02 起的 `:forge:runClient` dev 运行）
+### 已验证（无头 Xvfb + 打包 jar 放进 `mods/`，及 2026.11.02 起的 `:forge-26.3:runClient` dev 运行）
 
-- `:forge:runClient`（Slime Launcher dev，2026.11.02 修复后）：dev 目录清单生效 → mixin 应用（日志 `Discarding @Unique public method isInGround ... yes_steve_model.mixins.json:AbstractArrowEntityMixin`）→ `[YSM] Loaded 27 models` → `Sound engine started`，无 `AssertionError`，无崩溃报告。修复前该运行 100% 在 mod 构造期崩（见上方 FG7 第 3 坑）。
+- `:forge-26.3:runClient`（Slime Launcher dev，2026.11.02 修复后）：dev 目录清单生效 → mixin 应用（日志 `Discarding @Unique public method isInGround ... yes_steve_model.mixins.json:AbstractArrowEntityMixin`）→ `[YSM] Loaded 27 models` → `Sound engine started`，无 `AssertionError`，无崩溃报告。修复前该运行 100% 在 mod 构造期崩（见上方 FG7 第 3 坑）。
 
 - `runServer`：`Initializing YesSteveModel, platform: Forge` → `[YSM] Loaded 27 models` → `Done (3.473s)!`。（日志里的 `kqueue`/`Appender DebugFile` 报错是 Forge dev 环境噪声，与本 mod 无关。）
 - `runClient`：主菜单零告警 → 自动建临时存档 → 第三人称截图：YSM 模型 + HUD 纸娃娃正常；日志 `Handshake complete!` / `Sync state: IDLE` / `updated 27 existing models during sync`（S2C 同步链完整）；13 个 YSM 键位全部注册成功；`Received empty payload` 计数修复后为 **0**。
@@ -121,7 +127,7 @@ Multi-loader Minecraft mod (Fabric + NeoForge + Forge): open-source replacement 
   - **common 统一提交自定义状态**：`client/renderer/pip/YsmPreviewRenderState`（record，字段与 `GuiEntityRenderState` 逐项对应 + 一个 `key`）、`YsmPreviewRenderer`（`GuiEntityRenderer` 的复刻：`renderToTexture` 里的 `Lighting.Entry.ENTITY_IN_UI`、`getTranslateY()` 返回**高度/2**、`overrideCameraAngle.conjugate().rotateY(PI)` 全部照抄）。`ModelPreviewRenderer` 的全部提交点（`renderFollowsMouse` / `renderFixed` / `renderAnimationPreview` / `renderPlayerOverlay`）改为提交该状态，`state.lightCoords = 15728880`。
   - **key 的取法**：固定预览（模型按钮/材质格/设置界面）用**各自的 `PlayerPreviewEntity`**；主预览与两个纸娃娃用的都是**同一个真实 `LocalPlayer`**，必须显式给常量/界面实例（`PIP_KEY_MAIN_PREVIEW`、`PIP_KEY_PAPERDOLL_HUD`、`ExtraPlayerRenderScreen.this`），否则又共用一张纹理。
   - **fabric / forge**：`GuiRenderer` 是 vanilla 逻辑（`private <T> void preparePictureInPictureState(T,int)`）→ 新 mixin `client.GuiRendererPreviewMixin`（HEAD cancel + 帧末回收）+ 自建 `YsmPreviewRendererPool`（一 key 一 renderer，照抄 vanilla `OversizedItemRenderer` 的 `usedOnThisFrame` + 帧末 `close()` 回收）。
-    - 该 mixin **不能放进 common 的 `yes_steve_model.mixins.json`**（三加载器共用）：NeoForge 的目标方法签名不同，会注入失败。因此单独放在 `common/src/main/resources/yes_steve_model_pip.mixins.json`（`package: com.elfmcys.yesstevemodel.mixin.client`），只在 `fabric.mod.json` 的 `mixins` 与 Forge 的两处 `MixinConfigs`（`forge/src/main/resources/META-INF/MANIFEST.MF` + `forge/build.gradle` 的 `jar { manifest { … } }`）里注册。
+    - 该 mixin **不能放进 common 的 `yes_steve_model.mixins.json`**（三加载器共用）：NeoForge 的目标方法签名不同，会注入失败。因此单独放在 `common/src/main/resources/yes_steve_model_pip.mixins.json`（`package: com.elfmcys.yesstevemodel.mixin.client`），只在 `fabric.mod.json` 的 `mixins` 与 Forge 的两处 `MixinConfigs`（`forge-26.3/src/main/resources/META-INF/MANIFEST.MF` + `forge-26.3/build.gradle` 的 `jar { manifest { … } }`）里注册。
   - **NeoForge 完全不需要自建这套**：NeoForge patch 已把 `GuiRenderer` 改成按状态池化（`net.neoforged.neoforge.client.gui.PictureInPictureRendererPool`，源码注释明确写了 vanilla 的同纹理缺陷），并要求自定义状态类在 **mod 总线的 `RegisterPictureInPictureRenderersEvent`** 里注册工厂；注册后池化/复用/回收由 NeoForge 负责（`YesSteveModelNeoForgeClient#registerPictureInPictureRenderers`）。**未注册 = 该状态永远不会被 prepare/blit（预览全空）**。
 - **三个加载器 patch 差异（改这里前必须先 javap 对目标 jar，别照搬）**：
   - `GuiRenderer#preparePictureInPictureState`：vanilla/fabric/forge = `private <T> void (T,int)`；**NeoForge = `private <T> boolean (T,int,boolean)`**（两趟 prepare：先按状态相等复用、再按纹理尺寸复用）。
@@ -131,7 +137,7 @@ Multi-loader Minecraft mod (Fabric + NeoForge + Forge): open-source replacement 
 - **纸娃娃 PiP 区域自动收紧（2026.11.03）**：`renderPlayerOverlay` 的 region 曾是整屏（= 1.20.1 无 scissor 语义，保证动画伸出去不被裁），代价是每帧一张屏幕尺寸颜色+深度纹理。现改为**实测驱动**（`pip/PipPreviewBounds`）：`YsmPreviewRenderer.renderToTexture` 在提交实体前后开/关采集窗口，`GeoBufferSource` 把记录到的实体顶点极值报上来（顶点在 `GeoReplacedEntityRenderer` 记录时已乘完整 pose → 落在 PiP 纹理像素空间，按 region 原点与 `guiScale` 换算回绝对屏幕坐标）；下一帧 `region = (实测包围盒 ∪ 配置框) + scale 余量`，贴边（被裁）时按 1.5 倍放大，尺寸按 64px 量化且只在明显变小时才改（防抖动/防每帧重建纹理），无实测数据时**回退整屏**。注意 `YsmPreviewRenderer` 必须覆写 `prepare(...)` 取 `guiScale`（三加载器签名一致，含 NeoForge patched jar）。
   - 顺带修掉的真 bug：`submitFixed` 之前**忽略传入的 `pipKey`**、一律用实体对象作 key → `PIP_KEY_PAPERDOLL_HUD` 从未生效（HUD 与 P 键界面两个纸娃娃共用同一张纹理，只是靠"P 键界面打开时 HUD 不画"才没暴露）。
   - 无头验证（三加载器）：GUI 427×240、guiScale 2 下区域从整屏收敛到 192×240（纹理 854×480 → 384×480），纸娃娃屏幕位置与完整性不变；world / P 键界面 / 模型网格 / 经典材质界面截图均正常。
-  - 三加载器无头截图里"纸娃娃大小不一致"是**dev 运行目录的配置差异**（fabric/run 的 `PlayerScale=83`，另两个是默认 40），不是加载器差异——与之前"换装界面不统一"同类的误报，排查时先对三份 `config/yes_steve_model-client.toml`。
+  - 三加载器无头截图里"纸娃娃大小不一致"是**dev 运行目录的配置差异**（fabric-26.3/run 的 `PlayerScale=83`，另两个是默认 40），不是加载器差异——与之前"换装界面不统一"同类的误报，排查时先对三份 `config/yes_steve_model-client.toml`。
 - **启动日志里的 `Class version 69 required is higher than … (JAVA_17 supports class version 61)` 警告是既有噪声，不是本次引入的问题**：Mixin 0.8.7 的 `CompatibilityLevel` 最高只到 `JAVA_21`（class 65），而本工程的 mixin 类统一编译成 Java 25（class 69），所以 `yes_steve_model.mixins.json:EntityMixin` / `yes_steve_model_forge.mixins.json:client.InventoryScreenMixin` 都会刷同一条 WARN；注入不受影响（`-Dmixin.debug.verbose=true` 可见 `Mixing … into net.minecraft.client.gui.render.GuiRenderer` 且 0 个注入错误）。
 - **验证（无头三加载器全跑通，临时 diag 已删）**：
   - 配方：`Xvfb :99` + `DISPLAY=:99 SDL_VIDEODRIVER=x11 WAYLAND_DISPLAY= LIBGL_ALWAYS_SOFTWARE=1 JAVA_TOOL_OPTIONS=-Dorg.lwjgl.opengl.contextAPI=native`（**fabric 也需要**，见 P3 章节）+ dev 配置 `LazyModelLoading = false`。
@@ -151,13 +157,13 @@ Multi-loader Minecraft mod (Fabric + NeoForge + Forge): open-source replacement 
   - fabric：`include "com.github.TartaricAlkaline:ImageStream:-SNAPSHOT"` → `META-INF/jars/`。
   - NeoForge：`dependencies { jarJar "…" }`（ModDevGradle 自带官方 jarJar 插件）→ 产物 `META-INF/jarjar/ImageStream--SNAPSHOT.jar` + `META-INF/jarjar/metadata.json`。版本 `-SNAPSHOT` 生成的 `range: "[-SNAPSHOT,)"` 经 `VersionRange.createFromVersionSpec` 实测可解析（JarJar 读 metadata 时用它，语法不合法会直接崩）——不必用 `jarJar.ranged(...)`（在 dependency closure 里会报 `Could not find method <notation>()`）。
   - Forge：**FG7 没有 jarJar 支持**，手工实现：自定义可解析配置 `jarJarEmbedded` + `generateJarJarMetadata` 任务生成 `build/generated/jarjar/META-INF/jarjar/metadata.json` + `jar { from(configurations.jarJarEmbedded) { into 'META-INF/jarjar' }; from(jarJarOutputDir) }`。metadata schema（照抄 Forge 自带 `mixinextras-forge`）：`{"jars":[{"identifier":{group,artifact},"version":{range,artifactVersion},"path":"META-INF/jarjar/<file>.jar","isObfuscated":false}]}`。
-  - ⚠️ **`from(目录/文件 provider)` 不会自动建立任务依赖**（`layout.buildDirectory.dir(...)` 与任务无绑定），除非 provider 来自任务输出。曾出现 `metadata.json` 明明生成却进不了 jar、且 `:forge:jar` 显示 up-to-date 的假象——必须显式 `dependsOn(generateJarJarMetadata)`，且生成目录结构要与 jar 内目标路径一致（生成到 `.../META-INF/jarjar/metadata.json`，再 `from(生成根目录)` 保留相对路径）。
+  - ⚠️ **`from(目录/文件 provider)` 不会自动建立任务依赖**（`layout.buildDirectory.dir(...)` 与任务无绑定），除非 provider 来自任务输出。曾出现 `metadata.json` 明明生成却进不了 jar、且 `:forge-26.3:jar` 显示 up-to-date 的假象——必须显式 `dependsOn(generateJarJarMetadata)`，且生成目录结构要与 jar 内目标路径一致（生成到 `.../META-INF/jarjar/metadata.json`，再 `from(生成根目录)` 保留相对路径）。
 - **验证手法（两个加载器都实测）**：把 jar 丢进一个**不含该库**的加载器测试工程（Forge：`/tmp/opencode/fgverify` 的 `runs/main/server/mods`；NeoForge：MDG 工程 `run/mods`），入口点临时打印 `Class.forName("rip.ysm.imagestream.webp.WebpDecoder")` → Forge 日志 `JarJar Candidated for com.github.TartaricAlkaline:ImageStream` + `openysm-x.jar!/META-INF/jarjar/ImageStream--SNAPSHOT.jar`，NeoForge 日志 `- mods/openysm-x.jar > ImageStream--SNAPSHOT.jar`，两边随后都打印出类对象并 `[YSM] Loaded 27 models` → 内嵌生效。探针用完即删。
 - **CI（`.github/workflows/build.yml`）**：ubuntu + windows 矩阵跑 `./gradlew build`（覆盖三个子工程），ubuntu 侧额外用 `actions/upload-artifact`（按 SHA 固定）分三次上传 `openysm-fabric` / `openysm-neoforge` / `openysm-forge` 产物（三个 jar 同名 `openysm-<ver>.jar`，必须分开上传，且用 `!**/*-sources.jar` 排除源码包）。timeout 提到 40 分钟（Windows 冷缓存要下三套加载器依赖）。
 
 ## Build
 
-- `./gradlew build` — verify with `./gradlew :fabric:compileJava` / `:neoforge:compileJava` / `:forge:compileJava` first（根工程无编译任务；多工程后所有 loom/MDG/FG 任务都要带子工程前缀，CI 里 `./gradlew build` 仍然覆盖全部子工程）。
+- `./gradlew build` — verify with `./gradlew :fabric-26.3:compileJava` / `:neoforge-26.3:compileJava` / `:forge-26.3:compileJava` first（根工程无编译任务；多工程后所有 loom/MDG/FG 任务都要带子工程前缀，CI 里 `./gradlew build` 仍然覆盖全部子工程）。
 - Gradle **9.7.1** (loom 1.18.2 requires ≥9.7; the template's 9.5.1 is too old). Wrapper dist URL points to Tencent mirror (`mirrors.cloud.tencent.com/gradle/`) because services.gradle.org times out on this network. Maven Central etc. work but are flaky — retry Gradle on transient "Could not find" errors before assuming a version doesn't exist.
 - **fabric-loom 1.18 API changes vs old architectury-loom builds**: use `net.fabricmc.fabric-loom` plugin; mod deps go in plain `implementation` (group `net.fabricmc.fabric-api:fabric-api` — note the double `fabric-api`); `include` still exists for jar-in-jar; `modImplementation`/`modCompileOnly` are gone. No `architectury` block, no shadow plugin, no shadowBundle/remapJar pipeline.
 - Java **25** (`options.release = 25`), Minecraft **26.3**, loader 0.19.5, Fabric API 0.161.0+26.3 — all in `gradle.properties`. Loom plugin version also lives in `gradle.properties` (`loom_version`) and is interpolated in the `plugins` block.
@@ -165,13 +171,13 @@ Multi-loader Minecraft mod (Fabric + NeoForge + Forge): open-source replacement 
 
 ## Mixins / runtime
 
-- Mixin configs: `yes_steve_model.mixins.json` (common, in `common/src/main/resources`) and `yes_steve_model_fabric.mixins.json` (in `fabric/src/main/resources`), both registered in `fabric/src/main/resources/fabric.mod.json`.
+- Mixin configs: `yes_steve_model.mixins.json` (common, in `common/src/main/resources`) and `yes_steve_model_fabric.mixins.json` (in `fabric-26.3/src/main/resources`), both registered in `fabric-26.3/src/main/resources/fabric.mod.json`.
 - `fabric.mod.json`: depends java>=25, minecraft ~26.3, fabricloader >=0.19.5. Cardinal-components entrypoint + `custom.cardinal-components` still present but CCA is not on the 26.3 classpath yet.
 - JUnit regression tests run with `./gradlew test`; `./gradlew build` also packages the mod. GitHub Actions checks Java 25 on Windows and Linux. There is no formatter. Rendering/input changes still need in-game `./gradlew runClient` verification; unit or stub tests do not replace it.
 
 ## Conventions
 
-- Commit messages / comments / docs are in Chinese. README.md is historical prose (project "sunset" note) — trust build files over it.
+- 提交信息、注释、文档使用中文。README 面向玩家；精确依赖版本以 `gradle.properties` 和各模块构建配置为准。
 
 ---
 
@@ -182,7 +188,7 @@ Multi-loader Minecraft mod (Fabric + NeoForge + Forge): open-source replacement 
 - Gradle 单项目改造、wrapper 9.7.1（腾讯镜像）、loom 1.18-SNAPSHOT、fabric-api 0.161.0+26.3 依赖解析通过（`./gradlew build -x compileJava` 绿）。
 - `fabric.mod.json` 版本依赖已更新；`common`+`fabric` 源码目录通过 sourceSets 合并进 `main`；`rip/ysm/compat/**` 已从编译排除。
 - **Architectury 依赖全部移除**（提交 daf3210）+ **配置系统已重写**（提交 4e34867）：
-  - 46 处 `@ExpectPlatform` 全部改为直接委托同签名 `XxxImpl`（fabric 侧实现类，路径见各 `fabric/src/main/java/**/fabric/`）；事件换 fabric-api（`ServerLifecycleEvents`、`ServerPlayConnectionEvents`、`ClientTickEvents`、`ClientPlayConnectionEvents`、`CommandRegistrationCallback`、`ClientCommandRegistrationCallback`、`KeyMappingHelper`（注意 26.3 是 `client.keymapping.v1` 包）、`ResourceLoader.get(CLIENT_RESOURCES)`（`ResourceManagerHelper` 已移除））。
+  - 46 处 `@ExpectPlatform` 全部改为直接委托同签名 `XxxImpl`（fabric 侧实现类，路径见各 `fabric-26.3/src/main/java/**/fabric/`）；事件换 fabric-api（`ServerLifecycleEvents`、`ServerPlayConnectionEvents`、`ClientTickEvents`、`ClientPlayConnectionEvents`、`CommandRegistrationCallback`、`ClientCommandRegistrationCallback`、`KeyMappingHelper`（注意 26.3 是 `client.keymapping.v1` 包）、`ResourceLoader.get(CLIENT_RESOURCES)`（`ResourceManagerHelper` 已移除））。
   - 配置：新 `com.elfmcys.yesstevemodel.config.ConfigSpec` 复刻 ForgeConfigSpec Builder/值类型 API（`BooleanValue/IntValue/DoubleValue/StringValue/EnumValue`，带 get/set/min-max 钳制），基于 Night Config TOML（`com.electronwill.night-config:core/toml:3.8.1`，**需显式依赖，MC 26.3 不自带**，已 include）。文件：config 目录下 `yes_steve_model-client.toml` / `yes_steve_model-server.toml`，键名/默认值/注释与旧 ForgeConfigSpec 一致，`set()` 立即写回。
 - 新增基建（后续阶段会用到）：
   - `com.elfmcys.yesstevemodel.util.ServerInstanceHolder` — 用 `ServerLifecycleEvents` 跟踪 `MinecraftServer` 实例（替代 Architectury `GameInstance`），全局取 server 用它。
@@ -379,7 +385,7 @@ Multi-loader Minecraft mod (Fabric + NeoForge + Forge): open-source replacement 
 
 **验证（fabric 无头 Xvfb，临时 PortDiag 已删）**：经典材质界面截图——左侧大预览显示完整 3D 模型（wine_fox/14_momo），右侧每格材质按钮各自显示自己的贴图、互不覆盖（PiP key 各自为预览实体）；`currentAnimation="sleep"` 截图确认模型躺倒并带 sleep 偏移；重生流程日志 `before respawn model=wine_fox/14_momo` → `copy model wine_fox/14_momo -> default` → `after respawn model=wine_fox/14_momo`（player identityHashCode 已变，证明确实换了新 LocalPlayer），重生后第一人称手臂为 wine fox 模型。
 **NeoForge / Forge 的 mixin 应用验证**：两端各跑一次 `runClient`（main menu 即可，无需进世界）并用临时探针 `Class.forName("net.minecraft.client.multiplayer.ClientPacketListener")` 打印 `handler$…$ysm$…` 方法——NeoForge `[handler$zzn000$yes_steve_model$ysm$captureOldPlayer, handler$zzn000$yes_steve_model$ysm$onRespawn]`、Forge `[handler$yesstevemode$zzn000$ysm$captureOldPlayer, handler$yesstevemode$zzn000$ysm$onRespawn]`，两侧均注入成功（`defaultRequire=1` 若有失败会直接崩）。探针已删。
-**注意**：`./gradlew :neoforge:runClient --args="--quickPlaySingleplayer <level>"` 不可用（MDG 的 runClient 会把 `--args` 的值当主类，报 `ClassNotFoundException: --quickPlaySingleplayer`）；要给运行配置传程序参数得改 build.gradle 的 `programArguments`。
+**注意**：`./gradlew :neoforge-26.3:runClient --args="--quickPlaySingleplayer <level>"` 不可用（MDG 的 runClient 会把 `--args` 的值当主类，报 `ClassNotFoundException: --quickPlaySingleplayer`）；要给运行配置传程序参数得改 build.gradle 的 `programArguments`。
 **本轮剩余（真机验收项，不阻塞）**：经典材质界面观的观感对照（贴图按钮取景）、sleep 预览（无床）、矿车（新旧两套物理各一）、披风摆动/月相在模型包里的实际表现。
 
 **追加（同日）：第一人称手臂的走路摆动恢复**——`RenderFirstPlayerBackground#applyHandTransform` 原为 `walkPhase = -(walkAnimation.position()*partialTick)` + `fLerp = 0`（完全禁用摆动）。26.3 vanilla 已给逐值等价方法（`Camera#extractRenderState` 同源）：`ClientAvatarState#getBackwardsInterpolatedWalkDistance(partialTick)` = 1.20.1 的 `-(walkDist + (walkDist-walkDistO)·partialTick)`、`#getInterpolatedBob(partialTick)` = 1.20.1 的 `lerp(partialTick, oBob, bob)`，两者替换后与 1.20.1 `applyHandTransform` 的三段位移/旋转逐值一致。
@@ -387,7 +393,7 @@ Multi-loader Minecraft mod (Fabric + NeoForge + Forge): open-source replacement 
 **追加（同日）：动画测试界面的床 / 草地 / 载具装饰复刻（清除最后一个 PiP 预览 TODO）**
 - 1.20.1 `renderEntityPreview` 里模型之外还会画三样东西：sleep 的床（`renderBedPreview`）、`showGround` 的 3×3 草地+草丛+郁金香（`renderGroundPreview`）、ride/ride_pig/boat 的载具（`renderVehicleForAnimation`）。26.3 版实现：
   - `pip/YsmPreviewDecorSpec`（内容：bed/ground/vehicle/vehicleY/yawDeg）+ `pip/YsmPreviewDecor`（内容 + **装饰自己的基座变换** `translation/rotation`），作为 `YsmPreviewRenderState` 的新增字段；`YsmPreviewRenderer#renderDecor` 在实体提交前把它们画进同一张 PiP 纹理。
-  - **三条变换链必须分开**：1.20.1 里这三处装饰各起一个 `new PoseStack()`，只吃 `S(scale)·T(0,0.8,0)·Rz(180)·Rx(pitch)` 这一层，**不吃**模型自身的姿态预旋转（sleep 的 `Ry(yaw-90)`）。所以 `submitFixed` 里把 `baseRotation = fixedRotation(...)` 与 `rotation = baseRotation · extraRotation` 分开，装饰用 `baseRotation` + **未叠加 preRotationModelOffset 的 anchor 平移**；否则床会多转 ~75°、明显偏离模型。
+  - **床/草地和载具不能共用同一个装饰基座**：1.20.1 的床和草地各起 `new PoseStack()`，只吃 `S(scale)·T(0,0.8,0)·Rz(180)·Rx(pitch)`，不吃 sleep 的 `Ry(yaw-90)` 等角色姿态变换。载具则在角色姿态变换之后提交，继承 `ride/ride_pig/boat` 的平移，再叠加自身座位偏移。`boat` 若漏掉共同的 `-0.45` 格平移，角色会陷到船里。
   - 方块：`BlockModelResolver(mc.getModelManager())` + `BlockModelRenderState#update/submit`（= 1.20.1 `BlockRenderer#renderSingleBlock`），26.3 的床方块是 `Blocks.BED.pick(DyeColor.RED)`（`RED_BED` 已随 ColorCollection 改造消失），草丛是 `Blocks.SHORT_GRASS`。
   - 载具：`EntityTypes.HORSE/PIG/OAK_BOAT`（`EntityType.*` 常量已搬走）+ `EntityType#create(Level, EntitySpawnReason)` + `AnimatableCacheUtil.ENTITIES_CACHE`；**必须 `setId()`**，否则渲染状态提取时 `Entity#getId()` 抛 `IllegalStateException: Tried to access entity ID before ID assignment`（与 DummyPlayer 同源）。
   - 载具竖直偏移：1.20.1 是 `-(vehicle.getPassengersRidingOffset() + rider.getMyRidingOffset())`，26.3 两个方法都已删除；用 `getPassengerRidingPosition` 会偏大约 0.25 格（马半沉进草地平台），最终按 1.20.1 的实现取常量：`bbHeight*0.75`（`AbstractBoat` 为 -0.1）、玩家 `-0.35`。

@@ -1,5 +1,8 @@
 package rip.ysm.gui;
 
+import com.elfmcys.yesstevemodel.client.gui.WidgetCompat;
+import com.elfmcys.yesstevemodel.util.MathCompat;
+import com.elfmcys.yesstevemodel.client.gui.YsmGuiPipelines;
 import com.elfmcys.yesstevemodel.YesSteveModel;
 import com.elfmcys.yesstevemodel.capability.PlayerCapability;
 import com.elfmcys.yesstevemodel.client.entity.PlayerPreviewEntity;
@@ -10,16 +13,14 @@ import com.elfmcys.yesstevemodel.client.renderer.RendererManager;
 import com.elfmcys.yesstevemodel.geckolib3.core.builder.Animation;
 import com.elfmcys.yesstevemodel.geckolib3.core.molang.util.StringPool;
 import com.elfmcys.yesstevemodel.util.data.OrderedStringMap;
-import net.minecraft.client.renderer.RenderPipelines;
 import it.unimi.dsi.fastutil.objects.Object2ReferenceMap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import com.elfmcys.yesstevemodel.client.texture.OuterFileTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import rip.ysm.gui.components.AnimationRow;
 import rip.ysm.gui.components.TextureGrid;
 import rip.ysm.gui.components.buttons.FooterButton;
@@ -41,7 +42,7 @@ public class ModernPlayerTextureScreen extends OptionScreen {
 
     public final ModelAssembly renderContext;
     public final String modelId;
-    public final OrderedStringMap<String, ? extends AbstractTexture> textureMap;
+    public final OrderedStringMap<String, ? extends OuterFileTexture> textureMap;
     private final PlayerPreviewEntity modelHolder;
     private final List<IconButton> icons = new ArrayList<>();
     private IconButton hoveredIcon;
@@ -132,9 +133,9 @@ public class ModernPlayerTextureScreen extends OptionScreen {
         removeWidget(applyBtn);
         removeWidget(undoBtn);
         removeWidget(cancelBtn);
-        applyBtn.visible = false;
-        undoBtn.visible = false;
-        cancelBtn.visible = false;
+        WidgetCompat.setVisible(applyBtn, false);
+        WidgetCompat.setVisible(undoBtn, false);
+        WidgetCompat.setVisible(cancelBtn, false);
         applyBtn.active = false;
         undoBtn.active = false;
         saveBtn.setMessage(Component.translatable("gui.yes_steve_model.config.done"));
@@ -154,7 +155,7 @@ public class ModernPlayerTextureScreen extends OptionScreen {
         iconX -= 20;
         icons.add(new IconButton(iconX, iconY, 18, 64, 0, () -> this.showGround = !this.showGround, Component.translatable("gui.yes_steve_model.model.ground")));
 
-        int searchW = Mth.clamp(panelRight - panelLeft - 3 * 18 - 2 * 2 - 200, 80, 140);
+        int searchW = MathCompat.clamp(panelRight - panelLeft - 3 * 18 - 2 * 2 - 200, 80, 140);
         int searchX = iconX - 2 - searchW;
         String oldQuery = searchBox != null ? searchBox.getValue() : "";
         searchBox = new EditBox(this.font, searchX, iconY, searchW, 18, Component.translatable("gui.yes_steve_model.search.placeholder"));
@@ -220,7 +221,14 @@ public class ModernPlayerTextureScreen extends OptionScreen {
     }
 
     @Override
+    //#if MC>=260400
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
+        float partialTick = g.partialTicks();
+    //#else
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    //#endif
         hoveredIcon = null;
         for (IconButton btn : icons) {
             if (btn.contains(mouseX, mouseY)) {
@@ -228,7 +236,11 @@ public class ModernPlayerTextureScreen extends OptionScreen {
                 break;
             }
         }
+        //#if MC>=260400
+        super.extractRenderState(g);
+        //#else
         super.extractRenderState(g, mouseX, mouseY, partialTick);
+        //#endif
         for (IconButton btn : icons) drawIcon(g, btn);
     }
 
@@ -238,7 +250,7 @@ public class ModernPlayerTextureScreen extends OptionScreen {
         g.fill(btn.x, btn.y, btn.x + btn.size, btn.y + btn.size, bg);
         int ix = btn.x + (btn.size - 16) / 2;
         int iy = btn.y + (btn.size - 16) / 2;
-        g.blit(RenderPipelines.GUI_TEXTURED, ICON_TEXTURE, ix, iy, (float) btn.u, (float) btn.v, 16, 16, 256, 256);
+        g.blit(YsmGuiPipelines.TEXTURED, ICON_TEXTURE, ix, iy, (float) btn.u, (float) btn.v, 16, 16, 256, 256);
     }
 
     @Override
@@ -281,7 +293,7 @@ public class ModernPlayerTextureScreen extends OptionScreen {
         for (IconButton btn : icons) {
             out.add(new int[]{btn.x, btn.y, btn.size, btn.size});
         }
-        if (searchBox != null && searchBox.visible) {
+        if (searchBox != null && WidgetCompat.isVisible(searchBox)) {
             out.add(new int[]{searchBox.getX(), searchBox.getY(), searchBox.getWidth(), searchBox.getHeight()});
         }
         if (hoveredIcon != null || hoveredRow instanceof AnimationRow) {
@@ -291,14 +303,14 @@ public class ModernPlayerTextureScreen extends OptionScreen {
     }
 
     private static void addFooterRect(List<int[]> out, FooterButton btn) {
-        if (btn == null || !btn.visible) return;
+        if (btn == null || !WidgetCompat.isVisible(btn)) return;
         out.add(new int[]{btn.getX(), btn.getY(), btn.getWidth(), btn.getHeight()});
     }
 
     @Override
     protected void renderExtras(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         g.fill(previewLeft, previewTop, previewRight, previewBottom, 0x66000000);
-        renderPreview(g, partialTick);
+        renderPreview(g);
     }
 
     @Override
@@ -315,7 +327,7 @@ public class ModernPlayerTextureScreen extends OptionScreen {
         }
     }
 
-    private void renderPreview(GuiGraphicsExtractor g, float partialTick) {
+    private void renderPreview(GuiGraphicsExtractor g) {
         if (this.minecraft == null || this.minecraft.player == null) return;
         if (!modelHolder.getAnimationStateMachine().isCurrentAnimation(currentAnimation)) {
             modelHolder.getAnimationStateMachine().setCurrentAnimation(currentAnimation);
@@ -333,7 +345,7 @@ public class ModernPlayerTextureScreen extends OptionScreen {
         ModelPreviewRenderer.renderAnimationPreview(g, previewLeft, previewTop, previewRight, previewBottom,
                 zoom, -10.0f + pitch, -yaw - 180.0f,
                 (previewLeft + previewRight) / 2.0f + offsetX, modelCenterY + 0.8f * zoom,
-                modelHolder, partialTick, showGround);
+                modelHolder, showGround);
         g.disableScissor();
     }
 
@@ -373,7 +385,7 @@ public class ModernPlayerTextureScreen extends OptionScreen {
         if (draggingPreview && button == draggingButton) {
             if (button == MouseButtons.LEFT) {
                 yaw = (float) (yaw + dragX * 1.2);
-                pitch = Mth.clamp((float) (pitch - dragY * 0.8), -90.0f, 90.0f);
+                pitch = MathCompat.clamp((float) (pitch - dragY * 0.8), -90.0f, 90.0f);
             } else if (button == MouseButtons.RIGHT) {
                 offsetX = (float) (offsetX + dragX);
                 offsetY = (float) (offsetY + dragY);
@@ -386,7 +398,7 @@ public class ModernPlayerTextureScreen extends OptionScreen {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (isInPreview(mouseX, mouseY)) {
-            zoom = Mth.clamp((float) (zoom * (1.0 + scrollY * 0.1)), 18.0f, 360.0f);
+            zoom = MathCompat.clamp((float) (zoom * (1.0 + scrollY * 0.1)), 18.0f, 360.0f);
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);

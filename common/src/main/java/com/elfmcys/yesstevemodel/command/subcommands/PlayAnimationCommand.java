@@ -2,9 +2,14 @@ package com.elfmcys.yesstevemodel.command.subcommands;
 
 import com.elfmcys.yesstevemodel.event.CommandRegistry;
 import com.elfmcys.yesstevemodel.capability.ModelInfoCapability;
-import com.elfmcys.yesstevemodel.util.YSMMessageFormatter;
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.StringArgumentType;
+//#if MC>=260400
+import static net.minecraft.commands.arguments.StringArgument.getString;
+import static net.minecraft.commands.arguments.StringArgument.string;
+//#else
+import static com.mojang.brigadier.arguments.StringArgumentType.getString;
+import static com.mojang.brigadier.arguments.StringArgumentType.string;
+//#endif
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -26,14 +31,14 @@ public class PlayAnimationCommand {
     private static final String STOP = "stop";
 
     public static LiteralArgumentBuilder<CommandSourceStack> register() {
-        LiteralArgumentBuilder<CommandSourceStack> play = Commands.literal(PLAY_NAME).requires(commandSourceStack -> YSMMessageFormatter.hasCommandPermission(commandSourceStack, 2));
-        play.then(Commands.argument(TARGETS_NAME, EntityArgument.players()).then(Commands.argument(ANIMATION_NAME, StringArgumentType.string()).suggests(CommandRegistry.ANIMATION_NAMES).executes(PlayAnimationCommand::playAnimation)));
+        LiteralArgumentBuilder<CommandSourceStack> play = Commands.literal(PLAY_NAME).requires(CommandRegistry.gamemasterPermission());
+        play.then(Commands.argument(TARGETS_NAME, EntityArgument.players()).then(Commands.argument(ANIMATION_NAME, string()).suggests(CommandRegistry.ANIMATION_NAMES).executes(PlayAnimationCommand::playAnimation)));
         return play;
     }
 
     private static int playAnimation(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         Collection<ServerPlayer> players = EntityArgument.getPlayers(context, TARGETS_NAME);
-        String animation = StringArgumentType.getString(context, ANIMATION_NAME);
+        String animation = getString(context, ANIMATION_NAME);
         players.forEach(player -> ModelInfoCapability.get(player).ifPresent(cap -> {
             if (STOP.equals(animation)) {
                 cap.stopAnimation(player);

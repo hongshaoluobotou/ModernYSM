@@ -1,5 +1,6 @@
 package com.elfmcys.yesstevemodel.client.gui;
 
+import com.elfmcys.yesstevemodel.util.MathCompat;
 import com.elfmcys.yesstevemodel.capability.PlayerCapability;
 import com.elfmcys.yesstevemodel.client.entity.PlayerPreviewEntity;
 import com.elfmcys.yesstevemodel.client.gui.button.FlatColorButton;
@@ -17,13 +18,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.input.MouseButtonEvent;
+import com.elfmcys.yesstevemodel.client.texture.OuterFileTexture;
 import net.minecraft.client.resources.language.I18n;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -44,10 +43,6 @@ public class PlayerTextureScreen extends Screen {
 
     private static final PlayerPreviewEntity[] texturePreviewHolders = new PlayerPreviewEntity[4];
 
-    private static final int LEFT_MOUSE_BUTTON = 0;
-
-    private static final int RIGHT_MOUSE_BUTTON = 1;
-
     public final PlayerPreviewEntity modelHolder;
 
     public final ModelAssembly renderContext;
@@ -56,7 +51,7 @@ public class PlayerTextureScreen extends Screen {
 
     private final String modelId;
 
-    private final OrderedStringMap<String, ? extends AbstractTexture> textureMap;
+    private final OrderedStringMap<String, ? extends OuterFileTexture> textureMap;
 
     private final List<String> animationKeys;
 
@@ -204,7 +199,14 @@ public class PlayerTextureScreen extends Screen {
         }
     }
 
+    //#if MC>=260400
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        float partialTick = guiGraphics.partialTicks();
+    //#else
     public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    //#endif
         if (Minecraft.getInstance().player == null) {
             return;
         }
@@ -214,7 +216,7 @@ public class PlayerTextureScreen extends Screen {
         if (!this.modelHolder.getAnimationStateMachine().isCurrentAnimation(this.currentAnimation)) {
             this.modelHolder.getAnimationStateMachine().setCurrentAnimation(this.currentAnimation);
         }
-        renderTexturePreview(guiGraphics, this.minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
+        renderTexturePreview(guiGraphics);
         String str = String.format("%d/%d", this.textureCurrentPage + 1, this.textureMaxPage + 1);
         Font font = this.font;
         int iWidth = this.guiLeft + 302 + ((118 - this.font.width(str)) / 2);
@@ -223,7 +225,11 @@ public class PlayerTextureScreen extends Screen {
         guiGraphics.text(font, str, iWidth, pageY - (9 / 2), 15986656);
         String str2 = String.format("%d/%d", this.animationCurrentPage + 1, this.animationMaxPage + 1);
         guiGraphics.text(this.font, str2, this.guiLeft + 5 + ((80 - this.font.width(str2)) / 2), this.guiTop + 218, 15986656);
+        //#if MC>=260400
+        super.extractRenderState(guiGraphics);
+        //#else
         super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+        //#endif
         ((ScreenAccessor) this).ysm$getRenderables().stream().filter(renderable -> {
             return renderable instanceof FlatColorButton;
         }).forEach(renderable2 -> {
@@ -231,7 +237,7 @@ public class PlayerTextureScreen extends Screen {
         });
     }
 
-    public void renderTexturePreview(GuiGraphicsExtractor guiGraphics, float partialTick) {
+    public void renderTexturePreview(GuiGraphicsExtractor guiGraphics) {
         // 26.3 port: 与 1.20.1 PlayerTextureScreen 逐值对照 ——
         //   scissor (guiLeft+93, guiTop) ~ (guiLeft+299, guiTop+235)；
         //   renderEntityPreview(cx = guiLeft+149.5+40+offsetX, cy = guiTop+117.5+80+offsetY,
@@ -248,7 +254,7 @@ public class PlayerTextureScreen extends Screen {
                 this.zoom, -10.0f + this.pitch, -this.yaw - 180.0f,
                 this.guiLeft + 149.5f + 40.0f + this.offsetX,
                 this.guiTop + 117.5f + 80.0f + this.offsetY + 0.8f * this.zoom,
-                this.modelHolder, partialTick, this.showGround);
+                this.modelHolder, this.showGround);
     }
 
     @Override
@@ -259,20 +265,22 @@ public class PlayerTextureScreen extends Screen {
         super.onClose();
     }
 
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
-        if (this.minecraft == null || !isInPreviewArea(mouseX, mouseY)) {
-            return false;
+    @Override
+    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+        if (this.minecraft == null || !isInPreviewArea(event.x(), event.y())) {
+            return super.mouseDragged(event, dragX, dragY);
         }
+        int button = event.button();
         if (button == MouseButtons.LEFT) {
             this.yaw = (float) (this.yaw + (1.5d * dragX));
             adjustPitch((float) dragY);
-        }
-        if (button == MouseButtons.RIGHT) {
+            return true;
+        } else if (button == MouseButtons.RIGHT) {
             this.offsetX = (float) (this.offsetX + dragX);
             this.offsetY = (float) (this.offsetY + dragY);
             return true;
         }
-        return true;
+        return super.mouseDragged(event, dragX, dragY);
     }
 
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
@@ -298,12 +306,12 @@ public class PlayerTextureScreen extends Screen {
     private boolean scrollTexturePage(double delta) {
         if (delta > 0.0d && this.textureCurrentPage > 0) {
             this.textureCurrentPage--;
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
+            GuiTextHelper.playClickSound();
             init();
         }
         if (delta < 0.0d && this.textureCurrentPage < this.textureMaxPage) {
             this.textureCurrentPage++;
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
+            GuiTextHelper.playClickSound();
             init();
             return true;
         }
@@ -313,12 +321,12 @@ public class PlayerTextureScreen extends Screen {
     private boolean scrollAnimationPage(double delta) {
         if (delta > 0.0d && this.animationCurrentPage > 0) {
             this.animationCurrentPage--;
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
+            GuiTextHelper.playClickSound();
             init();
         }
         if (delta < 0.0d && this.animationCurrentPage < this.animationMaxPage) {
             this.animationCurrentPage++;
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
+            GuiTextHelper.playClickSound();
             init();
             return true;
         }
@@ -348,7 +356,7 @@ public class PlayerTextureScreen extends Screen {
     }
 
     private void adjustZoom(float zoomDelta) {
-        this.zoom = Mth.clamp(this.zoom + (zoomDelta * this.zoom), MIN_ZOOM, MAX_ZOOM);
+        this.zoom = MathCompat.clamp(this.zoom + (zoomDelta * this.zoom), MIN_ZOOM, MAX_ZOOM);
     }
 
     public boolean isPauseScreen() {

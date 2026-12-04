@@ -1,9 +1,11 @@
 package com.elfmcys.yesstevemodel.client.renderer;
 
+//#if MC<260400
 import net.minecraft.client.renderer.rendertype.RenderSetup;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderSetup.OutlineProperty;
 import net.minecraft.client.renderer.rendertype.LayeringTransform;
+//#endif
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
@@ -28,6 +30,13 @@ import java.util.function.Function;
  * <p>不透明单面 cull 由管线 cull 状态在 GPU 栅格化阶段完成（TODO 9 的 CPU 投影行列式剔除已永久废弃）。</p>
  */
 public final class YsmRenderTypes {
+    //#if MC>=260400
+    // 26.4 统一由 vanilla 管线管理实体渲染与光影兼容。
+    public static RenderType entityCutoutCull(Identifier texture) { return RenderTypes.entityCutoutCull(texture); }
+    public static RenderType entityCutoutNoCull(Identifier texture) { return RenderTypes.entityCutout(texture); }
+    public static RenderType entityTranslucent(Identifier texture) { return RenderTypes.entityTranslucent(texture, false); }
+    public static RenderType armorCutoutNoCull(Identifier texture) { return RenderTypes.armorCutoutNoCull(texture); }
+    //#else
 
     /**
      * Iris（光影）兼容模式：Iris 按 vanilla RenderType 拦截/接管渲染，自定义 RenderPipeline
@@ -133,4 +142,5 @@ public final class YsmRenderTypes {
     private static RenderType createRenderType(String name, RenderSetup setup) {
         return com.elfmcys.yesstevemodel.mixin.client.RenderTypeAccessor.ysm$create(name, setup);
     }
+    //#endif
 }

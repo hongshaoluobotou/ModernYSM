@@ -34,6 +34,11 @@ public class TabButton extends AbstractWidget {
     }
 
     @Override
+    //#if MC>=260400
+    public void extractWidgetRenderState(GuiGraphicsExtractor g) {
+        extractWidgetRenderState(g, g.mouseX(), g.mouseY(), g.partialTicks());
+    }
+    //#endif
     public void extractWidgetRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         int bg = selected ? 0x90171717 : (isHovered() ? 0x900B0B0B : 0x90000000);
         g.fill(getX(), getY(), getX() + width, getY() + height, bg);

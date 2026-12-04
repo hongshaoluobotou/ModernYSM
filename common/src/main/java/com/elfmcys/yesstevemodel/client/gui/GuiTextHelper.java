@@ -1,9 +1,12 @@
 package com.elfmcys.yesstevemodel.client.gui;
 
+import com.elfmcys.yesstevemodel.util.MathCompat;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.sounds.SoundEvents;
 
 /**
  * 26.3 port: 旧 AbstractWidget.renderScrollingString 系列方法已删除，集中到此类复刻实现。
@@ -15,6 +18,15 @@ public final class GuiTextHelper {
     private static final int SCROLL_SPEED_MS_PER_CHAR = 32;
 
     private GuiTextHelper() {
+    }
+
+    public static void playClickSound() {
+        //#if MC>=260400
+        var click = SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK);
+        //#else
+        var click = SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f);
+        //#endif
+        Minecraft.getInstance().getSoundManager().play(click);
     }
 
     /**
@@ -46,7 +58,7 @@ public final class GuiTextHelper {
             double period = (double) (SCROLL_SPEED_MS_PER_CHAR * extra + 2000L);
             double t = (net.minecraft.util.Util.getMillis() % period) / period;
             double phase = t < 0.5 ? t * 2.0 : (1.0 - t) * 2.0;
-            int offset = Mth.clamp((int) (phase * extra), 0, extra);
+            int offset = MathCompat.clamp((int) (phase * extra), 0, extra);
             int width = Math.min(textWidth - offset, availWidth);
             guiGraphics.enableScissor(minX, minY, maxX, maxY);
             guiGraphics.text(font, message, minX - offset, centerY, color);

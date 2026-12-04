@@ -41,11 +41,9 @@ import net.minecraft.client.gui.components.Checkbox;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 import org.apache.commons.lang3.StringUtils;
 import rip.ysm.pinyin.PinyinMatcher;
@@ -474,11 +472,22 @@ public class PlayerModelScreen extends Screen implements IGuiWidget {
         }
     }
 
+    //#if MC>=260400
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        float partialTick = guiGraphics.partialTicks();
+    //#else
     public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    //#endif
         guiGraphics.fillGradient(this.guiLeft, this.guiTop, this.guiLeft + 135, this.guiTop + 235, -14540254, -14540254);
         guiGraphics.fillGradient(this.guiLeft + 138, this.guiTop, this.guiLeft + 420, this.guiTop + 235, -14540254, -14540254);
         guiGraphics.fillGradient(this.guiLeft + 351, this.guiTop + 7, this.guiLeft + 352, this.guiTop + 21, -790560, -790560);
+        //#if MC>=260400
+        this.searchBox.extractRenderState(guiGraphics);
+        //#else
         this.searchBox.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+        //#endif
         renderModelPreview(guiGraphics, mouseX, mouseY, this.minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
         if (this.searchBox.getValue().isEmpty() && !this.searchBox.isFocused()) {
             guiGraphics.text(this.font, Component.translatable("gui.yes_steve_model.search").withStyle(ChatFormatting.ITALIC), this.guiLeft + 148, this.guiTop + 10, 7829367);
@@ -502,7 +511,12 @@ public class PlayerModelScreen extends Screen implements IGuiWidget {
         boolean occluded = this.suggestions != null && this.suggestions.isOccluding(mouseX, mouseY);
         int hoverX = occluded ? -1000 : mouseX;
         int hoverY = occluded ? -1000 : mouseY;
+        //#if MC>=260400
+        if (occluded) guiGraphics.extractWithoutMouse(() -> super.extractRenderState(guiGraphics));
+        else super.extractRenderState(guiGraphics);
+        //#else
         super.extractRenderState(guiGraphics, hoverX, hoverY, partialTick);
+        //#endif
         ((ScreenAccessor) this).ysm$getRenderables().stream().filter(renderable -> {
             return renderable instanceof IconButton;
         }).forEach(renderable2 -> {
@@ -584,7 +598,7 @@ public class PlayerModelScreen extends Screen implements IGuiWidget {
         }
         String packPath = this.suggestions.consumePendingPackPath();
         if (packPath != null) {
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
+            GuiTextHelper.playClickSound();
             currentPath = packPath;
             clearSearch();
         }
@@ -593,7 +607,7 @@ public class PlayerModelScreen extends Screen implements IGuiWidget {
     private boolean breadcrumbClicked(double mouseX, double mouseY) {
         for (BreadcrumbSegment segment : buildBreadcrumb()) {
             if (segment.isClickable() && segment.contains(mouseX, mouseY) && !segment.targetPath.equals(currentPath)) {
-                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
+                GuiTextHelper.playClickSound();
                 currentPath = segment.targetPath;
                 resetCurrentPage();
                 init();
@@ -669,7 +683,7 @@ public class PlayerModelScreen extends Screen implements IGuiWidget {
             ModelPreviewRenderer.renderFollowsMouse(guiGraphics,
                     this.guiLeft + 5, this.guiTop + 29, this.guiLeft + 130, this.guiTop + 200,
                     70.0f, this.guiLeft + 67, this.guiTop + 85, this.guiTop + 190,
-                    mouseX, mouseY, localPlayer, partialTick);
+                    mouseX, mouseY, localPlayer);
             guiGraphics.disableScissor();
             PlayerCapability.get(localPlayer).ifPresent(cap -> {
                 List<FormattedCharSequence> listSplit = this.font.split(FormattedText.of(ClientModelManager.getModelContext(cap.getModelId()).map(it -> {
@@ -724,7 +738,7 @@ public class PlayerModelScreen extends Screen implements IGuiWidget {
         }
         boolean zMouseClicked = super.mouseClicked(event, doubled);
         if (!zMouseClicked && button == MouseButtons.RIGHT && StringUtils.isNotBlank(currentPath)) {
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
+            GuiTextHelper.playClickSound();
             navigateUp();
             zMouseClicked = true;
         }
@@ -778,7 +792,7 @@ public class PlayerModelScreen extends Screen implements IGuiWidget {
     }
 
     private void toggleSearchFocus() {
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
+        GuiTextHelper.playClickSound();
         if (this.searchBox.isFocused()) {
             clearSearch();
             resetCurrentPage();
@@ -837,12 +851,12 @@ public class PlayerModelScreen extends Screen implements IGuiWidget {
         int currentPage = getCurrentPage();
         if (delta > 0.0d && currentPage > 0) {
             setCurrentPage(currentPage - 1);
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
+            GuiTextHelper.playClickSound();
             init();
         }
         if (delta < 0.0d && currentPage < this.maxPage) {
             setCurrentPage(currentPage + 1);
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
+            GuiTextHelper.playClickSound();
             init();
             return true;
         }

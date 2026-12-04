@@ -8,7 +8,13 @@ import com.elfmcys.yesstevemodel.geckolib3.core.molang.value.IValue;
 import com.elfmcys.yesstevemodel.geckolib3.resource.GeckoLibCache;
 import com.elfmcys.yesstevemodel.molang.parser.ParseException;
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.StringArgumentType;
+//#if MC>=260400
+import static net.minecraft.commands.arguments.StringArgument.getString;
+import static net.minecraft.commands.arguments.StringArgument.greedyString;
+//#else
+import static com.mojang.brigadier.arguments.StringArgumentType.getString;
+import static com.mojang.brigadier.arguments.StringArgumentType.greedyString;
+//#endif
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -38,11 +44,11 @@ public class WatchCommand {
         LiteralArgumentBuilder<CommandSourceStack> var = Commands.literal(VAR_NAME);
         LiteralArgumentBuilder<CommandSourceStack> state = Commands.literal(STATE_NAME);
         LiteralArgumentBuilder<CommandSourceStack> clear = Commands.literal(CLEAR_NAME);
-        Supplier<RequiredArgumentBuilder<CommandSourceStack, String>> exp = () -> Commands.argument(EXP_NAME, StringArgumentType.greedyString()).suggests(RootClientCommand.VARS_SUGGESTION_PROVIDER);
-        Supplier<RequiredArgumentBuilder<CommandSourceStack, String>> controller = () -> Commands.argument(CONTROLLER_NAME, StringArgumentType.greedyString()).suggests(RootClientCommand.CONTROLLERS_SUGGESTION_PROVIDER);
-        watch.then(var.then((exp.get()).executes(WatchCommand::watchVar)));
-        watch.then(state.then((controller.get()).executes(WatchCommand::watchState)));
-        watch.then(clear.executes(WatchCommand::watchClear));
+        Supplier<RequiredArgumentBuilder<CommandSourceStack, String>> exp = () -> Commands.argument(EXP_NAME, greedyString()).suggests(RootClientCommand.VARS_SUGGESTION_PROVIDER);
+        Supplier<RequiredArgumentBuilder<CommandSourceStack, String>> controller = () -> Commands.argument(CONTROLLER_NAME, greedyString()).suggests(RootClientCommand.CONTROLLERS_SUGGESTION_PROVIDER);
+        watch.then(var.then((exp.get()).executes(RootClientCommand.localOnly(WatchCommand::watchVar))));
+        watch.then(state.then((controller.get()).executes(RootClientCommand.localOnly(WatchCommand::watchState))));
+        watch.then(clear.executes(RootClientCommand.localOnly(WatchCommand::watchClear)));
         return watch;
     }
 
@@ -51,7 +57,7 @@ public class WatchCommand {
             return Command.SINGLE_SUCCESS;
         }
         Minecraft minecraft = Minecraft.getInstance();
-        String string = StringArgumentType.getString(context, EXP_NAME);
+        String string = getString(context, EXP_NAME);
         try {
             IValue value = GeckoLibCache.parseSimpleExpression(string);
             minecraft.execute(() -> {
@@ -85,7 +91,7 @@ public class WatchCommand {
         if (!isClientSide()) {
             return Command.SINGLE_SUCCESS;
         }
-        AnimationDebugOverlay.addDebugLine(StringArgumentType.getString(context, CONTROLLER_NAME));
+        AnimationDebugOverlay.addDebugLine(getString(context, CONTROLLER_NAME));
         if (!AnimationDebugOverlay.isDebugActive()) {
             AnimationDebugOverlay.tryUpdateFromLocalPlayer();
             return Command.SINGLE_SUCCESS;

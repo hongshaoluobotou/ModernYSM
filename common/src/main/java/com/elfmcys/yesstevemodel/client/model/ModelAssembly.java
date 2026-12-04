@@ -4,7 +4,7 @@ import com.elfmcys.yesstevemodel.resource.models.Metadata;
 import com.elfmcys.yesstevemodel.client.gui.metadata.ModelDisplayAssets;
 import com.elfmcys.yesstevemodel.model.format.ServerModelInfo;
 import com.elfmcys.yesstevemodel.client.gui.ModelMetadataPresenter;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import com.elfmcys.yesstevemodel.client.texture.OuterFileTexture;
 import net.minecraft.resources.Identifier;
 
 import java.util.List;
@@ -24,9 +24,9 @@ public class ModelAssembly {
 
     private final ModelDisplayAssets textureRegistry;
 
-    private final List<AbstractTexture> textures;
+    private final List<OuterFileTexture> textures;
 
-    public ModelAssembly(PlayerModelBundle animationBundle, Map<Identifier, ProjectileModelBundle> projectileModels, Map<Identifier, VehicleModelBundle> vehicleModels, ModelResourceBundle expressionCache, ServerModelInfo modelData, ModelDisplayAssets textureRegistry, List<AbstractTexture> list) {
+    public ModelAssembly(PlayerModelBundle animationBundle, Map<Identifier, ProjectileModelBundle> projectileModels, Map<Identifier, VehicleModelBundle> vehicleModels, ModelResourceBundle expressionCache, ServerModelInfo modelData, ModelDisplayAssets textureRegistry, List<OuterFileTexture> list) {
         this.animationBundle = animationBundle;
         this.projectileModels = projectileModels;
         this.vehicleModels = vehicleModels;
@@ -40,7 +40,7 @@ public class ModelAssembly {
         return this.animationBundle;
     }
 
-    public List<AbstractTexture> getTextures() {
+    public List<OuterFileTexture> getTextures() {
         return this.textures;
     }
 

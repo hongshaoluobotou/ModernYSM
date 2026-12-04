@@ -68,7 +68,11 @@ public class FirstPersonHandsAndItemsRendererMixin {
         return replaced;
     }
 
+    //#if MC>=260400
+    @Inject(method = "submitPlayerHand", at = @At("HEAD"), cancellable = true)
+    //#else
     @Inject(method = "renderPlayerHand", at = @At("HEAD"), cancellable = true)
+    //#endif
     private void ysm$onRenderHand(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int packedLight, HumanoidArm arm, PlayerRenderState playerRenderState, CallbackInfo ci) {
         if (ysm$renderArm(arm, poseStack, submitNodeCollector, packedLight)) {
             ci.cancel();

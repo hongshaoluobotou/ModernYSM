@@ -1,15 +1,13 @@
-// 根工程：只负责各加载器模块共用的仓库声明。
-// 每个加载器有独立子工程（fabric / neoforge / forge），共享源码仍在 common/ 目录。
+// 根工程声明共用插件与仓库。四个构建目标共享 common/ 中的源码。
 plugins {
 	id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
 	id 'com.replaymod.preprocess' version 'dc13fe6d5bd71a5eccbf895aa332c73f58e32e50' apply false
 }
 
+ext.preprocessTaskType = com.replaymod.gradle.preprocess.PreprocessTask
+
 repositories {
-	// ImageStream 已固化进仓库（libs/maven，来源与更新方式见该目录内的 pom 注释）。
-	// 它原本是 jitpack 的 -SNAPSHOT（changing module）：超过 24 小时每次构建都要向
-	// jitpack 发 HEAD 校验，网络抖动/超时会让 configure 阶段直接失败（只有 --offline 能过）。
-	// 改为本地固定版本后，构建不再依赖 jitpack 的可用性。
+	// 从仓库内解析固定版本的 ImageStream，避免构建时校验 JitPack 快照。见 libs/maven/README.md。
 	maven {
 		name = "YSMBundled"
 		url = rootProject.file('libs/maven')
@@ -32,14 +30,11 @@ repositories {
 		name = "NeoForged"
 		url = "https://maven.neoforged.net/releases"
 	}
-	flatDir {
-		dirs rootProject.file('libs')
-	}
 }
 
 subprojects {
 	repositories {
-		// 女仆由独立 CI 发布；构建不再依赖开发机 Maven Local。
+		// Touhou Little Maid 来自 Zaku 的固定构件，不依赖开发机的 Maven Local。
 		exclusiveContent {
 			forRepository {
 				maven {
@@ -49,8 +44,7 @@ subprojects {
 			}
 			filter { includeGroup "com.github.tartaricacid" }
 		}
-		// TLM 的 Fabric 发布元数据包含 Cloth Config 的 Modrinth 坐标。
-		// 独占该 group，避免向无关仓库查询或受其故障影响。
+		// Touhou Little Maid 的 Fabric 构件通过 Modrinth 坐标传递依赖 Cloth Config。
 		exclusiveContent {
 			forRepository {
 				maven {
@@ -60,7 +54,7 @@ subprojects {
 			}
 			filter { includeGroup "maven.modrinth" }
 		}
-		// 见根工程 repositories 的说明：ImageStream 已本地固化，不再走 jitpack 快照。
+		// 各模块也从仓库内解析 ImageStream，来源与更新方式见 libs/maven/README.md。
 		maven {
 			name = "YSMBundled"
 			url = rootProject.file('libs/maven')
@@ -78,9 +72,6 @@ subprojects {
 		maven {
 			name = "Ladysnake"
 			url = "https://maven.ladysnake.org/releases"
-		}
-		flatDir {
-			dirs rootProject.file('libs')
 		}
 	}
 }

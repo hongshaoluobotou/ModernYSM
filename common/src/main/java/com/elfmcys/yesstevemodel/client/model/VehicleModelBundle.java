@@ -7,7 +7,7 @@ import com.elfmcys.yesstevemodel.client.model.ModelResourceBundle;
 import com.elfmcys.yesstevemodel.client.entity.GeckoVehicleEntity;
 import com.elfmcys.yesstevemodel.geckolib3.core.builder.Animation;
 import it.unimi.dsi.fastutil.objects.Object2ReferenceMap;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import com.elfmcys.yesstevemodel.client.texture.OuterFileTexture;
 
 import java.util.function.Consumer;
 
@@ -18,11 +18,11 @@ public class VehicleModelBundle {
 
     private final Object2ReferenceMap<String, AnimationController> animationControllers;
 
-    private final AbstractTexture texture;
+    private final OuterFileTexture texture;
 
     private final Consumer<GeckoVehicleEntity> controllerInitializer;
 
-    public VehicleModelBundle(GeoModel model, Object2ReferenceMap<String, Animation> animations, Object2ReferenceMap<String, AnimationController> animationControllers, AbstractTexture abstractTexture, ModelResourceBundle modelResourceBundle) {
+    public VehicleModelBundle(GeoModel model, Object2ReferenceMap<String, Animation> animations, Object2ReferenceMap<String, AnimationController> animationControllers, OuterFileTexture abstractTexture, ModelResourceBundle modelResourceBundle) {
         this.model = model;
         this.animations = animations;
         this.animationControllers = animationControllers;
@@ -42,7 +42,7 @@ public class VehicleModelBundle {
         return this.animationControllers;
     }
 
-    public AbstractTexture getTexture() {
+    public OuterFileTexture getTexture() {
         return this.texture;
     }
 

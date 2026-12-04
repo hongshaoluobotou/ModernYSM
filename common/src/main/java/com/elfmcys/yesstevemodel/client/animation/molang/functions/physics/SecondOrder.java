@@ -1,5 +1,6 @@
 package com.elfmcys.yesstevemodel.client.animation.molang.functions.physics;
 
+import com.elfmcys.yesstevemodel.util.MathCompat;
 import net.minecraft.util.Mth;
 
 /**
@@ -19,16 +20,16 @@ public class SecondOrder implements IPhysics {
 
     public SecondOrder(float input, float frequency, float coefficient, float response) {
         this.input = input;
-        this.frequency = Mth.clamp(frequency, 0, 5);
-        this.coefficient = Mth.clamp(coefficient, 0, 1);
+        this.frequency = MathCompat.clamp(frequency, 0, 5);
+        this.coefficient = MathCompat.clamp(coefficient, 0, 1);
         this.response = response;
     }
 
     @Override
     public void update(float timeStep) {
         float input = this.input;
-        float frequency = Mth.clamp(this.frequency, 0, 5);
-        float coefficient = Mth.clamp(this.coefficient, 0, 1);
+        float frequency = MathCompat.clamp(this.frequency, 0, 5);
+        float coefficient = MathCompat.clamp(this.coefficient, 0, 1);
         float response = this.response;
 
         float k1 = coefficient / Mth.PI / frequency;

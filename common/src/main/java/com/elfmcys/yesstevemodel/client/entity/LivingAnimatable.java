@@ -20,7 +20,7 @@ import com.elfmcys.yesstevemodel.client.upload.IResourceLocatable;
 import com.elfmcys.yesstevemodel.util.data.OrderedStringMap;
 import it.unimi.dsi.fastutil.booleans.BooleanArrayList;
 import it.unimi.dsi.fastutil.booleans.BooleanList;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import com.elfmcys.yesstevemodel.client.texture.OuterFileTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
@@ -176,8 +176,8 @@ public abstract class LivingAnimatable<T extends LivingEntity> extends GeoEntity
 
     private void updateCurrentTexture() {
         if (isModelReady()) {
-            OrderedStringMap<String, ? extends AbstractTexture> map = getModelAssembly().getAnimationBundle().getTextures();
-            AbstractTexture abstractTexture = map.get(this.currentTextureName);
+            OrderedStringMap<String, ? extends OuterFileTexture> map = getModelAssembly().getAnimationBundle().getTextures();
+            OuterFileTexture abstractTexture = map.get(this.currentTextureName);
             if (abstractTexture != null) {
                 ((TexturedModelWrapper) getRenderShape()).setTexture(abstractTexture);
                 this.textureIndex = map.getValuesList().indexOf(abstractTexture);
@@ -256,12 +256,12 @@ public abstract class LivingAnimatable<T extends LivingEntity> extends GeoEntity
 
         public TexturedModelWrapper(ModelAssembly modelAssembly, boolean isActive, boolean collectAllTextures, boolean registerImmediately, int textureResolution) {
             super(modelAssembly, isActive);
-            AbstractTexture abstractTexture = modelAssembly.getAnimationBundle().getTextures().get(LivingAnimatable.this.currentTextureName);
+            OuterFileTexture abstractTexture = modelAssembly.getAnimationBundle().getTextures().get(LivingAnimatable.this.currentTextureName);
             this.currentTexture = UploadManager.getOrCreateLocatableWithSize(abstractTexture != null ? abstractTexture : modelAssembly.getAnimationBundle().getDefaultTexture(), registerImmediately, textureResolution);
             this.textureResolution = textureResolution;
             if (collectAllTextures) {
                 this.allTextures = new ArrayList();
-                for (AbstractTexture texture : modelAssembly.getAnimationBundle().getTextures().values()) {
+                for (OuterFileTexture texture : modelAssembly.getAnimationBundle().getTextures().values()) {
                     this.allTextures.add(UploadManager.getOrCreateLocatable(texture, false));
                 }
                 for (ProjectileModelBundle projectileModelBundle : modelAssembly.getProjectileModels().values()) {
@@ -275,7 +275,7 @@ public abstract class LivingAnimatable<T extends LivingEntity> extends GeoEntity
             this.allTextures = null;
         }
 
-        private void setTexture(AbstractTexture abstractTexture) {
+        private void setTexture(OuterFileTexture abstractTexture) {
             this.currentTexture = UploadManager.getOrCreateLocatableWithSize(abstractTexture, true, this.textureResolution);
         }
 

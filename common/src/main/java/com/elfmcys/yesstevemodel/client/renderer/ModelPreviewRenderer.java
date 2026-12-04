@@ -29,6 +29,7 @@ import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import org.joml.Matrix3x2f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
@@ -185,10 +186,10 @@ public final class ModelPreviewRenderer {
     public static void renderFollowsMouse(GuiGraphicsExtractor guiGraphics, int x0, int y0, int x1, int y1,
                                           float scale, float followCenterX, float followCenterY, float feetAnchorY,
                                           float mouseX, float mouseY,
-                                          LivingEntity entity, float partialTick) {
+                                          LivingEntity entity) {
         float yaw = (float) Math.atan((followCenterX - mouseX) / 40.0f);
         float pitch = (float) Math.atan((followCenterY - mouseY) / 40.0f);
-        EntityRenderState state = extractState(entity, partialTick);
+        EntityRenderState state = extractState(entity, previewPartialTick());
         if (state == null) return;
         float stateBodyRot = 180.0f + yaw * 20.0f;
         if (state instanceof LivingEntityRenderState living) {
@@ -247,9 +248,9 @@ public final class ModelPreviewRenderer {
      */
     public static void renderFixed(GuiGraphicsExtractor guiGraphics, int x0, int y0, int x1, int y1,
                                    float scale, float cameraPitchDeg, float bodyYawDeg,
-                                   float anchorX, float anchorY, LivingEntity entity, float partialTick) {
+                                   float anchorX, float anchorY, LivingEntity entity) {
         submitFixed(guiGraphics, x0, y0, x1, y1, scale, cameraPitchDeg, bodyYawDeg, anchorX, anchorY,
-                entity, partialTick, null, null, entity);
+                entity, previewPartialTick(), null, null, entity);
     }
 
     /**
@@ -259,13 +260,12 @@ public final class ModelPreviewRenderer {
     public static void renderFixed(GuiGraphicsExtractor guiGraphics, int x0, int y0, int x1, int y1,
                                    float scale, float cameraPitchDeg, float bodyYawDeg,
                                    float anchorX, float anchorY,
-                                   com.elfmcys.yesstevemodel.client.entity.LivingAnimatable<?> animatable,
-                                   float partialTick) {
+                                   com.elfmcys.yesstevemodel.client.entity.LivingAnimatable<?> animatable) {
         if (!(animatable.getEntity() instanceof LivingEntity previewEntity)) {
             return;
         }
         renderFixed(guiGraphics, x0, y0, x1, y1, scale, cameraPitchDeg, bodyYawDeg,
-                anchorX, anchorY, previewEntity, partialTick);
+                anchorX, anchorY, previewEntity);
     }
 
     /**
@@ -291,7 +291,7 @@ public final class ModelPreviewRenderer {
                                               float scale, float cameraPitchDeg, float bodyYawDeg,
                                               float anchorX, float anchorY,
                                               com.elfmcys.yesstevemodel.client.entity.LivingAnimatable<?> animatable,
-                                              float partialTick, boolean showGround) {
+                                              boolean showGround) {
         if (!(animatable.getEntity() instanceof LivingEntity previewEntity)) {
             return;
         }
@@ -336,7 +336,8 @@ public final class ModelPreviewRenderer {
         float vehicleY = vehicle == null ? 0.0f : previewVehicleY(vehicle, previewEntity);
         YsmPreviewDecorSpec decor = new YsmPreviewDecorSpec(
                 poseOverride == Pose.SLEEPING ? Blocks.BED.pick(DyeColor.RED).defaultBlockState() : null,
-                showGround, vehicle, vehicleY, yawDeg);
+                // gui 是模型自己的界面预览动画，不叠加世界草地平台。
+                showGround && !animationTracker.isCurrentAnimation("gui"), vehicle, vehicleY, yawDeg);
         Vector3f modelOffset = poseOverride == Pose.SLEEPING
                 ? new Vector3f(0.5f, 0.5625f, 0.0f)
                 : (modelYOffset == 0.0f ? null : new Vector3f(0.0f, modelYOffset, 0.0f));
@@ -351,7 +352,7 @@ public final class ModelPreviewRenderer {
         }
         // 本路径只用于预览实体（DummyPlayer），无纸娃娃的姿态补偿 → 补偿角 0（与 submitFixed 内部一致）。
         submitFixed(guiGraphics, x0, y0, x1, y1, scale, cameraPitchDeg, bodyYawDeg, anchorX, anchorY,
-                previewEntity, partialTick, modelOffset, extraRotation, previewEntity, decor);
+                previewEntity, previewPartialTick(), modelOffset, extraRotation, previewEntity, decor);
     }
 
     /**
@@ -499,7 +500,14 @@ public final class ModelPreviewRenderer {
                 posX + scale * 0.5f, posY + scale * 2.0f, player, partialTick, null, null, pipKey);
     }
 
-    private static EntityRenderState extractState(LivingEntity entity, float partialTick) {        Minecraft minecraft = Minecraft.getInstance();
+    private static float previewPartialTick() {
+        // 26.3/26.4 的 GUI 参数是帧间增量（getGameTimeDeltaTicks），不是当前刻内的插值进度。
+        // 旧版预览从 Minecraft.getFrameTime() 取进度；动画控制器用 tickCount + 进度推进过渡。
+        return Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
+    }
+
+    private static EntityRenderState extractState(LivingEntity entity, float partialTick) {
+        Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null && minecraft.player == null) {
             return null;
         }
@@ -620,11 +628,10 @@ public final class ModelPreviewRenderer {
         if (preRotationModelOffset != null) {
             translation.add(preRotationModelOffset.rotate(rotation));
         }
-        // 预览装饰（床 / 草地 / 载具，1.20.1 里各自 new PoseStack 的路径）只跟随"基座"变换：
-        // 它们不参与模型自身的预旋转（sleep 的 Ry(yaw-90)）与姿态偏移，故单独记一份 pose。
+        // 床和草地各用自己的基座；载具在 PiP 中复用角色 pose，吃到 ride/boat 的姿态平移。
         YsmPreviewDecor decor = null;
         if (decorData != null) {
-            decor = new YsmPreviewDecor(decorData, new Vector3f(anchorTranslation), new Quaternionf(baseRotation));
+            decor = new YsmPreviewDecor(decorData, anchorTranslation, baseRotation);
         }
         // override 只传 Rx 部分（同 vanilla InventoryScreen 模式），rotation 含 Rz(180)
         // key：固定预览 / 动画预览由调用方传预览实体本身（每格独立）；纸娃娃（真实 LocalPlayer）由调用方
@@ -658,6 +665,7 @@ public final class ModelPreviewRenderer {
         state.lightCoords = 15728880;
         GuiRenderState guiRenderState = ((GuiGraphicsExtractorAccessor) guiGraphics).ysm$getGuiRenderState();
         guiRenderState.addPicturesInPictureState(new YsmPreviewRenderState(state, translation, rotation,
-                overrideCameraAngle, x0, y0, x1, y1, scale, PipScissors.peek(guiGraphics), decor, key));
+                overrideCameraAngle, x0, y0, x1, y1, scale, new Matrix3x2f(guiGraphics.pose()),
+                PipScissors.peek(guiGraphics), decor, key));
     }
 }

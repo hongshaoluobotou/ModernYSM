@@ -1,9 +1,9 @@
 package rip.ysm.gui.components;
 
+import com.elfmcys.yesstevemodel.util.MathCompat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import rip.ysm.gui.Option;
 import rip.ysm.gui.OptionRow;
 
@@ -28,7 +28,7 @@ public class SliderOptionRow extends OptionRow<Double> {
 
     @Override
     protected int controlWidth() {
-        return Mth.clamp(width / 2, 100, 260);
+        return MathCompat.clamp(width / 2, 100, 260);
     }
 
     @Override
@@ -44,7 +44,7 @@ public class SliderOptionRow extends OptionRow<Double> {
 
         double value = option.get() == null ? min : option.get();
         double range = max - min;
-        double t = range <= 0.0d ? 0.0d : Mth.clamp((value - min) / range, 0.0d, 1.0d);
+        double t = range <= 0.0d ? 0.0d : MathCompat.clamp((value - min) / range, 0.0d, 1.0d);
         int fillW = (int) (t * (cw - 2));
         g.fill(cx + 1, cy + 1, cx + 1 + fillW, cy + ch - 1, 0x50FFFFFF);
 
@@ -78,9 +78,9 @@ public class SliderOptionRow extends OptionRow<Double> {
     private void updateFromMouse(double mouseX) {
         int cx = controlX();
         int cw = controlWidth();
-        double t = Mth.clamp((mouseX - cx - 1) / (cw - 2), 0.0d, 1.0d);
+        double t = MathCompat.clamp((mouseX - cx - 1) / (cw - 2), 0.0d, 1.0d);
         double raw = min + t * (max - min);
         if (step > 0.0d) raw = step * Math.round(raw / step);
-        option.setPending(Mth.clamp(raw, min, max));
+        option.setPending(MathCompat.clamp(raw, min, max));
     }
 }

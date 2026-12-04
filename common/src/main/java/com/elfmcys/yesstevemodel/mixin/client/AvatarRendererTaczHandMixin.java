@@ -39,12 +39,20 @@ public class AvatarRendererTaczHandMixin {
         }
     }
 
+    //#if MC>=260400
+    @Inject(method = "submitRightHand", at = @At("HEAD"), cancellable = true)
+    //#else
     @Inject(method = "renderRightHand", at = @At("HEAD"), cancellable = true)
+    //#endif
     private void ysm$rightTaczArm(PoseStack pose, SubmitNodeCollector collector, int light, Identifier texture, boolean sleeve, CallbackInfo ci) {
         if (ysm$replaceTaczArm(HumanoidArm.RIGHT, pose, collector, light)) ci.cancel();
     }
 
+    //#if MC>=260400
+    @Inject(method = "submitLeftHand", at = @At("HEAD"), cancellable = true)
+    //#else
     @Inject(method = "renderLeftHand", at = @At("HEAD"), cancellable = true)
+    //#endif
     private void ysm$leftTaczArm(PoseStack pose, SubmitNodeCollector collector, int light, Identifier texture, boolean sleeve, CallbackInfo ci) {
         if (ysm$replaceTaczArm(HumanoidArm.LEFT, pose, collector, light)) ci.cancel();
     }

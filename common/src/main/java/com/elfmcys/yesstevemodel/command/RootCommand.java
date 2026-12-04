@@ -3,7 +3,11 @@ package com.elfmcys.yesstevemodel.command;
 import com.elfmcys.yesstevemodel.YesSteveModel;
 import com.elfmcys.yesstevemodel.command.subcommands.*;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
+//#if MC>=260400
+import static net.minecraft.commands.arguments.StringArgument.greedyString;
+//#else
+import static com.mojang.brigadier.arguments.StringArgumentType.greedyString;
+//#endif
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -26,7 +30,7 @@ public class RootCommand {
 
     public static void registerFallbackCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
         LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal(ROOT_NAME);
-        root.then(Commands.argument("any", StringArgumentType.greedyString()).executes(commandContext -> {
+        root.then(Commands.argument("any", greedyString()).executes(commandContext -> {
             if (commandContext.getSource().isPlayer()) {
                 commandContext.getSource().sendSystemMessage(YesSteveModel.getUnavailableComponent());
                 return 1;

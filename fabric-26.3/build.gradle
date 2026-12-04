@@ -1,0 +1,159 @@
+// Minecraft 26.3 Fabric 目标。平台源码也供 fabric-26.4 复用。
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+	id 'maven-publish'
+}
+
+version = project.mod_version
+ext.preprocessTarget = [mc: 260300, sourceLoader: 'fabric-26.3', overlay: '263']
+apply from: rootProject.file('gradle/preprocess.gradle')
+group = project.maven_group
+
+base {
+	archivesName = project.archives_name
+}
+
+repositories {
+	// ImageStream 已本地固化到 libs/maven（见根 build.gradle 的 YSMBundled 仓库说明）。
+	maven {
+		name = "JitPack"
+		url = "https://jitpack.io"
+		content {
+			includeGroup "com.github.OpenYSM"
+		}
+	}
+	maven {
+		name = "Ladysnake"
+		url = "https://maven.ladysnake.org/releases"
+	}
+}
+
+loom {
+	mods {
+		"yes_steve_model" {
+			sourceSet sourceSets.main
+		}
+	}
+}
+
+sourceSets {
+	test.java.srcDir '../common/src/test/java'
+	main {
+		java {
+			setSrcDirs([preprocessedSource('common'), preprocessedSource('fabric-26.3'),
+					// compat 编译存根（真实现被排除期间使用）
+						preprocessedSource('compat-stubs')])
+			// relativePath 使用 Gradle 的统一分隔符；不要用平台相关的 absolutePath 字符串。
+			// 旧 compat 依赖 1.20.1，仅编译独立目录中的中性存根。
+				def stubSource = preprocessedSource('compat-stubs').toPath().toAbsolutePath().normalize()
+			// TLM 联动已恢复：门面（rip/ysm/compat/touhoulittlemaid/**）只取 fabric 模块内的真实现，
+			// common 的 @ExpectPlatform 门面与 compat-stubs 的占位实现都排除
+			// （26.3 未接入 architectury transformer，@ExpectPlatform 不会被改写）。
+			// 注意：FileTreeElement 对目录也会回调，且 relativePath 无尾部斜杠，
+			// 因此这里用不带斜杠的前缀匹配，避免整目录被误排除。
+				def fabricSource = preprocessedSource('fabric-26.3').toPath().toAbsolutePath().normalize()
+				def commonSource = preprocessedSource('common').toPath().toAbsolutePath().normalize()
+			exclude { FileTreeElement e ->
+				def relativePath = e.relativePath.pathString
+				def absolutePath = e.file.toPath().toAbsolutePath().normalize()
+				if (relativePath == 'rip/ysm/compat/gun' && absolutePath.startsWith(commonSource)) return false
+				if (relativePath == 'rip/ysm/compat/gun/tacz' || relativePath.startsWith('rip/ysm/compat/gun/tacz/')) {
+					return !absolutePath.startsWith(commonSource)
+				}
+				if (relativePath == 'rip/ysm/compat/touhoulittlemaid' ||
+						relativePath.startsWith('rip/ysm/compat/touhoulittlemaid/')) {
+					return !absolutePath.startsWith(fabricSource)
+				}
+				return relativePath.startsWith('rip/ysm/compat/') && !absolutePath.startsWith(stubSource)
+			}
+		}
+		resources {
+			srcDirs '../common/src/main/resources', 'src/main/resources'
+		}
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	implementation "com.github.TartaricAlkaline:ImageStream:1.0.0"
+	include "com.github.TartaricAlkaline:ImageStream:1.0.0"
+
+	// Touhou Little Maid 联动：软依赖，运行期由 ModList 判定。
+	// 走 Maven 坐标（而不是 fileTree 扫同级仓库的 build/libs）：版本显式、可移植，
+	// 不再隐式依赖 ../TouhouLittleMaid 的构建产物路径与 jar 命名。
+	// 使用 Zaku Maven 上的固定构件，不需要本地编译女仆。
+	// 注意：26.3 已去混淆，Loom 不会创建 mod* 重映射配置（modImplementation/modCompileOnly 均不存在），
+	// 因此这里用原生 compileOnly + Loom 的 localRuntime（后者只进 dev 运行期 classpath，不参与发布）。
+	compileOnly("com.github.tartaricacid:touhoulittlemaid-fabric:${tlm_version}") {
+		transitive = false
+	}
+	if (tlm_dev_runtime.toBoolean()) {
+		// 置 false 可验证「TLM 缺失」的软依赖路径
+		localRuntime "com.github.tartaricacid:touhoulittlemaid-fabric:${tlm_version}"
+	}
+
+	// Night Config：自研轻量 TOML 配置层（ConfigSpec）的底层库
+	implementation "com.electronwill.night-config:core:3.8.1"
+	implementation "com.electronwill.night-config:toml:3.8.1"
+	include "com.electronwill.night-config:core:3.8.1"
+	include "com.electronwill.night-config:toml:3.8.1"
+
+	testImplementation platform('org.junit:junit-bom:5.11.4')
+	testImplementation 'org.junit.jupiter:junit-jupiter'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+	if (project.hasProperty('tacz_contract_jars')) {
+		systemProperty 'ysm.tacz.contractJars', project.property('tacz_contract_jars')
+	}
+}
+
+processResources {
+	// Gradle 9 起，同一源码集内出现重复资源条目会直接报错（旧版静默按顺序覆盖）。
+	// 本模块的资源目录（common + fabric）本就无重名文件；显式声明保留以固定行为，
+	// 避免将来目录布局变化时构建中断（与 P1 之前的实际产物一致）。
+	duplicatesStrategy = DuplicatesStrategy.INCLUDE
+
+	def version = project.version
+	inputs.property "version", version
+
+	filesMatching("fabric.mod.json") {
+		expand "version": version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+	it.options.compilerArgs.addAll(['-Xlint:none', '-nowarn', '-Xmaxerrs', '10000', '-Xmaxwarns', '10000'])
+}
+
+java {
+	withSourcesJar()
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+// P1 拆工程后，根工程的 build/ 不再被 main 源码集包含，但 loom 的 sourcesJar 会
+// 把运行期依赖的源也塞进来（jars/*.jar 内的 fabric.mod.json 等同名文件可能重复）。
+// 保持 Gradle 旧版“后者覆盖前者”的语义，避免 Gradle 9 直接中断构建。
+tasks.named('sourcesJar') {
+	duplicatesStrategy = DuplicatesStrategy.INCLUDE
+}
+
+jar {
+	from(rootProject.file('LICENSE'))
+}
+
+publishing {
+	publications {
+		create("mavenJava", MavenPublication) {
+			artifactId = project.archives_name
+			from components.java
+		}
+	}
+}

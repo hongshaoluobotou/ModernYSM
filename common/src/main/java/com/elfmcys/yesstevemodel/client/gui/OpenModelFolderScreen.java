@@ -32,8 +32,19 @@ public class OpenModelFolderScreen extends Screen {
         }).bounds(x + 160, y, 150, 20).build());
     }
 
+    //#if MC>=260400
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        float partialTick = guiGraphics.partialTicks();
+    //#else
     public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    //#endif
         guiGraphics.textWithWordWrap(this.font, Component.translatable("gui.yes_steve_model.open_model_folder.tips"), (this.width - 400) / 2, (this.height / 2) - 80, 400, 16777215);
+        //#if MC>=260400
+        super.extractRenderState(guiGraphics);
+        //#else
         super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+        //#endif
     }
 }

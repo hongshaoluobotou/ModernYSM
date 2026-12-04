@@ -10,8 +10,7 @@ import org.jspecify.annotations.Nullable;
  * 预览装饰的最终提交形态：装饰内容（{@link YsmPreviewDecorSpec}）+ <b>装饰自己的基座变换</b>。
  *
  * <p>基座变换 = 1.20.1 里模型 PoseStack 处于 {@code ... · S(scale) · T(0, 0.8, 0) · Rz(180) · Rx(pitch)}
- * 之后、模型自身姿态（sleep 的 {@code Ry(yaw-90)}、sit/ride 的平移）<b>之前</b>的状态——因为
- * 1.20.1 的三处装饰都是各起一个 PoseStack，不吃模型自身的姿态变换。</p>
+ * 之后、模型自身姿态之前。床和草地使用基座；载具另外跟随角色的骑乘平移。</p>
  *
  * @param spec        装饰内容
  * @param translation 基座平移（脚底锚点，不含模型姿态偏移）

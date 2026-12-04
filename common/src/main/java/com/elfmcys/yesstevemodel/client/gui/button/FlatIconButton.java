@@ -21,7 +21,14 @@ public class FlatIconButton extends AbstractWidget implements ISpecialWidget {
         this.iconIndex = iconIndex;
     }
 
+    //#if MC>=260400
+    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        float partialTick = guiGraphics.partialTicks();
+    //#else
     public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    //#endif
         guiGraphics.fill(getX(), getY(), getX() + getWidth(), getY() + this.iconIndex, -280804798);
         GuiTextHelper.renderScrollingString(guiGraphics, Minecraft.getInstance().font, this, 2, 16777215);
     }

@@ -1,3 +1,4 @@
+//#if MC<260400
 package com.elfmcys.yesstevemodel.mixin.client;
 
 import net.minecraft.client.renderer.rendertype.RenderSetup;
@@ -22,3 +23,4 @@ public interface RenderTypeAccessor {
     @Accessor("state")
     RenderSetup ysm$getSetup();
 }
+//#endif

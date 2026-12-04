@@ -1,5 +1,7 @@
 package rip.ysm.gui;
 
+import com.elfmcys.yesstevemodel.client.gui.WidgetCompat;
+import com.elfmcys.yesstevemodel.util.MathCompat;
 import com.elfmcys.yesstevemodel.client.entity.CustomPlayerEntity;
 import com.elfmcys.yesstevemodel.client.entity.LivingAnimatable;
 import com.elfmcys.yesstevemodel.client.gui.ModelMetadataPresenter;
@@ -18,7 +20,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 import rip.ysm.compat.touhoulittlemaid.TouhouLittleMaidCompat;
 import rip.ysm.gui.components.BooleanOptionRow;
@@ -86,7 +87,7 @@ public class ModelSettingsScreen extends OptionScreen {
     private int previewWidth() {
         if (compactTabs) {
             int panelW = panelRight - panelLeft;
-            return Mth.clamp(panelW / 3, 110, 180);
+            return MathCompat.clamp(panelW / 3, 110, 180);
         }
         return 200;
     }
@@ -97,9 +98,9 @@ public class ModelSettingsScreen extends OptionScreen {
         removeWidget(applyBtn);
         removeWidget(undoBtn);
         removeWidget(cancelBtn);
-        applyBtn.visible = false;
-        undoBtn.visible = false;
-        cancelBtn.visible = false;
+        WidgetCompat.setVisible(applyBtn, false);
+        WidgetCompat.setVisible(undoBtn, false);
+        WidgetCompat.setVisible(cancelBtn, false);
         applyBtn.active = false;
         undoBtn.active = false;
         saveBtn.setMessage(Component.translatable("gui.yes_steve_model.config.done"));
@@ -176,10 +177,10 @@ public class ModelSettingsScreen extends OptionScreen {
     @Override
     protected void renderExtras(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         g.fill(previewLeft, previewTop, previewRight, previewBottom, 0x66000000);
-        renderPreview(g, partialTick);
+        renderPreview(g);
     }
 
-    private void renderPreview(GuiGraphicsExtractor g, float partialTick) {
+    private void renderPreview(GuiGraphicsExtractor g) {
         if (this.minecraft == null || this.minecraft.player == null) return;
         if (!(animatable instanceof LivingAnimatable<?> la) || !(la.getEntity() instanceof LivingEntity previewEntity)) {
             return;
@@ -195,7 +196,7 @@ public class ModelSettingsScreen extends OptionScreen {
         ModelPreviewRenderer.renderFixed(g, previewLeft, previewTop, previewRight, previewBottom,
                 zoom, -10.0f + pitch, -yaw - 180.0f,
                 (previewLeft + previewRight) / 2.0f + offsetX, modelCenterY + 0.8f * zoom,
-                previewEntity, partialTick);
+                previewEntity);
         g.disableScissor();
     }
 
@@ -225,7 +226,7 @@ public class ModelSettingsScreen extends OptionScreen {
         if (draggingPreview && button == draggingButton) {
             if (button == MouseButtons.LEFT) {
                 yaw = (float) (yaw + dragX * 1.2);
-                pitch = Mth.clamp((float) (pitch - dragY * 0.8), -85.0f, 85.0f);
+                pitch = MathCompat.clamp((float) (pitch - dragY * 0.8), -85.0f, 85.0f);
             } else if (button == MouseButtons.RIGHT) {
                 offsetX = (float) (offsetX + dragX);
                 offsetY = (float) (offsetY + dragY);
@@ -238,7 +239,7 @@ public class ModelSettingsScreen extends OptionScreen {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (isInPreview(mouseX, mouseY)) {
-            zoom = Mth.clamp((float) (zoom * (1.0 + scrollY * 0.1)), 30.0f, 400.0f);
+            zoom = MathCompat.clamp((float) (zoom * (1.0 + scrollY * 0.1)), 30.0f, 400.0f);
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);

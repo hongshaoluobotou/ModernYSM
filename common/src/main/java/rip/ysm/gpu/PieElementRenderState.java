@@ -1,6 +1,10 @@
 package rip.ysm.gpu;
 
+//#if MC>=260400
+import net.minecraft.client.gui.GuiPipeline;
+//#else
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+//#endif
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
@@ -20,7 +24,11 @@ import org.joml.Vector2f;
  * （参数保留忽略），边缘为硬边。</p>
  */
 record PieElementRenderState(
+        //#if MC>=260400
+        GuiPipeline pipeline,
+        //#else
         RenderPipeline pipeline,
+        //#endif
         TextureSetup textureSetup,
         Matrix3x2fc pose,
         float centerX,

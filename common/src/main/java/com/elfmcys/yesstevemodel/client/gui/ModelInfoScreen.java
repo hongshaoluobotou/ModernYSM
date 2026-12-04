@@ -19,7 +19,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
@@ -59,25 +58,12 @@ public class ModelInfoScreen extends Screen {
     }
 
     private void initWidgets() {
-        TextureManager textureManager = Minecraft.getInstance().getTextureManager();
         this.textureList.clear();
         List<AuthorInfo> authorInfo = this.modelData.getExtraInfo().getAuthors();
         Map<String, OuterFileTexture> avatars = this.renderContext.getTextureRegistry().getAuthorAvatars();
         for (int i = 0; i < authorInfo.size(); i++) {
             OuterFileTexture avatar = avatars.get(authorInfo.get(i).getName());
-            if (avatar != null) {
-                // 26.3：register 不触发上传，先 ensureLoaded（见 AGENTS.md 纹理上传时机）；
-                // 加载失败（非 PNG 且解码失败）不注册，回退默认头像，避免渲染帧 "Texture view does not exist"。
-                avatar.ensureLoaded();
-                if (avatar.isLoaded()) {
-                    textureManager.register(Identifier.fromNamespaceAndPath(YesSteveModel.MOD_ID, "avatars/" + i), avatar);
-                    this.textureList.add(UploadManager.getOrCreateLocatable(avatar, true));
-                } else {
-                    this.textureList.add(null);
-                }
-            } else {
-                this.textureList.add(null);
-            }
+            this.textureList.add(avatar == null ? null : UploadManager.getOrCreateLocatable(avatar, true));
         }
     }
 
@@ -142,7 +128,14 @@ public class ModelInfoScreen extends Screen {
         }
     }
 
+    //#if MC>=260400
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        float partialTick = guiGraphics.partialTicks();
+    //#else
     public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    //#endif
         guiGraphics.fillGradient(this.guiLeft + 25, this.guiTop + 150, this.guiLeft + 305, this.guiTop + 220, -1889838245, -1889838245);
         Metadata metadata2 = this.modelData.getExtraInfo();
         if (metadata2 != null) {
@@ -158,7 +151,11 @@ public class ModelInfoScreen extends Screen {
                 }
             }
         }
+        //#if MC>=260400
+        super.extractRenderState(guiGraphics);
+        //#else
         super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+        //#endif
         ((ScreenAccessor) this).ysm$getRenderables().stream().filter(renderable -> {
             return renderable instanceof AuthorButton;
         }).forEach(renderable2 -> {

@@ -1,5 +1,8 @@
 package rip.ysm.gui;
 
+import com.elfmcys.yesstevemodel.client.gui.GuiTextHelper;
+import com.elfmcys.yesstevemodel.util.MathCompat;
+import com.elfmcys.yesstevemodel.client.gui.YsmGuiPipelines;
 import com.elfmcys.yesstevemodel.YesSteveModel;
 import com.elfmcys.yesstevemodel.capability.PlayerCapability;
 import com.elfmcys.yesstevemodel.client.event.AnimationLockEvent;
@@ -21,14 +24,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import org.apache.commons.lang3.StringUtils;
@@ -110,7 +109,14 @@ public class ModernAnimationRouletteScreen extends Screen {
     }
 
     @Override
+    //#if MC>=260400
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
+        float partialTick = g.partialTicks();
+    //#else
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    //#endif
         if (GeneralConfig.BLUR_GUI != null && GeneralConfig.BLUR_GUI.get()) collectAndFlushBlur(g);
 
         updateHover(mouseX, mouseY);
@@ -120,7 +126,11 @@ public class ModernAnimationRouletteScreen extends Screen {
         renderPageButtons(g);
         renderPathAndPage(g, mouseX, mouseY);
 
+        //#if MC>=260400
+        super.extractRenderState(g);
+        //#else
         super.extractRenderState(g, mouseX, mouseY, partialTick);
+        //#endif
     }
 
     private void collectAndFlushBlur(GuiGraphicsExtractor g) {
@@ -146,7 +156,7 @@ public class ModernAnimationRouletteScreen extends Screen {
         float ang = (float) Math.atan2(dy, dx);
         if (ang < 0.0f) ang += Pie.tau;
         ang = (ang - sliceStartOffset() + Pie.tau) % Pie.tau;
-        int idx = Mth.clamp((int) (ang / (Pie.tau / 8.0f)), 0, 7);
+        int idx = MathCompat.clamp((int) (ang / (Pie.tau / 8.0f)), 0, 7);
 
         hoveredIndex = -1;
         hoveredGearIndex = -1;
@@ -200,7 +210,7 @@ public class ModernAnimationRouletteScreen extends Screen {
         int ix = centerX + (int) (r * Math.cos(mid)) - 8;
         int iy = centerY + (int) (r * Math.sin(mid)) - 8;
         int tint = hover ? 0xFFFFCC66 : 0xFFFFFFFF;
-        g.blit(RenderPipelines.GUI_TEXTURED, settingsIcon, ix, iy, 0.0f, 0.0f, 16, 16, 32, 32, tint);
+        g.blit(YsmGuiPipelines.TEXTURED, settingsIcon, ix, iy, 0.0f, 0.0f, 16, 16, 32, 32, tint);
     }
 
     private void renderLabels(GuiGraphicsExtractor g) {
@@ -256,7 +266,7 @@ public class ModernAnimationRouletteScreen extends Screen {
     private void renderCenter(GuiGraphicsExtractor g) {
         if (animatableModel.getEntity() instanceof Player) {
             Identifier tex = AnimationLockEvent.isLocked() ? lockIcon : unlockIcon;
-            g.blit(RenderPipelines.GUI_TEXTURED, tex, centerX - 16, centerY - 16, 0.0f, 0.0f, 32, 32, 64, 64);
+            g.blit(YsmGuiPipelines.TEXTURED, tex, centerX - 16, centerY - 16, 0.0f, 0.0f, 32, 32, 64, 64);
         } else {
             g.centeredText(this.font, Component.translatable("gui.yes_steve_model.roulette.stop"), centerX, centerY - 4, 0xFFFFFFFF);
         }
@@ -438,7 +448,7 @@ public class ModernAnimationRouletteScreen extends Screen {
     }
 
     private void playClick() {
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
+        GuiTextHelper.playClickSound();
     }
 
     @Override

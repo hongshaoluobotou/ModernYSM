@@ -37,7 +37,7 @@ NeoForge / Forge 的 JarJar 还要把版本区间写进 `metadata.json`。
 
 1. 从上游取新的构建产物（JitPack 的 `-SNAPSHOT` 或某个 commit 版本均可）。
 2. 放进本目录 `<新版本>/ImageStream-<新版本>.jar`（+ `-sources.jar`、`.pom`）。
-3. 同步修改 `common/`、`fabric/`、`neoforge/`、`forge/` 四个 `build.gradle` 里的依赖坐标。
+3. 同步修改 `fabric-26.3/`、`fabric-26.4/`、`neoforge-26.3/`、`forge-26.3/` 四个模块 `build.gradle` 里的依赖坐标。
 
 ### 校验
 

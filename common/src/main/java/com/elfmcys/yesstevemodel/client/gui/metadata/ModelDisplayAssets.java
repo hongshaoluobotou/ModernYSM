@@ -1,7 +1,6 @@
 package com.elfmcys.yesstevemodel.client.gui.metadata;
 
 import com.elfmcys.yesstevemodel.client.texture.OuterFileTexture;
-import net.minecraft.client.renderer.texture.AbstractTexture;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
@@ -13,9 +12,9 @@ public class ModelDisplayAssets {
 
     private final Map<String, OuterFileTexture> authorAvatars;
 
-    private final Map<String, AbstractTexture> guiTextures;
+    private final Map<String, OuterFileTexture> guiTextures;
 
-    public ModelDisplayAssets(String selectedTexture, boolean isAuth, Map<String, OuterFileTexture> authorAvatars, Map<String, AbstractTexture> guiTextures) {
+    public ModelDisplayAssets(String selectedTexture, boolean isAuth, Map<String, OuterFileTexture> authorAvatars, Map<String, OuterFileTexture> guiTextures) {
         this.selectedTexture = selectedTexture;
         this.isAuthModel = isAuth;
         this.authorAvatars = authorAvatars;
@@ -39,12 +38,12 @@ public class ModelDisplayAssets {
     }
 
     @Nullable
-    public AbstractTexture getGuiForeground() {
+    public OuterFileTexture getGuiForeground() {
         return this.guiTextures.get("gui_foreground");
     }
 
     @Nullable
-    public AbstractTexture getGuiBackground() {
+    public OuterFileTexture getGuiBackground() {
         return this.guiTextures.get("gui_background");
     }
 }

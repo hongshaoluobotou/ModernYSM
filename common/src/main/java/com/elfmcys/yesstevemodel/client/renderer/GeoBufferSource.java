@@ -44,6 +44,48 @@ import java.util.Map;
  */
 public final class GeoBufferSource {
 
+    private static final ThreadLocal<PreviewScratch> PREVIEW_SCRATCH = ThreadLocal.withInitial(PreviewScratch::new);
+    private static final int MAX_RETAINED_PREVIEW_VERTICES = 16_384;
+
+    /** PiP 的几何回调在 prepare 返回前已消费；之后才能复用其顶点数组。 */
+    public static void withPreviewScratch(Runnable prepare) {
+        PreviewScratch scratch = PREVIEW_SCRATCH.get();
+        boolean previousActive = scratch.active;
+        int previousUsed = scratch.used;
+        scratch.active = true;
+        try {
+            prepare.run();
+        } finally {
+            for (int i = previousUsed; i < scratch.used; i++) {
+                EntityVertexSink sink = scratch.sinks[i];
+                if (sink.floats.length > EntityVertexSink.FLOATS_PER_VERTEX * MAX_RETAINED_PREVIEW_VERTICES) {
+                    scratch.sinks[i] = null;
+                }
+            }
+            scratch.used = previousUsed;
+            scratch.active = previousActive;
+        }
+    }
+
+    private static final class PreviewScratch {
+        final EntityVertexSink[] sinks = new EntityVertexSink[4];
+        boolean active;
+        int used;
+
+        EntityVertexSink acquire() {
+            if (!active || used == sinks.length) {
+                return new EntityVertexSink();
+            }
+            int index = used++;
+            EntityVertexSink sink = sinks[index];
+            if (sink == null) {
+                sink = sinks[index] = new EntityVertexSink();
+            }
+            sink.vertexCount = 0;
+            return sink;
+        }
+    }
+
     private final List<Batch> batches = new ArrayList<>();
     private final Map<RenderType, Batch> batchByType = new LinkedHashMap<>();
 
@@ -59,7 +101,7 @@ public final class GeoBufferSource {
 
     private static VertexSink createSink(RenderType renderType) {
         return isEntityVertexFormat(renderType.format())
-                ? new EntityVertexSink()
+                ? PREVIEW_SCRATCH.get().acquire()
                 : new OpRecordingConsumer();
     }
 
@@ -67,7 +109,11 @@ public final class GeoBufferSource {
      * 实体顶点格式判定：六个语义齐备、且不含额外语义（UV3/LineWidth 等）。
      * 回放走 11 参批量 addVertex，语义与逐 setter 写入等价（见类注释的 javap 实证）。
      */
+    //#if MC>=260400
+    private static boolean isEntityVertexFormat(com.mojang.blaze3d.vertex.VertexFormat format) {
+    //#else
     private static boolean isEntityVertexFormat(com.mojang.renderpearl.api.vertex.VertexFormat format) {
+    //#endif
         return format.getElements().size() == 6
                 && format.contains(DefaultVertexFormat.POSITION_SEMANTIC_NAME)
                 && format.contains(DefaultVertexFormat.COLOR_SEMANTIC_NAME)
@@ -119,6 +165,27 @@ public final class GeoBufferSource {
         private float[] floats = new float[FLOATS_PER_VERTEX * 1024];
         private int[] ints = new int[INTS_PER_VERTEX * 1024];
         private int vertexCount;
+
+        @Override
+        public void addVertex(float x, float y, float z, int color, float u, float v,
+                              int overlay, int light, float nx, float ny, float nz) {
+            int fo = this.growFloats();
+            int io = this.growInts();
+            float[] f = this.floats;
+            f[fo] = x;
+            f[fo + 1] = y;
+            f[fo + 2] = z;
+            f[fo + 3] = u;
+            f[fo + 4] = v;
+            f[fo + 5] = nx;
+            f[fo + 6] = ny;
+            f[fo + 7] = nz;
+            int[] i = this.ints;
+            i[io] = color;
+            i[io + 1] = overlay;
+            i[io + 2] = light;
+            this.vertexCount++;
+        }
 
         @Override
         public boolean isEmpty() {

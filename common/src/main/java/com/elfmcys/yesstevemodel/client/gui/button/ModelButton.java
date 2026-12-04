@@ -1,5 +1,6 @@
 package com.elfmcys.yesstevemodel.client.gui.button;
 
+import com.elfmcys.yesstevemodel.client.gui.YsmGuiPipelines;
 import com.elfmcys.yesstevemodel.YesSteveModel;
 import com.elfmcys.yesstevemodel.capability.PlayerCapability;
 import com.elfmcys.yesstevemodel.capability.StarModelsCapability;
@@ -22,7 +23,6 @@ import com.elfmcys.yesstevemodel.network.message.C2SRequestSwitchModelPacket;
 import com.elfmcys.yesstevemodel.resource.models.Metadata;
 import com.elfmcys.yesstevemodel.util.FileTypeUtil;
 import com.mojang.blaze3d.platform.InputConstants;
-import net.minecraft.client.renderer.RenderPipelines;
 import it.unimi.dsi.fastutil.objects.Object2ReferenceMap;
 import it.unimi.dsi.fastutil.objects.Object2ReferenceMaps;
 import net.minecraft.util.Util;
@@ -105,6 +105,7 @@ public class ModelButton extends Button {
         this.backgroundColor = isAuthLocked ? 2130706432 : -12369342;
         this.renderContext = textureRegistry;
         this.modelIdHolder = playerPreviewEntity;
+        this.modelIdHolder.markModelCard();
         this.disablePreviewRotation = textureRegistry.getModelData().getModelProperties().isDisablePreviewRotation();
         this.displayName = Component.literal(FileTypeUtil.getNameWithoutArchiveExtension(playerPreviewEntity.getModelId()));
         this.backgroundTexture = textureRegistry.getTextureRegistry().getGuiBackground() == null ? null : UploadManager.getOrCreateLocatableWithSize(textureRegistry.getTextureRegistry().getGuiBackground(), true, 200);
@@ -168,7 +169,14 @@ public class ModelButton extends Button {
         }
     }
 
+    //#if MC>=260400
+    public void extractContents(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        float partialTick = guiGraphics.partialTicks();
+    //#else
     public void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    //#endif
         AnimationTracker c0117x8455a741Mo1262xaffeef43 = this.modelIdHolder.getAnimationStateMachine();
         if (isHovered()) {
             this.lastHoverTime = Util.getMillis();
@@ -189,7 +197,7 @@ public class ModelButton extends Button {
         int y = getY();
         guiGraphics.fillGradient(x, y, x + this.width, y + this.height, this.backgroundColor, this.backgroundColor);
         if (this.backgroundTexture != null) {
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, this.backgroundTexture.getIdentifier().get(), x, y, 0.0f, 0.0f, this.width, this.height, this.width, this.height);
+            guiGraphics.blit(YsmGuiPipelines.TEXTURED, this.backgroundTexture.getIdentifier().get(), x, y, 0.0f, 0.0f, this.width, this.height, this.width, this.height);
         }
         if (ClientModelManager.isModelPending(this.targetModelId)) {
             drawLoading(guiGraphics, x + (this.width / 2.0f), y + ((this.height - 20) / 2.0f), 8.0f);
@@ -204,11 +212,11 @@ public class ModelButton extends Button {
                     this.disablePreviewRotation ? 0.0f : 20.0f,
                     x + this.width / 2.0f,
                     y + this.height / 2.0f + 20.0f + (this.disablePreviewRotation ? 5.5f : 0.0f),
-                    this.modelIdHolder, partialTick);
+                    this.modelIdHolder);
         }
         int starZ = 3500;
         if (this.foregroundTexture != null) {
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, this.foregroundTexture.getIdentifier().get(), x, y, 0.0f, 0.0f, this.width, this.height, this.width, this.height);
+            guiGraphics.blit(YsmGuiPipelines.TEXTURED, this.foregroundTexture.getIdentifier().get(), x, y, 0.0f, 0.0f, this.width, this.height, this.width, this.height);
         }
         List listSplit = font.split(getMessage(), 45);
         if (listSplit.size() > 1) {
@@ -217,7 +225,7 @@ public class ModelButton extends Button {
         } else {
             guiGraphics.centeredText(font, getMessage(), x + (this.width / 2), (y + this.height) - 15, 15986656);
         }
-        if (!this.isStarred && isHoveredOrFocused()) {
+        if (!this.isStarred && (isHovered() || isFocused())) {
             guiGraphics.fill(x, y + 1, x + 1, (y + this.height) - 1, -790560);
             guiGraphics.fill(x, y, x + this.width, y + 1, -790560);
             guiGraphics.fill((x + this.width) - 1, y + 1, x + this.width, (y + this.height) - 1, -790560);
@@ -229,7 +237,7 @@ public class ModelButton extends Button {
         if (minecraft.player != null) {
             StarModelsCapability.get(minecraft.player).ifPresent(cap -> {
                 if (cap.containsModel(this.modelIdHolder.getModelId())) {
-                    guiGraphics.blit(RenderPipelines.GUI_TEXTURED, ICON_TEXTURE, (x + this.width) - 14, y, 16.0f, 0.0f, 16, 16, 256, 256);
+                    guiGraphics.blit(YsmGuiPipelines.TEXTURED, ICON_TEXTURE, (x + this.width) - 14, y, 16.0f, 0.0f, 16, 16, 256, 256);
                 }
             });
         }

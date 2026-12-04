@@ -7,7 +7,7 @@ import com.elfmcys.yesstevemodel.client.model.ModelResourceBundle;
 import com.elfmcys.yesstevemodel.geckolib3.core.controller.controllers.ProjectileAnimationController;
 import com.elfmcys.yesstevemodel.geckolib3.core.builder.Animation;
 import it.unimi.dsi.fastutil.objects.Object2ReferenceMap;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import com.elfmcys.yesstevemodel.client.texture.OuterFileTexture;
 
 import java.util.function.Consumer;
 
@@ -19,11 +19,11 @@ public class ProjectileModelBundle {
 
     private final Object2ReferenceMap<String, AnimationController> animationControllers;
 
-    private final AbstractTexture texture;
+    private final OuterFileTexture texture;
 
     private final Consumer<GeckoProjectileEntity> controllerInitializer;
 
-    public ProjectileModelBundle(GeoModel model, Object2ReferenceMap<String, Animation> animations, Object2ReferenceMap<String, AnimationController> animationControllers, AbstractTexture texture, ModelResourceBundle resourceBundle) {
+    public ProjectileModelBundle(GeoModel model, Object2ReferenceMap<String, Animation> animations, Object2ReferenceMap<String, AnimationController> animationControllers, OuterFileTexture texture, ModelResourceBundle resourceBundle) {
         this.model = model;
         this.animations = animations;
         this.animationControllers = animationControllers;
@@ -43,7 +43,7 @@ public class ProjectileModelBundle {
         return this.animationControllers;
     }
 
-    public AbstractTexture getTexture() {
+    public OuterFileTexture getTexture() {
         return this.texture;
     }
 

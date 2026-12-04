@@ -1,5 +1,6 @@
 package com.elfmcys.yesstevemodel.geckolib3.core;
 
+import com.elfmcys.yesstevemodel.util.MathCompat;
 import com.elfmcys.yesstevemodel.audio.IAudioStreamFactory;
 import com.elfmcys.yesstevemodel.client.event.ClientTickEvent;
 import com.elfmcys.yesstevemodel.geckolib3.core.enums.AnimationState;
@@ -251,7 +252,7 @@ public abstract class AnimatableEntity<TEntity extends Entity> {
         if (shouldSit && (entity.getVehicle() instanceof LivingEntity vehicle)) {
             lerpBodyRot = Mth.rotLerp(partialTick, vehicle.yBodyRotO, vehicle.yBodyRot);
             netHeadYaw = lerpHeadRot - lerpBodyRot;
-            float clampedHeadYaw = Mth.clamp(Mth.wrapDegrees(lerpHeadRot - lerpBodyRot), -85.0f, 85.0f);
+            float clampedHeadYaw = MathCompat.clamp(Mth.wrapDegrees(lerpHeadRot - lerpBodyRot), -85.0f, 85.0f);
 
             lerpBodyRot = lerpHeadRot - clampedHeadYaw;
             if (clampedHeadYaw * clampedHeadYaw > 2500f) {
@@ -263,7 +264,7 @@ public abstract class AnimatableEntity<TEntity extends Entity> {
         modelData.rawHeadPitch = Mth.lerp(partialTick, entity.xRotO, entity.getXRot());
         modelData.headPitch = -modelData.rawHeadPitch;
         modelData.rawNetHeadYaw = netHeadYaw;
-        modelData.netHeadYaw = -Mth.clamp(Mth.wrapDegrees(netHeadYaw), -85.0f, 85.0f);
+        modelData.netHeadYaw = -MathCompat.clamp(Mth.wrapDegrees(netHeadYaw), -85.0f, 85.0f);
         modelData.lerpBodyRot = lerpBodyRot;
         modelData.lerpedAge = tickCount + partialTick;
         AnimationEvent<AnimatableEntity<TEntity>> event = new AnimationEvent<>(this, limbSwing, limbSwingAmount, tickCount, partialTick, frameTime, limbSwingAmount <= (-getScale()) || limbSwingAmount <= getScale(), z, modelData);

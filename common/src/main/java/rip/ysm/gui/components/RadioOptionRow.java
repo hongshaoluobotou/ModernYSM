@@ -1,9 +1,9 @@
 package rip.ysm.gui.components;
 
+import com.elfmcys.yesstevemodel.util.MathCompat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import rip.ysm.gui.Option;
 import rip.ysm.gui.OptionRow;
 
@@ -23,7 +23,7 @@ public class RadioOptionRow extends OptionRow<Integer> {
 
     @Override
     protected int controlWidth() {
-        return Mth.clamp(width / 2, 100, 220);
+        return MathCompat.clamp(width / 2, 100, 220);
     }
 
     @Override
@@ -159,6 +159,6 @@ public class RadioOptionRow extends OptionRow<Integer> {
     private int currentIndex() {
         Integer cur = option.get();
         if (cur == null) return 0;
-        return Mth.clamp(cur, 0, Math.max(0, labels.size() - 1));
+        return MathCompat.clamp(cur, 0, Math.max(0, labels.size() - 1));
     }
 }

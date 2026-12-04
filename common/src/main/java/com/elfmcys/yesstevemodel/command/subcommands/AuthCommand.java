@@ -6,9 +6,14 @@ import com.elfmcys.yesstevemodel.capability.AuthModelsCapability;
 import com.elfmcys.yesstevemodel.capability.ModelInfoCapability;
 import com.elfmcys.yesstevemodel.network.NetworkHandler;
 import com.elfmcys.yesstevemodel.network.message.S2CSyncAuthModelsPacket;
-import com.elfmcys.yesstevemodel.util.YSMMessageFormatter;
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.StringArgumentType;
+//#if MC>=260400
+import static net.minecraft.commands.arguments.StringArgument.getString;
+import static net.minecraft.commands.arguments.StringArgument.string;
+//#else
+import static com.mojang.brigadier.arguments.StringArgumentType.getString;
+import static com.mojang.brigadier.arguments.StringArgumentType.string;
+//#endif
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -39,9 +44,9 @@ public class AuthCommand {
     private static final String MODEL_ID_NAME = "model_id";
 
     public static LiteralArgumentBuilder<CommandSourceStack> register() {
-        LiteralArgumentBuilder<CommandSourceStack> AUTH = Commands.literal(AUTH_NAME).requires(commandSourceStack -> YSMMessageFormatter.hasCommandPermission(commandSourceStack, 2));
+        LiteralArgumentBuilder<CommandSourceStack> AUTH = Commands.literal(AUTH_NAME).requires(CommandRegistry.gamemasterPermission());
         RequiredArgumentBuilder<CommandSourceStack, EntitySelector> targets = Commands.argument(TARGETS_NAME, EntityArgument.players());
-        RequiredArgumentBuilder<CommandSourceStack, String> modelId = Commands.argument(MODEL_ID_NAME, StringArgumentType.string()).suggests(CommandRegistry.MODEL_IDS);
+        RequiredArgumentBuilder<CommandSourceStack, String> modelId = Commands.argument(MODEL_ID_NAME, string()).suggests(CommandRegistry.MODEL_IDS);
         AUTH.then(targets.then(Commands.literal(ADD_NAME).then(modelId.executes(AuthCommand::addAuthModel))));
         AUTH.then(targets.then(Commands.literal(REMOVE_NAME).then(modelId.executes(AuthCommand::removeAuthModel))));
         AUTH.then(targets.then(Commands.literal(ALL_NAME).executes(AuthCommand::addAllAuthModel)));
@@ -51,7 +56,7 @@ public class AuthCommand {
 
     private static int addAuthModel(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         Collection<ServerPlayer> targets = EntityArgument.getPlayers(context, TARGETS_NAME);
-        String string = StringArgumentType.getString(context, MODEL_ID_NAME);
+        String string = getString(context, MODEL_ID_NAME);
         if (!ServerModelManager.getServerModelInfo().containsKey(string)) {
             context.getSource().sendSuccess(() -> Component.translatable("commands.yes_steve_model.export.not_exist", string), true);
             return Command.SINGLE_SUCCESS;
@@ -79,7 +84,7 @@ public class AuthCommand {
 
     private static int removeAuthModel(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         Collection<ServerPlayer> targets = EntityArgument.getPlayers(context, TARGETS_NAME);
-        String modelName = StringArgumentType.getString(context, MODEL_ID_NAME);
+        String modelName = getString(context, MODEL_ID_NAME);
         targets.forEach(player -> AuthModelsCapability.get(player).ifPresent(ownModelsCap -> {
             ownModelsCap.removeModel(modelName);
             ModelInfoCapability.get(player).ifPresent(modelIdCap -> {

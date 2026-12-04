@@ -32,15 +32,16 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+//#if MC>=260400
+import net.minecraft.client.gui.components.AbstractWidget;
+//#endif
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -282,7 +283,11 @@ public class AnimationRouletteScreen extends Screen {
         int size = ((((orderedStringMap.size() - 1) / iMax2) + 1) * 14) + 14;
         FlatIconButton iconButton = new FlatIconButton(this.centerX + 125, this.centerY + iArr[0], size, mutableComponentLiteral);
         iconButton.setTooltip(tooltipCreate);
+        //#if MC>=260400
+        ((ScreenAccessor) this).ysm$getRenderables().add(iconButton);
+        //#else
         addRenderableOnly(iconButton);
+        //#endif
         int rowY = iArr[0] + 14;
         int idx = 0;
         while (idx < orderedStringMap.size()) {
@@ -335,9 +340,20 @@ public class AnimationRouletteScreen extends Screen {
             }
         }) {
             @Override
+            //#if MC>=260400
+            public void extractContents(GuiGraphicsExtractor guiGraphics) {
+                int mouseX = guiGraphics.mouseX();
+                int mouseY = guiGraphics.mouseY();
+                float partialTick = guiGraphics.partialTicks();
+            //#else
             public void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+            //#endif
                 guiGraphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), -280804798);
+                //#if MC>=260400
+                super.extractContents(guiGraphics);
+                //#else
                 super.extractContents(guiGraphics, mouseX, mouseY, partialTick);
+                //#endif
             }
         };
         configCheckBox.setStateTriggered(parsedValue > 0.0f);
@@ -359,7 +375,14 @@ public class AnimationRouletteScreen extends Screen {
         return value;
     }
 
+    //#if MC>=260400
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        float partialTick = guiGraphics.partialTicks();
+    //#else
     public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    //#endif
         int scrolledMouseY;
         guiGraphics.centeredText(this.font, Component.translatable("gui.yes_steve_model.roulette.path", StringUtils.joinWith(" > ", navigationStack.stream().map((v0) -> {
             return v0.getLeft();
@@ -369,7 +392,11 @@ public class AnimationRouletteScreen extends Screen {
         renderPageInfo(guiGraphics);
         for (Renderable renderable : ((ScreenAccessor) this).ysm$getRenderables()) {
             if (!(renderable instanceof ISpecialWidget)) {
+                //#if MC>=260400
+                renderable.extractRenderState(guiGraphics);
+                //#else
                 renderable.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+                //#endif
             }
         }
         guiGraphics.enableScissor(0, this.centerY - 46, this.width, this.centerY + 110);
@@ -378,14 +405,30 @@ public class AnimationRouletteScreen extends Screen {
         } else {
             scrolledMouseY = mouseY + this.configScrollOffset;
         }
+        //#if MC<260400
         guiGraphics.pose().pushMatrix();
         guiGraphics.pose().translate(0.0f, -this.configScrollOffset);
+        //#endif
         for (Renderable renderable2 : ((ScreenAccessor) this).ysm$getRenderables()) {
             if (renderable2 instanceof ISpecialWidget) {
+                //#if MC>=260400
+                // 26.4 控件用屏幕坐标做 hover 检测，单独平移 pose 不会移动命中框。
+                AbstractWidget widget = (AbstractWidget) renderable2;
+                int y = widget.getY();
+                widget.setY(y - this.configScrollOffset);
+                try {
+                    widget.extractRenderState(guiGraphics);
+                } finally {
+                    widget.setY(y);
+                }
+                //#else
                 renderable2.extractRenderState(guiGraphics, mouseX, scrolledMouseY, partialTick);
+                //#endif
             }
         }
+        //#if MC<260400
         guiGraphics.pose().popMatrix();
+        //#endif
         guiGraphics.disableScissor();
         renderHoverTooltip(guiGraphics, mouseX, scrolledMouseY);
     }
@@ -456,7 +499,7 @@ public class AnimationRouletteScreen extends Screen {
         double mouseY = event.y();
         int button = event.button();
         if (-1 < this.hoveredIndex && this.hoveredIndex < this.currentProperties.size()) {
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
+            GuiTextHelper.playClickSound();
             String str = this.currentProperties.getKeyAt(this.hoveredIndex);
             if (RETURN_KEY.equals(str)) {
                 navigateBack();
@@ -466,7 +509,7 @@ public class AnimationRouletteScreen extends Screen {
                 playAnimation(str);
             }
         } else if (-1 < this.hoveredConfigIndex && this.hoveredConfigIndex < this.currentProperties.size()) {
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
+            GuiTextHelper.playClickSound();
             String str2 = this.currentProperties.getValueAt(this.hoveredConfigIndex);
             if (str2.startsWith(SUBMENU_PREFIX)) {
                 String strSubstring = str2.substring(SUBMENU_PREFIX.length());

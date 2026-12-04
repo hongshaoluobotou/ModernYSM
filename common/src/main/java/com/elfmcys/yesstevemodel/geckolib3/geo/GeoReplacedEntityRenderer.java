@@ -230,6 +230,8 @@ public abstract class GeoReplacedEntityRenderer<TEntity extends LivingEntity, T 
             Direction bedOrientation = tentity.getBedOrientation();
             poseStack.rotateDegrees(Axis.YP, bedOrientation != null ? sleepDirectionToRotation(bedOrientation) : rotationYaw);
             poseStack.rotateDegrees(Axis.ZP, 90.0f);
+            // 与 1.20.1 的睡姿一致：翻倒后还要沿模型自身的 Y 轴转向床头。
+            poseStack.rotateDegrees(Axis.YP, 270.0f);
         }
         if (t > 0) {
             tentity.deathTime = t;

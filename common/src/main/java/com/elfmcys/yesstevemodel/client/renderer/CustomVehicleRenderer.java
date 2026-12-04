@@ -1,5 +1,6 @@
 package com.elfmcys.yesstevemodel.client.renderer;
 
+import com.elfmcys.yesstevemodel.util.MathCompat;
 import com.elfmcys.yesstevemodel.capability.VehicleCapability;
 import com.elfmcys.yesstevemodel.capability.PlayerCapability;
 import com.elfmcys.yesstevemodel.geckolib3.geo.animated.AnimatedGeoModel;
@@ -122,7 +123,7 @@ public class CustomVehicleRenderer {
             Entity vehicle = entity.getVehicle();
             if (vehicle instanceof LivingEntity livingVehicle) {
                 float vehicleBodyYaw = Mth.rotLerp(partialTick, livingVehicle.yBodyRotO, livingVehicle.yBodyRot);
-                float yawDiff = Mth.clamp(Mth.wrapDegrees(headYaw - vehicleBodyYaw), -85.0f, 85.0f);
+                float yawDiff = MathCompat.clamp(Mth.wrapDegrees(headYaw - vehicleBodyYaw), -85.0f, 85.0f);
                 bodyYaw = headYaw - yawDiff;
 
                 if (yawDiff * yawDiff > 2500.0f) {

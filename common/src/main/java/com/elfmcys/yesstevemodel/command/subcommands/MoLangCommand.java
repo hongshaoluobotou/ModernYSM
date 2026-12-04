@@ -2,9 +2,15 @@ package com.elfmcys.yesstevemodel.command.subcommands;
 
 import com.elfmcys.yesstevemodel.network.NetworkHandler;
 import com.elfmcys.yesstevemodel.network.message.S2CExecuteMolangPacket;
-import com.elfmcys.yesstevemodel.util.YSMMessageFormatter;
+import com.elfmcys.yesstevemodel.event.CommandRegistry;
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.StringArgumentType;
+//#if MC>=260400
+import static net.minecraft.commands.arguments.StringArgument.getString;
+import static net.minecraft.commands.arguments.StringArgument.greedyString;
+//#else
+import static com.mojang.brigadier.arguments.StringArgumentType.getString;
+import static com.mojang.brigadier.arguments.StringArgumentType.greedyString;
+//#endif
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -27,13 +33,13 @@ public class MoLangCommand {
     private static final String TARGETS_NAME = "targets";
 
     public static LiteralArgumentBuilder<CommandSourceStack> register() {
-        LiteralArgumentBuilder<CommandSourceStack> molang = Commands.literal(MOLANG_NAME).requires(commandSourceStack -> YSMMessageFormatter.hasCommandPermission(commandSourceStack, 2));
-        molang.then(Commands.literal(EXECUTE_NAME).then(Commands.argument(TARGETS_NAME, EntityArgument.players()).then(Commands.argument(EXP_NAME, StringArgumentType.greedyString()).executes(MoLangCommand::executeMoLang))));
+        LiteralArgumentBuilder<CommandSourceStack> molang = Commands.literal(MOLANG_NAME).requires(CommandRegistry.gamemasterPermission());
+        molang.then(Commands.literal(EXECUTE_NAME).then(Commands.argument(TARGETS_NAME, EntityArgument.players()).then(Commands.argument(EXP_NAME, greedyString()).executes(MoLangCommand::executeMoLang))));
         return molang;
     }
 
     private static int executeMoLang(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-        return sendMoLangToPlayers(StringArgumentType.getString(context, EXP_NAME), EntityArgument.getPlayers(context, TARGETS_NAME));
+        return sendMoLangToPlayers(getString(context, EXP_NAME), EntityArgument.getPlayers(context, TARGETS_NAME));
     }
 
     private static int sendMoLangToPlayers(String str, Collection<ServerPlayer> collection) {

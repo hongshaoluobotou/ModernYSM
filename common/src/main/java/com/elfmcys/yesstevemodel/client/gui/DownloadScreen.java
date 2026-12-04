@@ -29,8 +29,19 @@ public class DownloadScreen extends Screen {
         }));
     }
 
+    //#if MC>=260400
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        float partialTick = guiGraphics.partialTicks();
+    //#else
     public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    //#endif
         guiGraphics.centeredText(this.font, "Coming Soooooooooooooooooooooooooon™", this.width / 2, (this.height / 2) - 5, 0xAA0000);
+        //#if MC>=260400
+        super.extractRenderState(guiGraphics);
+        //#else
         super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+        //#endif
     }
 }

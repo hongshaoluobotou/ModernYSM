@@ -1,7 +1,6 @@
 package rip.ysm.gpu;
 
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
-import net.minecraft.client.renderer.RenderPipelines;
+import com.elfmcys.yesstevemodel.client.gui.YsmGuiPipelines;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -17,8 +16,6 @@ import org.joml.Matrix3x2f;
  */
 public final class Pie {
     public static final float tau = (float) (Math.PI * 2.0);
-
-    private static final RenderPipeline PIPELINE = RenderPipelines.GUI;
 
     private Pie() {
     }
@@ -36,7 +33,7 @@ public final class Pie {
         // NOTE: 26.3 当前 scissorStack 未通过 accessor 暴露；Pie 的调用点（轮盘/模型按钮进度环）均不在 scissor 内。
         // TODO 若将来需要在 scissor 内画 Pie，扩展 GuiGraphicsExtractorAccessor 暴露 scissorStack.peek()。
         renderState.addGuiElement(new PieElementRenderState(
-                PIPELINE,
+                YsmGuiPipelines.GUI,
                 TextureSetup.noTexture(),
                 new Matrix3x2f(graphics.pose()),
                 centerX,

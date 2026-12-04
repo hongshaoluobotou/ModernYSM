@@ -1,0 +1,22 @@
+// 各模块独立生成源码，并保留来源目录，供源码集区分同名实现和编译存根。
+def target = project.ext.preprocessTarget
+def generatedRoot = layout.buildDirectory.dir('preprocessed/main')
+def preprocessJava = tasks.register('preprocessJava', rootProject.preprocessTaskType) {
+    vars = [MC: target.mc]
+    keywords = ['.java': rootProject.preprocessTaskType.DEFAULT_KEYWORDS]
+    manageImports = false
+    strictExtraMappings = true
+    sourceMappings = rootProject.file('gradle/preprocess/empty-mappings.txt')
+    destinationMappings = sourceMappings
+    mapping = sourceMappings
+    remapClasspath.from(files())
+    ['common', target.sourceLoader, 'compat-stubs'].each { source ->
+        entry(files(rootProject.file("${source}/src/main/java")),
+                generatedRoot.get().dir(source).asFile,
+                rootProject.file("${source}/src/main/java${target.overlay}"))
+    }
+}
+// 模块依靠生成文件的来源路径选择实现，不能将不同来源合并到同一目录。
+ext.preprocessedSource = { String source -> generatedRoot.get().dir(source).asFile }
+tasks.withType(JavaCompile).configureEach { dependsOn preprocessJava }
+tasks.matching { it.name == 'sourcesJar' }.configureEach { dependsOn preprocessJava }

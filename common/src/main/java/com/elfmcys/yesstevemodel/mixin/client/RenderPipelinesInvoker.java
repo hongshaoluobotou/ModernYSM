@@ -1,3 +1,4 @@
+//#if MC<260400
 package com.elfmcys.yesstevemodel.mixin.client;
 
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
@@ -17,3 +18,4 @@ public interface RenderPipelinesInvoker {
         throw new AssertionError();
     }
 }
+//#endif

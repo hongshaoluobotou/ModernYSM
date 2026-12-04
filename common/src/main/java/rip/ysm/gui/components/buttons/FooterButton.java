@@ -17,7 +17,14 @@ public class FooterButton extends AbstractWidget {
     }
 
     @Override
+    //#if MC>=260400
+    protected void extractWidgetRenderState(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
+        float partialTick = g.partialTicks();
+    //#else
     protected void extractWidgetRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    //#endif
         int bg = !active ? 0x90282828 : (isHovered() ? new Color(0x90171717, true).getRGB() : 0x90000000);
         g.fill(getX(), getY(), getX() + width, getY() + height, bg);
         int tw = Minecraft.getInstance().font.width(getMessage());

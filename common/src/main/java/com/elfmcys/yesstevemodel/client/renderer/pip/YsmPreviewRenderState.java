@@ -3,6 +3,7 @@ package com.elfmcys.yesstevemodel.client.renderer.pip;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
+import org.joml.Matrix3x2fc;
 import org.joml.Quaternionfc;
 import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
@@ -38,6 +39,7 @@ public record YsmPreviewRenderState(
         int x1,
         int y1,
         float scale,
+        Matrix3x2fc pose,
         @Nullable ScreenRectangle scissorArea,
         @Nullable ScreenRectangle bounds,
         @Nullable YsmPreviewDecor decor,
@@ -50,10 +52,11 @@ public record YsmPreviewRenderState(
                                  @Nullable Quaternionfc overrideCameraAngle,
                                  int x0, int y0, int x1, int y1,
                                  float scale,
+                                 Matrix3x2fc pose,
                                  @Nullable ScreenRectangle scissorArea,
                                  @Nullable YsmPreviewDecor decor,
                                  Object key) {
-        this(renderState, translation, rotation, overrideCameraAngle, x0, y0, x1, y1, scale, scissorArea,
-                PictureInPictureRenderState.getBounds(x0, y0, x1, y1, scissorArea), decor, key);
+        this(renderState, translation, rotation, overrideCameraAngle, x0, y0, x1, y1, scale, pose, scissorArea,
+                PictureInPictureRenderState.getBounds(x0, y0, x1, y1, pose, scissorArea), decor, key);
     }
 }

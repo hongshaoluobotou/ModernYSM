@@ -8,7 +8,6 @@ import com.elfmcys.yesstevemodel.client.upload.ModelUploadSession;
 import com.elfmcys.yesstevemodel.client.upload.UploadManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import rip.ysm.api.PlatformAPI;
 import rip.ysm.api.event.ClientEvents;
 
 public final class ClientTickEvent {
@@ -34,7 +33,10 @@ public final class ClientTickEvent {
         ClientModelManager.updateModelLoadingMode();
         ClientModelManager.flushPendingModels();
         ObjectPool.cleanup();
-        refreshRate = (int) client.getWindow().getActiveVideoMode().getRefreshRate();
+        var videoMode = client.getWindow().getActiveVideoMode();
+        // SDL 不一定能报告刷新率；正数回退值可避免动画限速器产生无限等待间隔。
+        int reportedRate = videoMode == null ? 0 : Math.round(videoMode.getRefreshRate());
+        refreshRate = reportedRate > 0 ? reportedRate : 60;
         LocalPlayer localPlayer = client.player;
         if (localPlayer != null) {
             PlayerCapability.get(localPlayer).ifPresent(cap -> cap.tickAnimations());

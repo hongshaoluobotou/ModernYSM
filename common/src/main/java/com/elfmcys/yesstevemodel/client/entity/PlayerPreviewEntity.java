@@ -29,6 +29,7 @@ public class PlayerPreviewEntity extends com.elfmcys.yesstevemodel.capability.Pl
     private final AnimationTracker animationStateMachine;
 
     private boolean customAnimationActive;
+    private boolean modelCard;
 
     public PlayerPreviewEntity() {
         super(new DummyPlayer(), false, false);
@@ -43,11 +44,20 @@ public class PlayerPreviewEntity extends com.elfmcys.yesstevemodel.capability.Pl
 
     @Override
     public void resetModel() {
+        this.modelCard = false;
         this.animationStateMachine.setQueuedAnimation(StringPool.EMPTY);
         this.animationStateMachine.setCurrentAnimation(StringPool.EMPTY);
         this.animationStateMachine.setPreviousAnimation(StringPool.EMPTY);
         this.customAnimationActive = false;
         super.resetModel();
+    }
+
+    public void markModelCard() {
+        this.modelCard = true;
+    }
+
+    public boolean isModelCard() {
+        return this.modelCard;
     }
 
     @Override

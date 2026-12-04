@@ -1,23 +1,31 @@
-# ModernYSM · Minecraft 26.3
+# ModernYSM
 
-**把史蒂夫换成你喜欢的角色。**额外增加了客户端模型上传服务器功能
+**把史蒂夫换成你喜欢的角色。** 支持自定义模型、动画和向服务器上传模型。
+
+## 安装
+
+请选择与游戏版本和加载器匹配的 `openysm` JAR，放入 `mods/`。不同构建目标的 JAR 文件名相同，请按下载项的名称区分。所有构建目标均需要 Java 25 或更高版本，模组 ID 为 `yes_steve_model`。
+
+| Minecraft | 加载器 | 构建所用依赖 | CI 下载项 |
+| --- | --- | --- | --- |
+| 26.3 | Fabric | Loader 0.19.5、Fabric API 0.161.0+26.3 | `openysm-fabric` |
+| 26.3 | NeoForge | NeoForge 26.3.0.99 | `openysm-neoforge` |
+| 26.3 | Forge | Forge 26.3-66.1.2 | `openysm-forge` |
+| 26.4-rc-1 | Fabric | Loader 0.20.1、Fabric API 0.168.1+26.4 | `openysm-fabric-26.4` |
+
+## 使用
 
 1. 在「选项 → 控制」中找到 YSM 的模型菜单、动画轮盘等按键，按需修改。
 2. 自定义模型放入游戏目录的 `config/yes_steve_model/custom/`；该目录支持 `.ysm` 模型文件。
-3. 玩家与服务器都安装配套版本时，可以使用服务器模型同步；上传是否开放、大小限制及能否切换模型由服主配置,默认都是开的。
+3. 客户端和服务器都安装配套版本时，可以使用服务器模型同步。服主可配置上传开关、大小限制和模型切换权限。
 
 配置文件：
 - `config/yes_steve_model-client.toml`：界面、显示与客户端行为。
 - `config/yes_steve_model-server.toml`：服务器模型切换、上传等规则。
 
-本分支面向 **Minecraft 26.3**，支持 **Fabric / NeoForge / Forge**。模组 ID 仍为 `yes_steve_model`，发布文件名使用 `openysm`喵；
+## 26.3 模组联动
 
-## 运行需求
-* Fabric 要 Fabric Loader ≥ 0.19.5 和任意26.3版本的 Fabric API喵
-* NeoForge 26.3.0.99，其他版本不知道喵
-* Forge 26.3-66.1.2，其他版本不知道喵
-
-## 联动mod适配情况
+下表记录的是 26.3 的适配情况，不代表 26.4 已验证。26.4 暂未启用 Touhou Little Maid 联动。
 
 > [!WARNING]
 > 联动mod可能有很多bug，即便有✓。遇到bug请务必开个issue
@@ -83,15 +91,12 @@
 
 </details>
 
-## 一些摘要
+## 开发
 
-- **GLFW → SDL3**
-- **直接 OpenGL / 旧原生渲染 → Blaze3D / RenderPipeline（26.3 Renderpearl）抽象**：面向 **OpenGL / Vulkan / Metal** 后端体系
-- **即时绘制 → extract / submit + GUI 独立预览**
-- 旧 Architectury / Cardinal Components 依赖已由当前平台层替代
+项目结构、构建命令和提交前检查见 [贡献指南](CONTRIBUTING.md)。
 
 ## 致谢与授权
 
 感谢 Yes Steve Model、LegacyYSM、OpenYSM 及所有模型作者和贡献者。
 
-代码遵循仓库内的 [MIT 许可证](LICENSE.txt)
+项目代码采用 [MIT 许可证](LICENSE)。

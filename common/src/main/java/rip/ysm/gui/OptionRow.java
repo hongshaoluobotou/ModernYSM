@@ -1,11 +1,11 @@
 package rip.ysm.gui;
 
+import com.elfmcys.yesstevemodel.util.MathCompat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 
 public abstract class OptionRow<T> extends AbstractWidget {
     protected final Option<T> option;
@@ -22,7 +22,15 @@ public abstract class OptionRow<T> extends AbstractWidget {
     public void refresh() {
     }
 
+    //#if MC>=260400
     @Override
+    protected final void extractWidgetRenderState(GuiGraphicsExtractor g) {
+        extractWidgetRenderState(g, g.mouseX(), g.mouseY(), g.partialTicks());
+    }
+    //#else
+    @Override
+    //#endif
+    // 滚动列表直接传入修正后的鼠标坐标，各种行统一覆写此入口。
     protected void extractWidgetRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         boolean dirty = option != null && option.isDirty();
         int bg = isHovered() ? 0x90171717 : (dirty ? 0x90060606 : 0x90000000);
@@ -81,9 +89,9 @@ public abstract class OptionRow<T> extends AbstractWidget {
     protected static int blendBg(boolean hover, int base) {
         if (!hover) return base;
         int a = (base >>> 24) & 0xFF;
-        int r = Mth.clamp(((base >> 16) & 0xFF) + 40, 0, 255);
-        int gn = Mth.clamp(((base >> 8) & 0xFF) + 40, 0, 255);
-        int b = Mth.clamp((base & 0xFF) + 40, 0, 255);
+        int r = MathCompat.clamp(((base >> 16) & 0xFF) + 40, 0, 255);
+        int gn = MathCompat.clamp(((base >> 8) & 0xFF) + 40, 0, 255);
+        int b = MathCompat.clamp((base & 0xFF) + 40, 0, 255);
         return (a << 24) | (r << 16) | (gn << 8) | b;
     }
 

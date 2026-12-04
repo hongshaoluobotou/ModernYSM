@@ -90,7 +90,14 @@ public class ModelUploadScreen extends Screen implements ModelUploadSession.List
     }
 
     @Override
+    //#if MC>=260400
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX();
+        int mouseY = g.mouseY();
+        float partialTick = g.partialTicks();
+    //#else
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    //#endif
         g.fill(0, 0, this.width, this.height, 0xC0000000);
 
         long sinceFlash = Util.getMillis() - this.lastFlashTime;
@@ -120,7 +127,11 @@ public class ModelUploadScreen extends Screen implements ModelUploadSession.List
             g.text(this.font, err, (this.width - w) / 2, this.height - 60, 0xFFFFFFFF);
         }
 
+        //#if MC>=260400
+        super.extractRenderState(g);
+        //#else
         super.extractRenderState(g, mouseX, mouseY, partialTick);
+        //#endif
     }
 
     private void renderEmptyState(GuiGraphicsExtractor guiGraphics) {

@@ -2,14 +2,14 @@ name: Build and test
 
 on:
   push:
-    branches: ['port/26.3']
+    branches: &build-branches ['main', 'port/26.3', 'port/26.4-multiversion', 'port/26.3-26.4-multiversion']
     paths-ignore: &meta-only
       - '**.md'
       - 'LICENSE'
       - '.gitignore'
       - '.gitattributes'
   pull_request:
-    branches: [port/26.3]
+    branches: *build-branches
     paths-ignore: *meta-only
   workflow_dispatch:
 
@@ -38,35 +38,44 @@ jobs:
           java-version: '25'
       - uses: gradle/actions/setup-gradle@0b6dd653ba04f4f93bf581ec31e66cbd7dcb644d # v4
       # TLM 编译依赖直接从 Zaku Maven 拉取固定版本，不再现编另一仓库。
-      # 根工程没有编译任务；build 会依次驱动 fabric / neoforge / forge 三个子工程
+      # 根工程没有编译任务；build 覆盖四个子工程。
       - name: Compile, test and package
         shell: bash
         run: bash ./gradlew build --no-daemon --console=plain --stacktrace
-      # 三个加载器的产物同名（openysm-<版本>.jar），分开上传避免同名冲突
-      - name: Upload fabric jar
+      # 四个产物同名（openysm-<版本>.jar），分开上传避免同名冲突
+      - name: Upload Fabric 26.3 jar
         if: matrix.os == 'ubuntu-latest'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: openysm-fabric
           path: |
-            fabric/build/libs/openysm-*.jar
+            fabric-26.3/build/libs/openysm-*.jar
             !**/*-sources.jar
           if-no-files-found: error
-      - name: Upload neoforge jar
+      - name: Upload NeoForge jar
         if: matrix.os == 'ubuntu-latest'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: openysm-neoforge
           path: |
-            neoforge/build/libs/openysm-*.jar
+            neoforge-26.3/build/libs/openysm-*.jar
             !**/*-sources.jar
           if-no-files-found: error
-      - name: Upload forge jar
+      - name: Upload Fabric 26.4 jar
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: openysm-fabric-26.4
+          path: |
+            fabric-26.4/build/libs/openysm-*.jar
+            !**/*-sources.jar
+          if-no-files-found: error
+      - name: Upload Forge jar
         if: matrix.os == 'ubuntu-latest'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: openysm-forge
           path: |
-            forge/build/libs/openysm-*.jar
+            forge-26.3/build/libs/openysm-*.jar
             !**/*-sources.jar
           if-no-files-found: error

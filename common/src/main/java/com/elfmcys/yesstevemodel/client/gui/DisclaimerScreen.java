@@ -37,7 +37,7 @@ public class DisclaimerScreen extends Screen {
                 .pos((this.width - iWidth) / 2, (this.textHeight + i) - 50).maxWidth(iWidth)
                 .selected(!GeneralConfig.DISCLAIMER_SHOW.get().booleanValue()).build();
         addRenderableWidget(this.checkbox);
-        addRenderableWidget(new Button.Builder(Component.translatable("gui.yes_steve_model.disclaimer.close"), button -> {
+        addRenderableWidget(Button.builder(Component.translatable("gui.yes_steve_model.disclaimer.close"), button -> {
             if (this.checkbox.selected()) {
                 GeneralConfig.DISCLAIMER_SHOW.set(false);
                 Minecraft.getInstance().setScreenAndShow(new PlayerModelScreen());
@@ -47,8 +47,19 @@ public class DisclaimerScreen extends Screen {
         }).size(300, 20).pos((this.width - 300) / 2, (this.textHeight + i) - 20).build());
     }
 
+    //#if MC>=260400
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+        float partialTick = guiGraphics.partialTicks();
+    //#else
     public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    //#endif
         guiGraphics.textWithWordWrap(this.font, Component.translatable("gui.yes_steve_model.disclaimer.text"), this.textY, this.textHeight, 400, -1);
+        //#if MC>=260400
+        super.extractRenderState(guiGraphics);
+        //#else
         super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+        //#endif
     }
 }
