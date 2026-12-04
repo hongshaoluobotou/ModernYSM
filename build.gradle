@@ -2,6 +2,7 @@
 // 每个加载器有独立子工程（fabric / neoforge / forge），共享源码仍在 common/ 目录。
 plugins {
 	id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
+	id 'com.replaymod.preprocess' version 'dc13fe6d5bd71a5eccbf895aa332c73f58e32e50' apply false
 }
 
 repositories {

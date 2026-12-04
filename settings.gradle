@@ -1,4 +1,11 @@
 pluginManagement {
+	resolutionStrategy {
+		eachPlugin {
+			if (requested.id.id == 'com.replaymod.preprocess') {
+				useModule("com.github.ReplayMod.preprocessor:preprocessor:${requested.version}")
+			}
+		}
+	}
 	repositories {
 		maven {
 			name = 'Fabric'
@@ -11,6 +18,10 @@ pluginManagement {
 		maven {
 			name = 'MinecraftForge'
 			url = 'https://maven.minecraftforge.net/'
+		}
+		maven {
+			name = 'JitPack'
+			url = 'https://jitpack.io'
 		}
 		mavenCentral()
 		gradlePluginPortal()
