@@ -20,8 +20,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
@@ -68,9 +70,16 @@ public abstract class GeoReplacedEntityRenderer<TEntity extends LivingEntity, T 
     @Nullable
     private SubmitNodeCollector currentCollector;
 
+    /**
+     * 26.3 port: 供 {@link #extractLayerRenderState} 补齐 HumanoidRenderState 字段时透传给
+     * vanilla {@code HumanoidMobRenderer.extractHumanoidRenderState}（内部提取手持物品渲染状态用）。
+     */
+    private final ItemModelResolver itemModelResolver;
+
     public GeoReplacedEntityRenderer(EntityRendererProvider.Context context) {
         super(context, new PlayerModel(context.bakeLayer(ModelLayers.PLAYER_SLIM), true), 0.5f);
         this.rtb = null;
+        this.itemModelResolver = context.getItemModelResolver();
     }
 
     public static int packOverlayCoords(LivingEntity entity, float u) {
@@ -173,6 +182,13 @@ public abstract class GeoReplacedEntityRenderer<TEntity extends LivingEntity, T 
     public AvatarRenderState extractLayerRenderState(TEntity entity, float partialTick) {
         AvatarRenderState state = new AvatarRenderState();
         this.extractRenderState(entity, state, partialTick);
+        // 26.3 port: 本类直接继承 LivingEntityRenderer，其 extractRenderState 只填
+        // LivingEntityRenderState 通用字段；vanilla 的 AvatarRenderer.extractRenderState 会再调
+        // HumanoidMobRenderer.extractHumanoidRenderState 补齐 HumanoidRenderState 字段（
+        // isCrouching/isFallFlying/elytraRotX/Y/Z、装备槽、手持物品状态等，其中 elytraRot*
+        // 取自 LivingEntity.elytraAnimationState 的插值）。这里照搬同一条链，保证层渲染
+        // （ElytraModel.setupAnim 等）拿到的状态与 vanilla 提取等价。
+        HumanoidMobRenderer.extractHumanoidRenderState(entity, state, partialTick, this.itemModelResolver);
         this.layerRenderState = state;
         return state;
     }
