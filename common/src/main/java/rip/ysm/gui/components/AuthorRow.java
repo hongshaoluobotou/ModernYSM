@@ -44,7 +44,9 @@ public final class AuthorRow extends OptionRow<Object> {
         int ax = getX() + 4;
         int ay = getY() + 4;
         Identifier avatar = avatarLocatable != null ? avatarLocatable.getIdentifier().orElse(DEFAULT_AVATAR) : DEFAULT_AVATAR;
-        g.blit(YsmGuiPipelines.TEXTURED, avatar, ax, ay, 0.0f, 0.0f, AVATAR_SIZE, AVATAR_SIZE, 64, 64);
+        // texW/texH 只是 UV 除数：u1 = (uOffset + width) / textureWidth。之前传 64 使 UV 只到 48/64=0.75，
+        // 头像右下 25% 永远被裁掉；传 AVATAR_SIZE 则 UV=[0,1] 取整张图缩放进 48×48。
+        g.blit(YsmGuiPipelines.TEXTURED, avatar, ax, ay, 0.0f, 0.0f, AVATAR_SIZE, AVATAR_SIZE, AVATAR_SIZE, AVATAR_SIZE);
 
         Font font = Minecraft.getInstance().font;
         String name = ModelMetadataPresenter.getLocalizedModelString(owner.renderContext, "metadata.authors.%d.name".formatted(authorIndex), author.getName());

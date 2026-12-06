@@ -119,7 +119,10 @@ public class OuterFileTexture extends AbstractTexture implements ITextureMap {
         NativeImage image = new NativeImage(img.getWidth(), img.getHeight(), false);
         for (int y = 0; y < img.getHeight(); y++) {
             for (int x = 0; x < img.getWidth(); x++) {
-                image.setPixelABGR(x, y, img.getRGB(x, y));
+                // BufferedImage.getRGB 返回 ARGB，NativeImage 内存布局是 R,G,B,A（小端下
+                // setPixelABGR 期望 int 为 ABGR 序）——直接传 getRGB 会红蓝互换。
+                // setPixel(x,y,argb) 内部走 ARGB.toABGR 换位（javap 实证 26.3/26.4 均存在）。
+                image.setPixel(x, y, img.getRGB(x, y));
             }
         }
         return image;
