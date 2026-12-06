@@ -37,12 +37,16 @@ public class CustomPlayerRenderer extends GeoReplacedEntityRenderer<Player, Cust
     public CustomPlayerRenderer(EntityRendererProvider.Context context) {
         super(context);
         addLayerRenderer(new CustomPlayerItemInHandLayer(context));
-        // 26.3 移植决策（2026.09.30）：停用鞘翅层。对照官方 YSM 2.6.5（obfuscation jar 反编译）：
-        // 层门控/变换序列虽逐字节一致（locator 链 + translate(0,1.5,0)+ZP180+scale(2)），但官方
-        // 对同一模型+胸腔鞘翅站立时不渲染任何鞘翅（其 elytraBones 解析机制不同，未找到
-        // "ElytraLocator" 字符串）。本项目的 ElytraLocator 名字匹配导致无适配的模型包渲染出
-        // 1.4×原版像素的大板子盖头。恢复渲染需先摸清官方 elytraBones 解析规则（TODO）。
-        // addLayerRenderer(new CustomPlayerElytraLayer(context));
+        // 26.3 移植决策（2026.12.06 修订）：恢复鞘翅层，回归初始项目 OpenYSM 的实现——
+        // OpenYSM 的 CustomPlayerRenderer 即在此处注册 CustomPlayerElytraLayer。核实结论：
+        // 本项目鞘翅管线与 OpenYSM 同源（ElytraLocator 名字匹配 → buildPath 定位链 →
+        // prepMatrixForLocator），且 26.3 的 getElytraItem 走 DataComponents.GLIDER 判定
+        // （compat-stubs 实现）正常。2026.09.30 曾对照官方 YSM 2.6.5（obfuscation jar 反编译）
+        // 停用本层（官方 elytraBones 解析机制不同、未找到 "ElytraLocator" 字符串），但本项目
+        // 移植基准是 OpenYSM 而非官方反编译，故按 OpenYSM 恢复注册。2026.12.06 追加：OpenYSM
+        // 原链末尾的 translate(0,1.5,0)+scale(2) 在颈部锚点上会把鞘翅抬高 1.5 格并放大一倍
+        // （实测 2.5 格大板子），已改为仅 Y 翻转（详见 CustomPlayerElytraLayer 内推导注释）。
+        addLayerRenderer(new CustomPlayerElytraLayer(context));
         addLayerRenderer(new CustomPlayerParrotLayer(context));
         addLayerRenderer(new CustomPlayerArmorLayer(context));
     }
