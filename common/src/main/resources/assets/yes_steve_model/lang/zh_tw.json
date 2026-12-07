@@ -34,7 +34,6 @@
   "gui.yes_steve_model.config.disable_player_render": "禁用額外玩家渲染",
   "gui.yes_steve_model.config.disable_player_render_third_person": "第三人稱禁用額外玩家渲染",
   "gui.yes_steve_model.config.disable_player_render_third_person.desc": "處於第三人稱視角時隱藏紙娃娃預覽。",
-  "gui.yes_steve_model.config.use_compatibility_renderer": "使用相容渲染器",
   "gui.yes_steve_model.disclaimer.read": "我已經閱讀並同意本使用條款",
   "gui.yes_steve_model.disclaimer.close": "關閉",
   "gui.yes_steve_model.open_model_folder.open": "打開模型資料夾",
