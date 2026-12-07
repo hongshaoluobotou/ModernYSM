@@ -149,7 +149,10 @@ public class CustomPlayerRenderer extends GeoReplacedEntityRenderer<Player, Cust
             player.yHeadRotO = bodyRot + relHeadYaw;
         }
         try {
-            renderEntityWithTexture(capability, renderEvent.getTextureLocation(), player.getYRot(), partialTick, poseStack, bufferSource, packedLight);
+            // GUI 预览使用提取阶段指定的光照，不再从预览实体脚下的世界重新采样。
+            int renderLight = (isPreviewPlayer || rotFlags == 1) && vanillaState != null
+                    ? vanillaState.lightCoords : packedLight;
+            renderEntityWithTexture(capability, renderEvent.getTextureLocation(), player.getYRot(), partialTick, poseStack, bufferSource, renderLight);
         } finally {
             RenderBridge.preview = oldPreview;
             RenderBridge.extraPlayer = oldExtraPlayer;

@@ -2,7 +2,6 @@
 
 package com.elfmcys.yesstevemodel.geckolib3.geo;
 
-import com.elfmcys.yesstevemodel.client.bridge.RenderBridge;
 import com.elfmcys.yesstevemodel.geckolib3.geo.render.built.GeoModel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -10,7 +9,6 @@ import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
-import rip.ysm.compat.optifine.OptiFineDetector;
 
 import java.util.Arrays;
 import java.util.List;
@@ -43,23 +41,20 @@ public class NativeModelRenderer {
     }
 
     public static void renderMesh(VertexConsumer buffer, PoseStack.Pose pose, GeoModel model, float[] boneParams, float[] stateBuffer, int textureIndex, int renderPartMask, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-        renderMesh(buffer, pose, model, boneParams, stateBuffer, textureIndex, renderPartMask, packedLight, packedOverlay, red, green, blue, alpha, null);
+        renderMeshWithBackdrop(buffer, pose, model, boneParams, stateBuffer, textureIndex, renderPartMask, packedLight, packedOverlay, red, green, blue, alpha, PreviewBackdrop.NONE);
     }
 
     public static void renderMesh(VertexConsumer buffer, PoseStack.Pose pose, GeoModel model, float[] boneParams, float[] stateBuffer, int textureIndex, int renderPartMask, int packedLight, int packedOverlay, float red, float green, float blue, float alpha, net.minecraft.resources.Identifier textureLocation) {
-        renderMesh(buffer, pose, model, boneParams, stateBuffer, textureIndex, renderPartMask, packedLight, packedOverlay, red, green, blue, alpha, null, 1.0f);
+        renderMesh(buffer, pose, model, boneParams, stateBuffer, textureIndex, renderPartMask, packedLight, packedOverlay, red, green, blue, alpha);
     }
 
-    static void renderMesh(VertexConsumer buffer, PoseStack.Pose pose, GeoModel model, float[] boneParams, float[] stateBuffer, int textureIndex, int renderPartMask, int packedLight, int packedOverlay, float red, float green, float blue, float alpha, String tintedBone, float tint) {
+    static void renderMeshWithBackdrop(VertexConsumer buffer, PoseStack.Pose pose, GeoModel model, float[] boneParams, float[] stateBuffer, int textureIndex, int renderPartMask, int packedLight, int packedOverlay, float red, float green, float blue, float alpha, PreviewBackdrop backdrop) {
         // 渲染管线原生适配（阶段①）：旧 GPU/SIMD native 分流（GpuRenderPath/IrisRenderPath + ysm-core natives）
         // 已整体移除，统一走 CPU 骨骼变换 + GeoBufferSource→SubmitNodeCollector 提交。
-        // 阶段② 将以官方 RenderPipeline（shader 侧背面剔除/混合）恢复单面渲染，见 AGENTS.md 路线图。
-        boolean isPreview = RenderBridge.preview || RenderBridge.extraPlayer;
-
+        // 世界和预览共用骨骼、法线及网格生成算法。
         renderModel(
                 buffer,
                 pose,
-                OptiFineDetector.isOptifinePresent(),
                 model,
                 boneParams,
                 stateBuffer,
@@ -68,21 +63,20 @@ public class NativeModelRenderer {
                 packedLight,
                 packedOverlay,
                 red, green, blue, alpha,
-                isPreview, tintedBone, tint
+                backdrop
         );
     }
 
-    public static void renderModel(
+    private static void renderModel(
             VertexConsumer vertexConsumer,
             PoseStack.Pose pose,
-            boolean isCompatMode,
             GeoModel mesh,
             float[] boneParams,
             float[] stateBuffer,
             int textureIndex, int renderPartMask,
             int packedLight, int packedOverlay,
             float r, float g, float b, float a,
-            boolean isPreview, String tintedBone, float tint) {
+            PreviewBackdrop backdrop) {
 
         if (mesh.bakedBones == null || mesh.bakedBones.isEmpty()) return;
 
@@ -111,7 +105,7 @@ public class NativeModelRenderer {
                 continue;
             }
 
-            float shade = tintedBone != null && tintedBone.equals(bone.name) ? tint : 1.0f;
+            float shade = backdrop.bone() != null && backdrop.bone().equals(bone.name) ? backdrop.shade() : 1.0f;
             if (shade == 0.0f) {
                 continue;
             }
@@ -121,15 +115,17 @@ public class NativeModelRenderer {
                     | ((int) (b * shade * 255.0f) & 0xFF);
             Matrix4f localBoneMat = scratch.transforms[i];
             globalBoneMat.set(rootPoseMat).mul(localBoneMat);
-            localBoneMat.normal(scratch.localNormal);
+            boolean keepNormalLength = buildBoneNormal(scratch.localNormal, localBoneMat);
             globalNormalMat.set(rootNormalMC).mul(scratch.localNormal);
             int currentPackedLight = bone.glow ? FULLBRIGHT_LIGHT : packedLight;
 
             for (GeoModel.BakedCube cube : bone.cubes) {
                 for (GeoModel.BakedQuad quad : cube.quads) {
-                    // 渲染管线原生适配（阶段①）：不做 CPU 背面剔除，cullable cube 全部双面渲染
-                    //（26.3 拿不到投影矩阵，CPU 行列式判定已删；单面渲染待阶段② shader 侧恢复）。
-                    tempNorm.set(quad.normal[0], quad.normal[1], quad.normal[2]).mul(globalNormalMat).normalize();
+                    // 暂不做 CPU 逐面剔除；与实体双面管线配合，避免单面特效丢失。
+                    tempNorm.set(quad.normal[0], quad.normal[1], quad.normal[2]).mul(globalNormalMat);
+                    if (!keepNormalLength && tempNorm.lengthSquared() > 0.0f) {
+                        tempNorm.normalize();
+                    }
                     for (int v = 0; v < 4; v++) {
                         int positionOffset = v * 3;
                         int uvOffset = v * 2;
@@ -145,6 +141,23 @@ public class NativeModelRenderer {
 
     // 26.3 port: LightTexture 已删除；fullbright 打包光值 (block=15, sky=15) 直接使用常量 0xF000F0。
     private static final int FULLBRIGHT_LIGHT = 0xF000F0;
+
+    static boolean buildBoneNormal(Matrix3f normal, Matrix4f bone) {
+        float determinant = Math.abs(bone.determinant3x3());
+        if (!Float.isFinite(determinant)) {
+            normal.zero();
+            return false;
+        }
+        if (determinant == 0.0f) {
+            // 缩放到零轴时逆矩阵不存在；用余因子保留未退化面的法线。
+            normal.set(bone).cofactor();
+            return false;
+        }
+        // 26.1.2 官方预览的顶点输出：按缩放的几何平均值补偿逆转置法线，
+        // 不再逐面归一化，交给 BufferBuilder 做分量钳位。
+        bone.normal(normal).scale((float) Math.cbrt(determinant));
+        return true;
+    }
 
     private static Matrix4f calculateBoneMatrix(int idx, List<GeoModel.BakedBone> bones, float[] boneParams,
                                                  MeshScratch scratch, float[] stateBuffer) {

@@ -506,6 +506,24 @@ public final class ModelPreviewRenderer {
         return Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
     }
 
+    /** 官方 26.1.2 模型卡片的取景；动画测试和材质格仍各用自己的参数。 */
+    public static void renderModelCard(GuiGraphicsExtractor guiGraphics, int x0, int y0, int x1, int y1,
+                                       boolean disableRotation, PlayerPreviewEntity preview) {
+        if (!(preview.getEntity() instanceof LivingEntity entity)) return;
+        EntityRenderState state = extractState(entity, previewPartialTick());
+        if (!(state instanceof LivingEntityRenderState living)) return;
+        living.bodyRot = 0.0f;
+        living.yRot = 0.0f;
+        // Geo 路径仍从实体取朝向。与官方一样把展示角放在 PiP 姿态里，不写成动画的视线输入。
+        PREVIEW_YAW.put(entity.getUUID(), new float[]{0.0f, living.xRot, 0.0f});
+        Quaternionf rotation = new Quaternionf().rotateZ(Mth.PI).rotateY(Mth.PI);
+        if (!disableRotation) {
+            rotation.rotateX(10.0f * Mth.DEG_TO_RAD).rotateY(-20.0f * Mth.DEG_TO_RAD);
+        }
+        submit(guiGraphics, state, 30.0f, new Vector3f(0.0f, disableRotation ? 1.2f : 1.0f, 0.0f),
+                rotation, null, x0, y0, x1, y1, entity);
+    }
+
     private static EntityRenderState extractState(LivingEntity entity, float partialTick) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null && minecraft.player == null) {
