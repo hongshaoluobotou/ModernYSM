@@ -38,8 +38,8 @@ public final class YsmPreviewRendererPool {
 
     public void prepare(YsmPreviewRenderState renderState, GuiRenderState guiRenderState,
                         FeatureRenderDispatcher featureRenderDispatcher, int guiScale) {
-        int width = (renderState.x1() - renderState.x0()) * guiScale;
-        int height = (renderState.y1() - renderState.y0()) * guiScale;
+        int width = YsmPreviewRenderer.textureSize((renderState.x1() - renderState.x0()) * guiScale, YsmPreviewRenderer.resolutionPercent());
+        int height = YsmPreviewRenderer.textureSize((renderState.y1() - renderState.y0()) * guiScale, YsmPreviewRenderer.resolutionPercent());
         ActivePreview preview = this.renderers.get(renderState.key());
         if (preview == null) {
             Size size = new Size(width, height);

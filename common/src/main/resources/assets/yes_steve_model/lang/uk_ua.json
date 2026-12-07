@@ -1,4 +1,11 @@
 {
+  "gui.yes_steve_model.config.animation_lod": "[Експериментально] LOD анімації",
+  "gui.yes_steve_model.config.animation_lod.desc": "Вимкнено: без змін. Збалансований: далі ніж 8 блоків частота анімації моделей поетапно знижується до 30/20/10/5 оновлень за секунду. Агресивний: до 20/10/5. Враховується лише відстань, а не кут огляду чи наближення підзорної труби, тож далекі моделі в центрі екрана також можуть оновлюватися рідше.",
+  "gui.yes_steve_model.config.animation_lod.off": "Вимкнено",
+  "gui.yes_steve_model.config.animation_lod.balanced": "Збалансований",
+  "gui.yes_steve_model.config.animation_lod.aggressive": "Агресивний",
+  "gui.yes_steve_model.config.preview_resolution": "[Експериментально] Роздільна здатність попереднього перегляду моделей",
+  "gui.yes_steve_model.config.preview_resolution.desc": "Знижує роздільну здатність позаекранних текстур попереднього перегляду й аватара в HUD, але тести показали майже нульовий приріст продуктивності. 100% — початкова якість.",
   "gui.yes_steve_model.close": "Закрити",
   "gui.yes_steve_model.pre_page": "Попередня сторінка",
   "gui.yes_steve_model.next_page": "Наступна сторінка",

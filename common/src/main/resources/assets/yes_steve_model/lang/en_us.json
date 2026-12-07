@@ -1,4 +1,11 @@
 {
+  "gui.yes_steve_model.config.animation_lod": "[Experimental] Animation LOD",
+  "gui.yes_steve_model.config.animation_lod.off": "Off",
+  "gui.yes_steve_model.config.animation_lod.balanced": "Balanced",
+  "gui.yes_steve_model.config.animation_lod.aggressive": "Aggressive",
+  "gui.yes_steve_model.config.animation_lod.desc": "Off: unchanged. Balanced: beyond 8 blocks, model animation updates drop in steps to 30/20/10/5 per second. Aggressive: updates drop to 20/10/5 per second. This uses distance only, not viewing angle or spyglass zoom, so distant models in the center of the screen can still update less often.",
+  "gui.yes_steve_model.config.preview_resolution": "[Experimental] Preview resolution",
+  "gui.yes_steve_model.config.preview_resolution.desc": "Lowers the offscreen texture resolution of model previews and the paper doll, but testing showed almost no performance gain. 100% is the original quality.",
   "key.category.yes_steve_model": "Yes Steve Model",
   "gui.yes_steve_model.close": "Close",
   "gui.yes_steve_model.pre_page": "Pre Page",

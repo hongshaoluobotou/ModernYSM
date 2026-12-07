@@ -1,4 +1,11 @@
 {
+  "gui.yes_steve_model.config.animation_lod": "[Deneysel] Animasyon LOD",
+  "gui.yes_steve_model.config.animation_lod.desc": "Kapalı: değişiklik yok. Dengeli: 8 bloğun ötesindeki model animasyonları saniyede kademeli olarak 30/20/10/5 kez güncellenir. Agresif: 20/10/5 keze düşer. Yalnızca mesafe dikkate alınır; bakış açısı ve dürbün yakınlaştırması hesaba katılmaz. Ekranın ortasındaki uzak modeller de daha seyrek güncellenebilir.",
+  "gui.yes_steve_model.config.animation_lod.off": "Kapalı",
+  "gui.yes_steve_model.config.animation_lod.balanced": "Dengeli",
+  "gui.yes_steve_model.config.animation_lod.aggressive": "Agresif",
+  "gui.yes_steve_model.config.preview_resolution": "[Deneysel] Model önizleme çözünürlüğü",
+  "gui.yes_steve_model.config.preview_resolution.desc": "Model önizlemelerinin ve HUD avatarının ekran dışı doku çözünürlüğünü düşürür, ancak testlerde performans neredeyse hiç artmadı. %100 özgün görüntü kalitesidir.",
   "gui.yes_steve_model.close": "Kapat",
   "gui.yes_steve_model.pre_page": "Önceki Sayfa",
   "gui.yes_steve_model.next_page": "Sonraki Sayfa",

@@ -1,4 +1,11 @@
 {
+  "gui.yes_steve_model.config.animation_lod": "[Experimental] LOD de animación",
+  "gui.yes_steve_model.config.animation_lod.desc": "Desactivado: sin cambios. Equilibrado: a más de 8 bloques, las animaciones de los modelos bajan por etapas a 30/20/10/5 actualizaciones por segundo. Agresivo: bajan a 20/10/5. Solo se tiene en cuenta la distancia, no el ángulo de visión ni el zoom del catalejo; los modelos lejanos en el centro de la pantalla también pueden actualizarse menos.",
+  "gui.yes_steve_model.config.animation_lod.off": "Desactivado",
+  "gui.yes_steve_model.config.animation_lod.balanced": "Equilibrado",
+  "gui.yes_steve_model.config.animation_lod.aggressive": "Agresivo",
+  "gui.yes_steve_model.config.preview_resolution": "[Experimental] Resolución de la vista previa de modelos",
+  "gui.yes_steve_model.config.preview_resolution.desc": "Reduce la resolución de las texturas fuera de pantalla de las vistas previas y del muñeco del HUD, pero las pruebas apenas mostraron mejoras de rendimiento. El 100 % es la calidad original.",
   "gui.yes_steve_model.close": "Cerrar",
   "gui.yes_steve_model.pre_page": "Atrás",
   "gui.yes_steve_model.next_page": "Siguiente",

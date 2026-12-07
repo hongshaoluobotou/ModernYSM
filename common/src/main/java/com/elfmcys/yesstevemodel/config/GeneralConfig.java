@@ -33,6 +33,10 @@ public class GeneralConfig {
     public static BooleanValue PARCOOL;
 
     public static BooleanValue LAZY_MODEL_LOADING;
+    public static EnumValue<AnimationLod> ANIMATION_LOD;
+    public static DoubleValue PREVIEW_RESOLUTION;
+
+    public enum AnimationLod { OFF, BALANCED, AGGRESSIVE }
 
     public static BooleanValue FORCE_CLIENT_MODE;
 
@@ -104,6 +108,10 @@ public class GeneralConfig {
         builder.remove("UseCompatibilityRenderer");
         builder.remove("UseGpuRenderer");
         LAZY_MODEL_LOADING = builder.define("LazyModelLoading", true);
+        ANIMATION_LOD = builder.defineEnum("AnimationLod", AnimationLod.OFF);
+        builder.remove("ModelRenderDistance");
+        builder.remove("MaxRenderedModels");
+        PREVIEW_RESOLUTION = builder.defineInRange("PreviewResolution", 100.0, 25.0, 100.0);
         builder.comment("Always use client-only mode");
         FORCE_CLIENT_MODE = builder.define("ForceClientMode", false);
         builder.comment("Seconds to wait for the server to answer the handshake.");

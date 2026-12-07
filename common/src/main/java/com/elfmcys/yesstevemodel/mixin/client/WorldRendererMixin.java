@@ -3,6 +3,7 @@ package com.elfmcys.yesstevemodel.mixin.client;
 import com.elfmcys.yesstevemodel.YesSteveModel;
 import com.elfmcys.yesstevemodel.client.entity.EntityRenderCache;
 import com.elfmcys.yesstevemodel.client.renderer.ModelPreviewRenderer;
+import com.elfmcys.yesstevemodel.client.renderer.PlayerRenderBudget;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import org.spongepowered.asm.mixin.Mixin;
@@ -25,6 +26,7 @@ public class WorldRendererMixin {
     @Inject(method = {"render"}, at = {@At("HEAD")})
     private void renderLevel(CallbackInfo ci) {
         if (YesSteveModel.isAvailable() && Minecraft.getInstance().level != null) {
+            PlayerRenderBudget.beginFrame();
             ModelPreviewRenderer.setFirstPersonMode(true);
             EntityRenderCache.tick(Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false));
             EntityRenderCache.clear();

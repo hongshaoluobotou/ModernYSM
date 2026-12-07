@@ -11,12 +11,19 @@ import java.awt.*;
 
 public class EnumOptionRow<E extends Enum<E>> extends OptionRow<E> {
     private final E[] values;
+    private final java.util.function.Function<E, Component> label;
     private boolean open;
     private float listScroll;
 
     public EnumOptionRow(int x, int y, int width, int height, Option<E> option, E[] values) {
+        this(x, y, width, height, option, values, value -> Component.literal(prettify(value.name())));
+    }
+
+    public EnumOptionRow(int x, int y, int width, int height, Option<E> option, E[] values,
+                         java.util.function.Function<E, Component> label) {
         super(x, y, width, height, option);
         this.values = values;
+        this.label = label;
     }
 
     @Override
@@ -35,7 +42,7 @@ public class EnumOptionRow<E extends Enum<E>> extends OptionRow<E> {
         g.fill(cx, cy, cx + cw, cy + ch, blendBg(hover, 0x3EC8C8C8));
         g.outline(cx, cy, cw, ch, 0x60FFFFFF);
 
-        Component text = Component.literal(prettify(option.get().name()));
+        Component text = label.apply(option.get());
         g.text(Minecraft.getInstance().font, text, cx + 6, cy + (ch - 8) / 2, 0xFFFFFFFF, false);
 
         int arrowX = cx + cw - 10;
@@ -94,7 +101,7 @@ public class EnumOptionRow<E extends Enum<E>> extends OptionRow<E> {
             boolean selected = idx == currentIndex();
             int bg = selected ? new Color(255,255,255,60).getRGB() : (hover ? 0xFF333333 : 0);
             if (bg != 0) g.fill(listX + 1, itemY, listX + cw - 1, itemY + 14, bg);
-            g.text(Minecraft.getInstance().font, Component.literal(prettify(values[idx].name())), listX + 6, itemY + (14 - 8) / 2, -1, true);
+            g.text(Minecraft.getInstance().font, label.apply(values[idx]), listX + 6, itemY + (14 - 8) / 2, -1, true);
         }
         if (values.length > visible) {
             int trackX = listX + cw - 3;

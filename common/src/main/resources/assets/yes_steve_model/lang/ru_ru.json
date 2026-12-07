@@ -1,4 +1,11 @@
 {
+  "gui.yes_steve_model.config.animation_lod": "[Экспериментально] LOD анимации",
+  "gui.yes_steve_model.config.animation_lod.desc": "Выкл.: без изменений. Сбалансированный: дальше 8 блоков частота анимации моделей поэтапно снижается до 30/20/10/5 обновлений в секунду. Агрессивный: до 20/10/5. Учитывается только расстояние, а не угол обзора или приближение подзорной трубы, поэтому далёкие модели в центре экрана тоже могут обновляться реже.",
+  "gui.yes_steve_model.config.animation_lod.off": "Выкл.",
+  "gui.yes_steve_model.config.animation_lod.balanced": "Сбалансированный",
+  "gui.yes_steve_model.config.animation_lod.aggressive": "Агрессивный",
+  "gui.yes_steve_model.config.preview_resolution": "[Экспериментально] Разрешение предпросмотра моделей",
+  "gui.yes_steve_model.config.preview_resolution.desc": "Снижает разрешение внеэкранных текстур предпросмотра и аватара в HUD, но тесты показали почти нулевой прирост производительности. 100% — исходное качество.",
   "key.category.yes_steve_model": "Да Стив модель",
   "gui.yes_steve_model.close": "Закрыть",
   "gui.yes_steve_model.pre_page": "Пред. Стр.",

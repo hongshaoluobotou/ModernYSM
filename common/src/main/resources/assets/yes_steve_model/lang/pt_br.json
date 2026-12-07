@@ -1,4 +1,11 @@
 {
+  "gui.yes_steve_model.config.animation_lod": "[Experimental] LOD de animação",
+  "gui.yes_steve_model.config.animation_lod.desc": "Desativado: sem mudanças. Equilibrado: além de 8 blocos, as animações dos modelos passam gradualmente a 30/20/10/5 atualizações por segundo. Agressivo: passam a 20/10/5. Só a distância é considerada, não o ângulo de visão nem o zoom da luneta. Modelos distantes no centro da tela também podem atualizar com menos frequência.",
+  "gui.yes_steve_model.config.animation_lod.off": "Desativado",
+  "gui.yes_steve_model.config.animation_lod.balanced": "Equilibrado",
+  "gui.yes_steve_model.config.animation_lod.aggressive": "Agressivo",
+  "gui.yes_steve_model.config.preview_resolution": "[Experimental] Resolução da prévia do modelo",
+  "gui.yes_steve_model.config.preview_resolution.desc": "Reduz a resolução das texturas fora da tela das prévias e do avatar do HUD, mas os testes mostraram ganho de desempenho quase nulo. 100% é a qualidade original.",
   "gui.yes_steve_model.close": "Fechar",
   "gui.yes_steve_model.pre_page": "Página Anterior",
   "gui.yes_steve_model.next_page": "Próxima Página",

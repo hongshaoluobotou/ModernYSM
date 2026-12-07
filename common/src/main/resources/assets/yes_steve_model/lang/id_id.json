@@ -1,4 +1,11 @@
 {
+  "gui.yes_steve_model.config.animation_lod": "[Eksperimental] LOD animasi",
+  "gui.yes_steve_model.config.animation_lod.desc": "Nonaktif: tidak berubah. Seimbang: di luar 8 blok, pembaruan animasi model turun bertahap ke 30/20/10/5 kali per detik. Agresif: turun ke 20/10/5. Hanya jarak yang diperhitungkan, bukan sudut pandang atau zum teropong. Model jauh di tengah layar pun bisa lebih jarang diperbarui.",
+  "gui.yes_steve_model.config.animation_lod.off": "Nonaktif",
+  "gui.yes_steve_model.config.animation_lod.balanced": "Seimbang",
+  "gui.yes_steve_model.config.animation_lod.aggressive": "Agresif",
+  "gui.yes_steve_model.config.preview_resolution": "[Eksperimental] Resolusi pratinjau model",
+  "gui.yes_steve_model.config.preview_resolution.desc": "Menurunkan resolusi tekstur di luar layar untuk pratinjau model dan avatar HUD, tetapi pengujian menunjukkan peningkatan kinerja yang nyaris tidak ada. 100% adalah kualitas asli.",
   "gui.yes_steve_model.close": "Tutup",
   "gui.yes_steve_model.pre_page": "Halaman Sebelumnya",
   "gui.yes_steve_model.next_page": "Halaman Selanjutnya",

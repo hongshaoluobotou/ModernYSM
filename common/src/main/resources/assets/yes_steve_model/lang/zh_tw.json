@@ -1,4 +1,11 @@
 {
+  "gui.yes_steve_model.config.animation_lod": "[實驗性] 動畫 LOD",
+  "gui.yes_steve_model.config.animation_lod.desc": "關閉：維持原樣；平衡：8 格外的模型動畫更新頻率逐級降至每秒 30/20/10/5 次；激進：降至每秒 20/10/5 次。目前僅依距離分級，不考慮視角或望遠鏡縮放，畫面中央的遠處模型也可能降低更新頻率。",
+  "gui.yes_steve_model.config.animation_lod.off": "關閉",
+  "gui.yes_steve_model.config.animation_lod.balanced": "平衡",
+  "gui.yes_steve_model.config.animation_lod.aggressive": "激進",
+  "gui.yes_steve_model.config.preview_resolution": "[實驗性] 模型預覽解析度",
+  "gui.yes_steve_model.config.preview_resolution.desc": "降低模型預覽和紙娃娃的離屏材質解析度，但實測效能幾乎沒有提升。100% 為原始畫質。",
   "gui.yes_steve_model.close": "關閉",
   "gui.yes_steve_model.pre_page": "上一頁",
   "gui.yes_steve_model.next_page": "下一頁",

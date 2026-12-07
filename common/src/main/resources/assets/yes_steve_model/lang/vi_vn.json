@@ -1,4 +1,11 @@
 {
+  "gui.yes_steve_model.config.animation_lod": "[Thử nghiệm] LOD hoạt ảnh",
+  "gui.yes_steve_model.config.animation_lod.desc": "Tắt: giữ nguyên. Cân bằng: ngoài 8 khối, hoạt ảnh của mô hình giảm dần xuống 30/20/10/5 lần cập nhật mỗi giây. Mạnh: giảm xuống 20/10/5 lần. Chỉ xét khoảng cách, không xét góc nhìn hoặc độ thu phóng của ống nhòm, nên mô hình ở xa tại giữa màn hình cũng có thể cập nhật ít hơn.",
+  "gui.yes_steve_model.config.animation_lod.off": "Tắt",
+  "gui.yes_steve_model.config.animation_lod.balanced": "Cân bằng",
+  "gui.yes_steve_model.config.animation_lod.aggressive": "Mạnh",
+  "gui.yes_steve_model.config.preview_resolution": "[Thử nghiệm] Độ phân giải xem trước mô hình",
+  "gui.yes_steve_model.config.preview_resolution.desc": "Giảm độ phân giải kết cấu ngoài màn hình của bản xem trước mô hình và nhân vật trên HUD, nhưng thử nghiệm cho thấy hiệu năng gần như không tăng. 100% là chất lượng gốc.",
   "gui.yes_steve_model.close": "Đóng",
   "gui.yes_steve_model.pre_page": "Trang trước",
   "gui.yes_steve_model.next_page": "Trang sau",

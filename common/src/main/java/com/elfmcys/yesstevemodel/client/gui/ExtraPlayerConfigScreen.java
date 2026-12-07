@@ -37,7 +37,10 @@ public class ExtraPlayerConfigScreen extends OptionScreen {
                 .add(new BooleanOptionRow(0, 0, 0, 22, Option.ofBoolean("disable_external_first_person_anim", GeneralConfig.DISABLE_EXTERNAL_FP_ANIM)));
 
         OptionGroup performance = new OptionGroup("performance")
-                .add(new BooleanOptionRow(0, 0, 0, 22, Option.ofBoolean("lazy_model_loading", GeneralConfig.LAZY_MODEL_LOADING)));
+                .add(new BooleanOptionRow(0, 0, 0, 22, Option.ofBoolean("lazy_model_loading", GeneralConfig.LAZY_MODEL_LOADING)))
+                .add(new EnumOptionRow<>(0, 0, 0, 22, Option.ofEnum("animation_lod", GeneralConfig.ANIMATION_LOD), GeneralConfig.AnimationLod.values(),
+                        mode -> Component.translatable("gui.yes_steve_model.config.animation_lod." + mode.name().toLowerCase(java.util.Locale.ROOT))))
+                .add(new SliderOptionRow(0, 0, 0, 22, Option.ofDouble("preview_resolution", GeneralConfig.PREVIEW_RESOLUTION), 25, 100, 25, "%"));
 
         OptionGroup misc = new OptionGroup("misc")
                 .add(new BooleanOptionRow(0, 0, 0, 22, Option.ofBoolean("print_animation_roulette_msg", GeneralConfig.PRINT_ANIMATION_ROULETTE_MSG)))

@@ -1,6 +1,7 @@
 package com.elfmcys.yesstevemodel.client.renderer.pip;
 
 import com.elfmcys.yesstevemodel.client.renderer.GeoBufferSource;
+import com.elfmcys.yesstevemodel.config.GeneralConfig;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -42,7 +43,17 @@ public class YsmPreviewRenderer extends PictureInPictureRenderer<YsmPreviewRende
     private boolean usedOnThisFrame;
 
     /** 本帧 GUI 缩放（{@link #prepare} 传入），用于把顶点包围盒从纹理像素换算回 GUI 像素。 */
-    private int guiScale = 1;
+    private float guiScale = 1;
+    private int textureWidth, textureHeight;
+    private YsmPreviewRenderState originalState;
+
+    static int resolutionPercent() {
+        return GeneralConfig.PREVIEW_RESOLUTION == null ? 100 : GeneralConfig.PREVIEW_RESOLUTION.get().intValue();
+    }
+
+    static int textureSize(int pixels, int percent) {
+        return Math.max(1, Math.round(pixels * percent / 100.0f));
+    }
 
     public YsmPreviewRenderer(EntityRenderDispatcher entityRenderDispatcher) {
         this.entityRenderDispatcher = entityRenderDispatcher;
@@ -52,8 +63,27 @@ public class YsmPreviewRenderer extends PictureInPictureRenderer<YsmPreviewRende
     public void prepare(YsmPreviewRenderState renderState, GuiRenderState guiRenderState,
                         net.minecraft.client.renderer.feature.FeatureRenderDispatcher featureRenderDispatcher,
                         int guiScale) {
-        this.guiScale = Math.max(1, guiScale);
-        GeoBufferSource.withPreviewScratch(() -> super.prepare(renderState, guiRenderState, featureRenderDispatcher, guiScale));
+        int percent = resolutionPercent();
+        textureWidth = textureSize((renderState.x1() - renderState.x0()) * guiScale, percent);
+        textureHeight = textureSize((renderState.y1() - renderState.y0()) * guiScale, percent);
+        this.guiScale = guiScale * percent / 100.0f;
+        originalState = renderState;
+        try {
+            // 仅替换离屏渲染尺寸；合成仍使用原始 GUI 区域、裁剪和变换。
+            var target = percent == 100 ? renderState : new YsmPreviewRenderState(
+                    renderState.renderState(), renderState.translation(), renderState.rotation(), renderState.overrideCameraAngle(),
+                    0, 0, textureWidth, textureHeight, renderState.scale() * this.guiScale,
+                    renderState.pose(), null, renderState.decor(), renderState.key());
+            GeoBufferSource.withPreviewScratch(() -> super.prepare(target, guiRenderState, featureRenderDispatcher, percent == 100 ? guiScale : 1));
+        } finally {
+            originalState = null;
+        }
+    }
+
+    // NeoForge 的池按原始像素尺寸查询；实际纹理按配置比例匹配。
+    public boolean canBeReusedFor(YsmPreviewRenderState state, int width, int height) {
+        return textureWidth == 0 || (textureWidth == textureSize(width, resolutionPercent())
+                && textureHeight == textureSize(height, resolutionPercent()));
     }
 
     public boolean usedOnThisFrame() {
@@ -103,9 +133,8 @@ public class YsmPreviewRenderer extends PictureInPictureRenderer<YsmPreviewRende
         }
         // 纸娃娃的 region 自动收紧：采集本次提交的实体顶点包围盒（纹理像素 → 绝对 GUI 像素），
         // 供下一帧 planRegion 使用。非纸娃娃 key 不采集（见 PipPreviewBounds#markAutoFit）。
-        PipPreviewBounds.beginCapture(renderState.key(), renderState.x0(), renderState.y0(), this.guiScale,
-                (renderState.x1() - renderState.x0()) * this.guiScale,
-                (renderState.y1() - renderState.y0()) * this.guiScale);
+        YsmPreviewRenderState source = originalState == null ? renderState : originalState;
+        PipPreviewBounds.beginCapture(source.key(), source.x0(), source.y0(), this.guiScale, textureWidth, textureHeight);
         try {
             this.entityRenderDispatcher.submit(renderState.renderState(), cameraRenderState,
                     0.0, 0.0, 0.0, poseStack, submitNodeCollector);
@@ -180,7 +209,7 @@ public class YsmPreviewRenderer extends PictureInPictureRenderer<YsmPreviewRende
      */
     @Override
     public void blitTexture(YsmPreviewRenderState renderState, GuiRenderState guiRenderState) {
-        super.blitTexture(renderState, guiRenderState);
+        super.blitTexture(originalState == null ? renderState : originalState, guiRenderState);
         this.usedOnThisFrame = true;
     }
 

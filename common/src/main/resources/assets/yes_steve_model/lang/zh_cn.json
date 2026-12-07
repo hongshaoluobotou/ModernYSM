@@ -1,4 +1,11 @@
 {
+  "gui.yes_steve_model.config.animation_lod": "[实验性] 动画 LOD",
+  "gui.yes_steve_model.config.animation_lod.desc": "关闭：保持原样；平衡：8 格外模型帧率逐级降至 30/20/10/5 次每秒；激进：模型帧率降至 20/10/5 次每秒。目前仅按距离分档，不考虑视角或望远镜缩放，画面中央的远处模型也可能降频。",
+  "gui.yes_steve_model.config.animation_lod.off": "关闭",
+  "gui.yes_steve_model.config.animation_lod.balanced": "平衡",
+  "gui.yes_steve_model.config.animation_lod.aggressive": "激进",
+  "gui.yes_steve_model.config.preview_resolution": "[实验性] 模型预览分辨率",
+  "gui.yes_steve_model.config.preview_resolution.desc": "降低模型预览和纸娃娃的离屏纹理分辨率，但实测性能几乎没提升。100% 为原始画质。",
   "key.category.yes_steve_model": "是，史蒂夫模型",
   "gui.yes_steve_model.close": "关闭",
   "gui.yes_steve_model.pre_page": "前一页",

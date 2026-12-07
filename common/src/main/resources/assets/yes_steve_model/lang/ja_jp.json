@@ -1,4 +1,11 @@
 {
+  "gui.yes_steve_model.config.animation_lod": "[実験的] アニメーション LOD",
+  "gui.yes_steve_model.config.animation_lod.desc": "オフ：変更なし。バランス：8 ブロックより遠いモデルのアニメーションを毎秒 30/20/10/5 回に段階的に下げます。積極的：毎秒 20/10/5 回に下げます。距離のみで判定し、視野角や望遠鏡のズームは考慮しないため、画面中央の遠いモデルも更新頻度が下がることがあります。",
+  "gui.yes_steve_model.config.animation_lod.off": "オフ",
+  "gui.yes_steve_model.config.animation_lod.balanced": "バランス",
+  "gui.yes_steve_model.config.animation_lod.aggressive": "積極的",
+  "gui.yes_steve_model.config.preview_resolution": "[実験的] モデルプレビューの解像度",
+  "gui.yes_steve_model.config.preview_resolution.desc": "モデルプレビューと HUD アバターのオフスクリーンテクスチャの解像度を下げますが、実測では性能はほとんど改善しませんでした。100% は元の画質です。",
   "gui.yes_steve_model.close": "閉じる",
   "gui.yes_steve_model.pre_page": "前のページ",
   "gui.yes_steve_model.next_page": "次のページ",

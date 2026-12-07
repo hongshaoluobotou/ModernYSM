@@ -53,7 +53,7 @@ public final class PipPreviewBounds {
     private static @Nullable Object captureKey;
     private static int captureOriginX;
     private static int captureOriginY;
-    private static int captureGuiScale = 1;
+    private static float captureGuiScale = 1;
     private static int captureTextureWidth;
     private static int captureTextureHeight;
     private static float minX = Float.MAX_VALUE;
@@ -75,7 +75,7 @@ public final class PipPreviewBounds {
      * @param textureWidth     纹理宽（像素）
      * @param textureHeight    纹理高（像素）
      */
-    public static void beginCapture(Object key, int originX, int originY, int guiScale,
+    public static void beginCapture(Object key, int originX, int originY, float guiScale,
                                     int textureWidth, int textureHeight) {
         if (!AUTO_FIT_KEYS.contains(key)) {
             captureKey = null;
@@ -84,7 +84,7 @@ public final class PipPreviewBounds {
         captureKey = key;
         captureOriginX = originX;
         captureOriginY = originY;
-        captureGuiScale = Math.max(1, guiScale);
+        captureGuiScale = Math.max(0.01f, guiScale);
         captureTextureWidth = Math.max(1, textureWidth);
         captureTextureHeight = Math.max(1, textureHeight);
         minX = Float.MAX_VALUE;

@@ -74,6 +74,10 @@ public abstract class AnimatableEntity<TEntity extends Entity> {
     private final AnimationProcessor<TEntity> animationProcessor = new AnimationProcessor<>(this);
 
     private final RateLimiter rateLimiter = new RateLimiter();
+    private long lodFrame = Long.MIN_VALUE;
+    private long lodNextUpdate;
+    private boolean lodEvaluate;
+    private int lodRate;
 
     public final PhysicsManager physicsManager = new PhysicsManager();
 
@@ -105,6 +109,9 @@ public abstract class AnimatableEntity<TEntity extends Entity> {
         this.animationProcessor.reset();
         this.physicsManager.clear();
         this.rateLimiter.reset();
+        this.lodFrame = Long.MIN_VALUE;
+        this.lodNextUpdate = 0;
+        this.lodRate = 0;
         this.manager.clear();
         this.positionTracker.reset();
         this.lastTick = -1.0f;
@@ -298,6 +305,13 @@ public abstract class AnimatableEntity<TEntity extends Entity> {
             }
         }
         event.currentTick = this.seekTime;
+        // 只降低远处玩家的姿态求值频率，时间线仍按真实时间推进。
+        // 同一世界帧的异步控制器与同步渲染共享决定，避免只更新半条动画链。
+        if (!shouldEvaluateLod()) {
+            // 头部跟随仍可逐帧更新；昂贵的控制器、Molang 与物理求值使用上一帧姿态。
+            applyHeadTracking(event, false);
+            return;
+        }
         if (!this.animationProcessor.isDisabled()) {
             this.isTickTriggered |= this.rateLimiter.request(this.seekTime / 20.0f);
             boolean z2 = (this.isTickTriggered && !this.hasUpdatedThisTick) || this.wasAnimationActiveLastTick || z;
@@ -317,6 +331,23 @@ public abstract class AnimatableEntity<TEntity extends Entity> {
             applyHeadTracking(event, z2);
             this.wasEvaluatedLastFrame = z2;
         }
+    }
+
+    private boolean shouldEvaluateLod() {
+        int rate = com.elfmcys.yesstevemodel.client.renderer.PlayerRenderBudget.animationRate(this.entity);
+        if (rate == 0 || RenderBridge.preview || RenderBridge.extraPlayer || RenderBridge.debugActive) {
+            lodRate = 0;
+            return true;
+        }
+        long frame = com.elfmcys.yesstevemodel.client.renderer.PlayerRenderBudget.frame();
+        long now = com.elfmcys.yesstevemodel.client.renderer.PlayerRenderBudget.frameTime();
+        if (lodRate != rate || lodFrame != frame) {
+            lodEvaluate = lodRate != rate || lodFrame == Long.MIN_VALUE || now - lodNextUpdate >= 0;
+            lodRate = rate;
+            lodFrame = frame;
+            if (lodEvaluate) lodNextUpdate = now + 1_000_000_000L / rate;
+        }
+        return lodEvaluate;
     }
 
     public void applyHeadTracking(AnimationEvent<? extends AnimatableEntity<TEntity>> event, boolean z) {
