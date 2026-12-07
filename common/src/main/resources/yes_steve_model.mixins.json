@@ -17,7 +17,7 @@
     "client.EntityRenderDispatcherMixin", "client.EntityRendererInvoker", "client.WorldRendererMixin",
     "client.FirstPersonHandsAndItemsRendererMixin",
     "client.AvatarRendererTaczHandMixin",
-    "client.ClientPacketListenerRespawnMixin"
+    "client.ClientPacketListenerRespawnMixin", "client.VertexArrayFrameMixin"
   ],
   "mixins": [
     "AbstractArrowAccessor", "AbstractArrowEntityMixin", "ConnectionAccessor", "EntityMixin", "LivingEntityEffectMixin", "PlayerListMixin", "ProjectileEntityMixin",
@@ -28,6 +28,7 @@
     "// ===== 阶段④ 渲染 mixin 注册表（26.4 升级核对清单）=====",
     "// 原则：只依赖公开锚点 API（EntityRenderState / SubmitNodeCollector / RenderPipeline / GuiElementRenderState / GuiRenderState）；",
     "// 下方【wrap 点】= 接管/跳过 vanilla 提交的开关或反射入口，升级版本时逐个核对目标签名。",
+    "// 【wrap 点】client.VertexArrayFrameMixin：Minecraft.renderFrame(Z) 内 GameRenderer.render()V，整帧顶点数组消费边界；PiP 独立 prepare 作用域。",
     "//",
     "// 【wrap 点】client.EntityRenderDispatcherMixin —— @Mixin(EntityRenderDispatcher)：",
     "//   (1) @Inject extractEntity(E,F) RETURN 填 state→entity/partialTick 弱键表（YSM 接管的前提，GUI PiP 依赖）；",

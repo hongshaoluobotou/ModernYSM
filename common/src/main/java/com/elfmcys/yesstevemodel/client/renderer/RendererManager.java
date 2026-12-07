@@ -33,6 +33,7 @@ public class RendererManager {
     }
 
     private static void resetRenderers() {
+        Minecraft.getInstance().execute(GeoBufferSource::clearScratch);
         playerRenderer = null;
         projectileRenderer = null;
         handRenderer = null;

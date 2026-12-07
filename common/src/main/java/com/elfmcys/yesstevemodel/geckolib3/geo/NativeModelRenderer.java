@@ -3,6 +3,7 @@
 package com.elfmcys.yesstevemodel.geckolib3.geo;
 
 import com.elfmcys.yesstevemodel.geckolib3.geo.render.built.GeoModel;
+import com.elfmcys.yesstevemodel.client.renderer.GeoBufferSource;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import org.joml.Matrix3f;
@@ -94,6 +95,16 @@ public class NativeModelRenderer {
             calculateBoneMatrix(i, mesh.bakedBones, boneParams, scratch, stateBuffer);
         }
 
+        // 只统计本帧会提交的面，避免按隐藏骨骼预分配；容量提示不改变任何渲染判定。
+        int vertices = 0;
+        for (int i = 0; i < mesh.bakedBones.size(); i++) {
+            if (!scratch.visible[i]) continue;
+            GeoModel.BakedBone bone = mesh.bakedBones.get(i);
+            if (renderPartMask != 0 && bone.partMask != renderPartMask && bone.partMask != 3) continue;
+            if (backdrop.bone() != null && backdrop.bone().equals(bone.name) && backdrop.shade() == 0.0f) continue;
+            for (GeoModel.BakedCube cube : bone.cubes) vertices += cube.quads.size() * 4;
+        }
+        GeoBufferSource.reserveVertices(vertexConsumer, vertices);
 
         for (int i = 0; i < mesh.bakedBones.size(); i++) {
             if (!scratch.visible[i]) {

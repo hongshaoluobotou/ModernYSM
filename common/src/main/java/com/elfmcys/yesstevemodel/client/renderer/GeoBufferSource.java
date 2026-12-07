@@ -44,46 +44,73 @@ import java.util.Map;
  */
 public final class GeoBufferSource {
 
-    private static final ThreadLocal<PreviewScratch> PREVIEW_SCRATCH = ThreadLocal.withInitial(PreviewScratch::new);
-    private static final int MAX_RETAINED_PREVIEW_VERTICES = 16_384;
+    // 2026.12 实测（854×480，Iris Xe，24 个高模，LOD 关）：原型复用使分配
+    // 32.4 → 0.35 MiB/帧，OpenGL P95 46–59 → 30 ms，Vulkan 37–43 → 25 ms。
+    // 混合模型仍有 6.3 MiB/帧，故正式池采用容量分档而非固定槽。详见 docs/vertex-pool.md。
+    private static final ThreadLocal<PoolState> POOLS = ThreadLocal.withInitial(PoolState::new);
+    private static final class PoolState {
+        final VertexArrayPool world = new VertexArrayPool(32L << 20, 32_768);
+        final VertexArrayPool preview = new VertexArrayPool(6L << 20, 32_768);
+        VertexArrayPool.Scope active;
+        long lastFrame;
+        long lastWorldUse;
+        long lastPreviewUse;
+    }
 
-    /** PiP 的几何回调在 prepare 返回前已消费；之后才能复用其顶点数组。 */
-    public static void withPreviewScratch(Runnable prepare) {
-        PreviewScratch scratch = PREVIEW_SCRATCH.get();
-        boolean previousActive = scratch.active;
-        int previousUsed = scratch.used;
-        scratch.active = true;
-        try {
-            prepare.run();
-        } finally {
-            for (int i = previousUsed; i < scratch.used; i++) {
-                EntityVertexSink sink = scratch.sinks[i];
-                if (sink.floats.length > EntityVertexSink.FLOATS_PER_VERTEX * MAX_RETAINED_PREVIEW_VERTICES) {
-                    scratch.sinks[i] = null;
-                }
-            }
-            scratch.used = previousUsed;
-            scratch.active = previousActive;
+    public static void withFrameScratch(Runnable render) {
+        PoolState state = POOLS.get();
+        state.lastFrame = System.nanoTime();
+        withScratch(state, state.world, render);
+    }
+
+    public static void trimIdleScratch() {
+        PoolState state = POOLS.get();
+        if (state.active == null && state.lastFrame != 0 && System.nanoTime() - state.lastFrame > 30_000_000_000L) {
+            clearScratch();
+            state.lastFrame = 0;
+        }
+        long now = System.nanoTime();
+        if (state.active == null && state.lastWorldUse != 0 && now - state.lastWorldUse > 30_000_000_000L) {
+            state.world.clear();
+            state.lastWorldUse = 0;
+        }
+        if (state.active == null && state.lastPreviewUse != 0 && now - state.lastPreviewUse > 30_000_000_000L) {
+            state.preview.clear();
+            state.lastPreviewUse = 0;
         }
     }
 
-    private static final class PreviewScratch {
-        final EntityVertexSink[] sinks = new EntityVertexSink[4];
-        boolean active;
-        int used;
+    public static void clearScratch() {
+        PoolState state = POOLS.get();
+        state.world.clear();
+        state.preview.clear();
+        state.lastWorldUse = state.lastPreviewUse = 0;
+    }
 
-        EntityVertexSink acquire() {
-            if (!active || used == sinks.length) {
-                return new EntityVertexSink();
-            }
-            int index = used++;
-            EntityVertexSink sink = sinks[index];
-            if (sink == null) {
-                sink = sinks[index] = new EntityVertexSink();
-            }
-            sink.vertexCount = 0;
-            return sink;
+    /** PiP 的几何回调在 prepare 返回前已消费；之后才能复用其顶点数组。 */
+    public static void withPreviewScratch(Runnable prepare) {
+        PoolState state = POOLS.get();
+        state.lastPreviewUse = System.nanoTime();
+        withScratch(state, state.preview, prepare);
+    }
+
+    private static void withScratch(PoolState state, VertexArrayPool pool, Runnable work) {
+        VertexArrayPool.Scope previous = state.active;
+        VertexArrayPool.Scope scope = pool.open();
+        state.active = scope;
+        boolean consumed = false;
+        try {
+            work.run();
+            consumed = true;
+        } finally {
+            state.active = previous;
+            scope.finish(consumed);
         }
+    }
+
+    /** 已知可见几何数量时，首次借用直接命中对应容量档。其它 VertexConsumer 不受影响。 */
+    public static void reserveVertices(VertexConsumer consumer, int additional) {
+        if (consumer instanceof EntityVertexSink sink && additional > 0) sink.ensureCapacity(Math.addExact(sink.vertexCount, additional));
     }
 
     private final List<Batch> batches = new ArrayList<>();
@@ -100,9 +127,10 @@ public final class GeoBufferSource {
     }
 
     private static VertexSink createSink(RenderType renderType) {
-        return isEntityVertexFormat(renderType.format())
-                ? PREVIEW_SCRATCH.get().acquire()
-                : new OpRecordingConsumer();
+        if (!isEntityVertexFormat(renderType.format())) return new OpRecordingConsumer();
+        PoolState state = POOLS.get();
+        if (state.active != null && !state.active.isFrom(state.preview)) state.lastWorldUse = System.nanoTime();
+        return new EntityVertexSink(state.active);
     }
 
     /**
@@ -162,9 +190,23 @@ public final class GeoBufferSource {
         private static final int FLOATS_PER_VERTEX = 8; // px py pz u v nx ny nz
         private static final int INTS_PER_VERTEX = 3;   // argb, uv1(packed), uv2(packed)
 
-        private float[] floats = new float[FLOATS_PER_VERTEX * 1024];
-        private int[] ints = new int[INTS_PER_VERTEX * 1024];
+        private final VertexArrayPool.Scope scope;
+        private VertexArrayPool.ArraysPair arrays;
+        private float[] floats;
+        private int[] ints;
         private int vertexCount;
+
+        EntityVertexSink(VertexArrayPool.Scope scope) { this.scope = scope; }
+
+        private void ensureCapacity(int required) {
+            if (arrays == null) {
+                arrays = scope == null ? new VertexArrayPool.ArraysPair(VertexArrayPool.capacityFor(required)) : scope.borrowArrays(required);
+            } else {
+                arrays.ensureCapacity(required);
+            }
+            floats = arrays.floats;
+            ints = arrays.ints;
+        }
 
         @Override
         public void addVertex(float x, float y, float z, int color, float u, float v,
@@ -223,17 +265,13 @@ public final class GeoBufferSource {
 
         private int growInts() {
             int vc = this.vertexCount;
-            if ((vc + 1) * INTS_PER_VERTEX > this.ints.length) {
-                this.ints = java.util.Arrays.copyOf(this.ints, this.ints.length * 2);
-            }
+            if (ints == null || vc >= ints.length / INTS_PER_VERTEX) ensureCapacity(vc + 1);
             return vc * INTS_PER_VERTEX;
         }
 
         private int growFloats() {
             int vc = this.vertexCount;
-            if ((vc + 1) * FLOATS_PER_VERTEX > this.floats.length) {
-                this.floats = java.util.Arrays.copyOf(this.floats, this.floats.length * 2);
-            }
+            if (floats == null || vc >= floats.length / FLOATS_PER_VERTEX) ensureCapacity(vc + 1);
             return vc * FLOATS_PER_VERTEX;
         }
 
