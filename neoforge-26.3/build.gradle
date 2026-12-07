@@ -7,6 +7,8 @@ version = project.mod_version
 ext.preprocessTarget = [mc: 260300, sourceLoader: 'neoforge-26.3', overlay: '263']
 apply from: rootProject.file('gradle/preprocess.gradle')
 group = project.maven_group
+
+apply from: rootProject.file('gradle/maven-publish.gradle')
 base {
 	archivesName = project.archives_name
 }

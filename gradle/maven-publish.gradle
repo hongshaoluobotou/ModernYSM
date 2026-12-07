@@ -1,0 +1,67 @@
+apply plugin: 'maven-publish'
+
+def (loader, minecraftTarget) = project.name.split('-', 2)
+def minecraftVersion = minecraftTarget == '26.4' ? project.minecraft_version_264 : project.minecraft_version
+def revision = providers.gradleProperty('mavenRevision')
+
+publishing {
+    publications {
+        create('mavenJava', MavenPublication) {
+            artifactId = "${project.archives_name}-${loader}"
+            def baseVersion = "${project.version}-${loader}+mc${minecraftVersion}"
+            version = revision.map { "${baseVersion}-${it}".toString() }.getOrElse(baseVersion.toString())
+            // 发布可直接安装的模组 JAR，不将内嵌库和开发环境依赖写入 POM。
+            artifact(tasks.named('jar'))
+        }
+    }
+    repositories {
+        maven {
+            name = 'zaku'
+            url = uri('https://maven.zaku.ltd/')
+            credentials {
+                username = providers.environmentVariable('MAVEN_USERNAME').orNull
+                password = providers.environmentVariable('MAVEN_PASSWORD').orNull
+            }
+            authentication { basic(BasicAuthentication) }
+        }
+    }
+}
+
+def repoDir = rootProject.projectDir
+def gitHead = providers.exec {
+    workingDir(repoDir)
+    commandLine('git', 'rev-parse', '--verify', 'HEAD')
+}.standardOutput.asText
+def gitStatus = providers.exec {
+    workingDir(repoDir)
+    commandLine('git', 'status', '--porcelain=v1', '--untracked-files=all')
+}.standardOutput.asText
+
+// 单独提供本地预检，验证坐标来源不需要发布凭据或访问 Maven 仓库。
+def checkBeforePublishingToMavenZaku = tasks.register('checkBeforePublishingToMavenZaku') {
+    group = 'publishing'
+    description = '发布到 maven.zaku.ltd 前，确认 -PmavenRevision 等于当前 Git 提交的完整 SHA，且工作区干净。'
+    doLast {
+        def requested = revision.getOrElse('')
+        if (!(requested ==~ /[0-9a-f]{40}/)) {
+            throw new GradleException('发布到 maven.zaku.ltd 需要通过 -PmavenRevision 指定完整的 Git 提交 SHA。')
+        }
+        def head = gitHead.get().trim()
+        if (requested != head) {
+            throw new GradleException("-PmavenRevision 必须等于当前 HEAD（${head}）。")
+        }
+        if (!gitStatus.get().trim().isEmpty()) {
+            throw new GradleException('发布到 maven.zaku.ltd 要求 Git 工作区干净，请先处理已暂存、未暂存和未跟踪的变更。')
+        }
+    }
+}
+
+def publishToZakuRepository = tasks.named('publishMavenJavaPublicationToZakuRepository') {
+    dependsOn(checkBeforePublishingToMavenZaku)
+}
+
+tasks.register('publishToMavenZaku') {
+    group = 'publishing'
+    description = '检查 Git 提交和工作区后，将当前模块的 JAR 和 POM 发布到 maven.zaku.ltd。'
+    dependsOn(publishToZakuRepository)
+}

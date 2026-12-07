@@ -1,7 +1,6 @@
 // Minecraft 26.3 Fabric 目标。平台源码也供 fabric-26.4 复用。
 plugins {
 	id 'net.fabricmc.fabric-loom' version "${loom_version}"
-	id 'maven-publish'
 }
 
 version = project.mod_version
@@ -149,11 +148,4 @@ jar {
 	from(rootProject.file('LICENSE'))
 }
 
-publishing {
-	publications {
-		create("mavenJava", MavenPublication) {
-			artifactId = project.archives_name
-			from components.java
-		}
-	}
-}
+apply from: rootProject.file('gradle/maven-publish.gradle')
