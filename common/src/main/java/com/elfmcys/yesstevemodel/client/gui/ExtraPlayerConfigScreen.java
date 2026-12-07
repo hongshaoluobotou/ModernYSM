@@ -34,6 +34,8 @@ public class ExtraPlayerConfigScreen extends OptionScreen {
                 .add(new BooleanOptionRow(0, 0, 0, 22, Option.ofBoolean("disable_player_render_third_person", ExtraPlayerRenderConfig.DISABLE_PLAYER_RENDER_THIRD_PERSON)))
                 .add(new BooleanOptionRow(0, 0, 0, 22, Option.ofBoolean("disable_projectile_model", GeneralConfig.DISABLE_PROJECTILE_MODEL)))
                 .add(new BooleanOptionRow(0, 0, 0, 22, Option.ofBoolean("disable_vehicle_model", GeneralConfig.DISABLE_VEHICLE_MODEL)))
+                .add(new EnumOptionRow<>(0, 0, 0, 22, Option.ofEnum("show_vanilla_elytra", GeneralConfig.SHOW_VANILLA_ELYTRA), GeneralConfig.VanillaElytraMode.values(),
+                        mode -> Component.translatable("gui.yes_steve_model.config.show_vanilla_elytra." + mode.name().toLowerCase(java.util.Locale.ROOT))))
                 .add(new BooleanOptionRow(0, 0, 0, 22, Option.ofBoolean("disable_external_first_person_anim", GeneralConfig.DISABLE_EXTERNAL_FP_ANIM)));
 
         OptionGroup performance = new OptionGroup("performance")

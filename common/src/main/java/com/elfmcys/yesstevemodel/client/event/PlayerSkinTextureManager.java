@@ -31,13 +31,13 @@ public class PlayerSkinTextureManager {
         // 模型卡片和材质预览应显示模型包的贴图，而不是假玩家 UUID 对应的原版皮肤。
         if (!PlayerPreviewEntity.isPreviewPlayer(player)
                 && player instanceof AbstractClientPlayer abstractClientPlayer
-                && isDefaultSkin(event.getModelId())) {
+                && isAlexOrSteve(event.getModelId())) {
             event.setTextureLocation(abstractClientPlayer.getSkin().body().texturePath());
         }
         return true;
     }
 
-    private static boolean isDefaultSkin(String str) {
-        return str.equals(STEVE_TEXTURE_ID) || str.equals(ALEX_TEXTURE_ID);
+    public static boolean isAlexOrSteve(String modelId) {
+        return STEVE_TEXTURE_ID.equals(modelId) || ALEX_TEXTURE_ID.equals(modelId);
     }
 }

@@ -1,4 +1,10 @@
 {
+  "gui.yes_steve_model.config.show_vanilla_elytra": "[Експериментально] Показувати звичайні елітри",
+  "gui.yes_steve_model.config.show_vanilla_elytra.desc": "Авто: елітри відображаються лише за наявності дійсної матриці кріплення моделі. Власні ефекти польоту моделі не розпізнаються, тому можуть відображатися разом з елітрами. У режимі «Усі моделі» за відсутності придатного кріплення використовується звичайна точка на спині.",
+  "gui.yes_steve_model.config.show_vanilla_elytra.off": "Приховати елітри",
+  "gui.yes_steve_model.config.show_vanilla_elytra.alex_steve": "Лише Алекс/Стів",
+  "gui.yes_steve_model.config.show_vanilla_elytra.auto": "Авто",
+  "gui.yes_steve_model.config.show_vanilla_elytra.all": "Усі моделі",
   "gui.yes_steve_model.config.animation_lod": "[Експериментально] LOD анімації",
   "gui.yes_steve_model.config.animation_lod.desc": "Вимкнено: без змін. Збалансований: далі ніж 8 блоків частота анімації моделей поетапно знижується до 30/20/10/5 оновлень за секунду. Агресивний: до 20/10/5. Враховується лише відстань, а не кут огляду чи наближення підзорної труби, тож далекі моделі в центрі екрана також можуть оновлюватися рідше.",
   "gui.yes_steve_model.config.animation_lod.off": "Вимкнено",

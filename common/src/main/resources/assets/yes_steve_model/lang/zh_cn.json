@@ -1,4 +1,10 @@
 {
+  "gui.yes_steve_model.config.show_vanilla_elytra": "[实验性] 显示原版鞘翅",
+  "gui.yes_steve_model.config.show_vanilla_elytra.desc": "自动判断挡位：模型有有效的鞘翅定位矩阵才显示，但这无法判断模型是否已有自定义飞行表现，可能同时显示两者。全模型显示在没有可用定位时采用原版背部挂点。",
+  "gui.yes_steve_model.config.show_vanilla_elytra.off": "不显示鞘翅",
+  "gui.yes_steve_model.config.show_vanilla_elytra.alex_steve": "仅 Alex/Steve",
+  "gui.yes_steve_model.config.show_vanilla_elytra.auto": "自动判断",
+  "gui.yes_steve_model.config.show_vanilla_elytra.all": "全模型显示",
   "gui.yes_steve_model.config.animation_lod": "[实验性] 动画 LOD",
   "gui.yes_steve_model.config.animation_lod.desc": "关闭：保持原样；平衡：8 格外模型帧率逐级降至 30/20/10/5 次每秒；激进：模型帧率降至 20/10/5 次每秒。目前仅按距离分档，不考虑视角或望远镜缩放，画面中央的远处模型也可能降频。",
   "gui.yes_steve_model.config.animation_lod.off": "关闭",

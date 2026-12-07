@@ -1,4 +1,10 @@
 {
+  "gui.yes_steve_model.config.show_vanilla_elytra": "[Eksperimental] Tampilkan elitra bawaan",
+  "gui.yes_steve_model.config.show_vanilla_elytra.desc": "Otomatis: elitra hanya tampil jika model memiliki matriks titik pemasangan yang valid. Ini tidak mendeteksi efek terbang khusus, sehingga keduanya dapat tampil bersamaan. Semua model menggunakan titik pemasangan bawaan di punggung jika tidak ada titik yang valid.",
+  "gui.yes_steve_model.config.show_vanilla_elytra.off": "Sembunyikan elitra",
+  "gui.yes_steve_model.config.show_vanilla_elytra.alex_steve": "Hanya Alex/Steve",
+  "gui.yes_steve_model.config.show_vanilla_elytra.auto": "Otomatis",
+  "gui.yes_steve_model.config.show_vanilla_elytra.all": "Semua model",
   "gui.yes_steve_model.config.animation_lod": "[Eksperimental] LOD animasi",
   "gui.yes_steve_model.config.animation_lod.desc": "Nonaktif: tidak berubah. Seimbang: di luar 8 blok, pembaruan animasi model turun bertahap ke 30/20/10/5 kali per detik. Agresif: turun ke 20/10/5. Hanya jarak yang diperhitungkan, bukan sudut pandang atau zum teropong. Model jauh di tengah layar pun bisa lebih jarang diperbarui.",
   "gui.yes_steve_model.config.animation_lod.off": "Nonaktif",

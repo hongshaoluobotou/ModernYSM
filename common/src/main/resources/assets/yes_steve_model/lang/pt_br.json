@@ -1,4 +1,10 @@
 {
+  "gui.yes_steve_model.config.show_vanilla_elytra": "[Experimental] Mostrar élitros do Minecraft",
+  "gui.yes_steve_model.config.show_vanilla_elytra.desc": "Automático: só mostra os élitros se o modelo tiver uma matriz de ancoragem válida. Isso não detecta efeitos de voo personalizados, então os dois podem aparecer juntos. No modo Todos os modelos, usa-se o ponto de ancoragem padrão nas costas se não houver um válido.",
+  "gui.yes_steve_model.config.show_vanilla_elytra.off": "Ocultar élitros",
+  "gui.yes_steve_model.config.show_vanilla_elytra.alex_steve": "Apenas Alex/Steve",
+  "gui.yes_steve_model.config.show_vanilla_elytra.auto": "Automático",
+  "gui.yes_steve_model.config.show_vanilla_elytra.all": "Todos os modelos",
   "gui.yes_steve_model.config.animation_lod": "[Experimental] LOD de animação",
   "gui.yes_steve_model.config.animation_lod.desc": "Desativado: sem mudanças. Equilibrado: além de 8 blocos, as animações dos modelos passam gradualmente a 30/20/10/5 atualizações por segundo. Agressivo: passam a 20/10/5. Só a distância é considerada, não o ângulo de visão nem o zoom da luneta. Modelos distantes no centro da tela também podem atualizar com menos frequência.",
   "gui.yes_steve_model.config.animation_lod.off": "Desativado",

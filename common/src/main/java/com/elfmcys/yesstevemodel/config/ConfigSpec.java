@@ -107,6 +107,16 @@ public final class ConfigSpec {
             return register(new EnumValue<>(key, defaultValue, defaultValue.getDeclaringClass()));
         }
 
+        /** 把同名旧布尔值迁移为枚举，已有枚举值不变。 */
+        public <E extends Enum<E>> EnumValue<E> defineEnum(String key, E defaultValue, E legacyFalse, E legacyTrue) {
+            List<String> fullPath = new ArrayList<>(path);
+            fullPath.add(key);
+            if (config.get(fullPath) instanceof Boolean enabled) {
+                config.set(fullPath, (enabled ? legacyTrue : legacyFalse).name());
+            }
+            return defineEnum(key, defaultValue);
+        }
+
         public StringValue define(String key, String defaultValue) {
             return register(new StringValue(key, defaultValue));
         }

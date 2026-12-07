@@ -17,7 +17,7 @@
     "client.EntityRenderDispatcherMixin", "client.EntityRendererInvoker", "client.WorldRendererMixin",
     "client.FirstPersonHandsAndItemsRendererMixin",
     "client.AvatarRendererTaczHandMixin",
-    "client.ClientPacketListenerRespawnMixin", "client.VertexArrayFrameMixin"
+    "client.ClientPacketListenerRespawnMixin", "client.VertexArrayFrameMixin", "client.EquipmentAssetsAccessor"
   ],
   "mixins": [
     "AbstractArrowAccessor", "AbstractArrowEntityMixin", "ConnectionAccessor", "EntityMixin", "LivingEntityEffectMixin", "PlayerListMixin", "ProjectileEntityMixin",

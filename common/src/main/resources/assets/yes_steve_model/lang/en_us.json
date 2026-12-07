@@ -1,4 +1,10 @@
 {
+  "gui.yes_steve_model.config.show_vanilla_elytra": "[Experimental] Show vanilla elytra",
+  "gui.yes_steve_model.config.show_vanilla_elytra.desc": "Automatic follows official YSM: a valid locator matrix allows vanilla wings, even if the model already has custom flight visuals. All models falls back to the vanilla back position when no locator is usable.",
+  "gui.yes_steve_model.config.show_vanilla_elytra.off": "Hide elytra",
+  "gui.yes_steve_model.config.show_vanilla_elytra.alex_steve": "Alex/Steve only",
+  "gui.yes_steve_model.config.show_vanilla_elytra.auto": "Automatic",
+  "gui.yes_steve_model.config.show_vanilla_elytra.all": "All models",
   "gui.yes_steve_model.config.animation_lod": "[Experimental] Animation LOD",
   "gui.yes_steve_model.config.animation_lod.off": "Off",
   "gui.yes_steve_model.config.animation_lod.balanced": "Balanced",

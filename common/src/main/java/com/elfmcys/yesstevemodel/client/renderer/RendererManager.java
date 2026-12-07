@@ -1,6 +1,7 @@
 package com.elfmcys.yesstevemodel.client.renderer;
 
 import com.elfmcys.yesstevemodel.YesSteveModel;
+import com.elfmcys.yesstevemodel.mixin.client.EquipmentAssetsAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -58,8 +59,8 @@ public class RendererManager {
                 Minecraft.getInstance().getMapRenderer(),
                 resourceManager,
                 Minecraft.getInstance().getEntityModels(),
-                // 26.3 port: Minecraft 未暴露 EquipmentAssetManager；本渲染器不使用装备资产渲染，传空实例即可。
-                new net.minecraft.client.resources.model.EquipmentAssetManager(),
+                // 鞘翅走原版装备资源层，必须共享已完成资源重载的资产管理器。
+                ((EquipmentAssetsAccessor) entityRenderDispatcher).ysm$getEquipmentAssets(),
                 Minecraft.getInstance().getAtlasManager(),
                 Minecraft.getInstance().font,
                 Minecraft.getInstance().playerSkinRenderCache(),

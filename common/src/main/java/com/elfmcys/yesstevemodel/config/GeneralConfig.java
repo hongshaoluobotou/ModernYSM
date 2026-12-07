@@ -23,6 +23,9 @@ public class GeneralConfig {
     public static BooleanValue DISABLE_VEHICLE_MODEL;
 
     public static BooleanValue DISABLE_EXTERNAL_FP_ANIM;
+    public static EnumValue<VanillaElytraMode> SHOW_VANILLA_ELYTRA;
+
+    public enum VanillaElytraMode { OFF, ALEX_STEVE, AUTO, ALL }
 
     public static DoubleValue SOUND_VOLUME;
 
@@ -105,6 +108,14 @@ public class GeneralConfig {
         DISABLE_VEHICLE_MODEL = builder.define("DisableVehicleModel", false);
         builder.comment("Disable first person animation from other mods.");
         DISABLE_EXTERNAL_FP_ANIM = builder.define("DisableExternalFirstPersonAnim", false);
+        builder.comment("实验性：仅控制 YSM 模型上的原版鞘翅层，不影响滑翔或模型自己的动画。",
+                "OFF：不显示。ALEX_STEVE（默认）：仅内置 Alex / Steve。",
+                "AUTO：按官方规则，仅在模型有有效的动画后鞘翅定位矩阵时显示；不根据飞行动画名猜测。",
+                "不默认使用 AUTO：有效定位只说明有挂点，不能判断模型是否已有自定义飞行表现，可能同时显示两者。",
+                "ALL：所有模型都允许显示，定位无效时使用原版背部挂点，可能与自定义几何重叠。",
+                "所有挡位均不会给没有翅膀装备资源的胸部物品添加翅膀。");
+        SHOW_VANILLA_ELYTRA = builder.defineEnum("ShowVanillaElytra", VanillaElytraMode.ALEX_STEVE,
+                VanillaElytraMode.OFF, VanillaElytraMode.AUTO);
         builder.remove("UseCompatibilityRenderer");
         builder.remove("UseGpuRenderer");
         LAZY_MODEL_LOADING = builder.define("LazyModelLoading", true);

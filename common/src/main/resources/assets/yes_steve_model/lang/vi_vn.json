@@ -1,4 +1,10 @@
 {
+  "gui.yes_steve_model.config.show_vanilla_elytra": "[Thử nghiệm] Hiện cánh cứng mặc định",
+  "gui.yes_steve_model.config.show_vanilla_elytra.desc": "Tự động: chỉ hiện cánh cứng khi mô hình có ma trận gắn cánh hợp lệ. Chế độ này không nhận biết hiệu ứng bay riêng của mô hình nên cả hai có thể hiện cùng lúc. Chế độ Mọi mô hình dùng điểm gắn mặc định trên lưng khi không có điểm gắn hợp lệ.",
+  "gui.yes_steve_model.config.show_vanilla_elytra.off": "Ẩn cánh cứng",
+  "gui.yes_steve_model.config.show_vanilla_elytra.alex_steve": "Chỉ Alex/Steve",
+  "gui.yes_steve_model.config.show_vanilla_elytra.auto": "Tự động",
+  "gui.yes_steve_model.config.show_vanilla_elytra.all": "Mọi mô hình",
   "gui.yes_steve_model.config.animation_lod": "[Thử nghiệm] LOD hoạt ảnh",
   "gui.yes_steve_model.config.animation_lod.desc": "Tắt: giữ nguyên. Cân bằng: ngoài 8 khối, hoạt ảnh của mô hình giảm dần xuống 30/20/10/5 lần cập nhật mỗi giây. Mạnh: giảm xuống 20/10/5 lần. Chỉ xét khoảng cách, không xét góc nhìn hoặc độ thu phóng của ống nhòm, nên mô hình ở xa tại giữa màn hình cũng có thể cập nhật ít hơn.",
   "gui.yes_steve_model.config.animation_lod.off": "Tắt",

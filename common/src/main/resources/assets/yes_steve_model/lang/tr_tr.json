@@ -1,4 +1,10 @@
 {
+  "gui.yes_steve_model.config.show_vanilla_elytra": "[Deneysel] Varsayılan elitraları göster",
+  "gui.yes_steve_model.config.show_vanilla_elytra.desc": "Otomatik: yalnızca modelin geçerli bir elitra bağlantı matrisi varsa gösterir. Modelin özel uçuş efektlerini algılamaz; bu nedenle ikisi birlikte görünebilir. Tüm modeller modu, geçerli konum yoksa sırttaki varsayılan bağlantı noktasını kullanır.",
+  "gui.yes_steve_model.config.show_vanilla_elytra.off": "Elitrayı gizle",
+  "gui.yes_steve_model.config.show_vanilla_elytra.alex_steve": "Yalnızca Alex/Steve",
+  "gui.yes_steve_model.config.show_vanilla_elytra.auto": "Otomatik",
+  "gui.yes_steve_model.config.show_vanilla_elytra.all": "Tüm modeller",
   "gui.yes_steve_model.config.animation_lod": "[Deneysel] Animasyon LOD",
   "gui.yes_steve_model.config.animation_lod.desc": "Kapalı: değişiklik yok. Dengeli: 8 bloğun ötesindeki model animasyonları saniyede kademeli olarak 30/20/10/5 kez güncellenir. Agresif: 20/10/5 keze düşer. Yalnızca mesafe dikkate alınır; bakış açısı ve dürbün yakınlaştırması hesaba katılmaz. Ekranın ortasındaki uzak modeller de daha seyrek güncellenebilir.",
   "gui.yes_steve_model.config.animation_lod.off": "Kapalı",

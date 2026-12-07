@@ -1,4 +1,10 @@
 {
+  "gui.yes_steve_model.config.show_vanilla_elytra": "[실험적] 바닐라 겉날개 표시",
+  "gui.yes_steve_model.config.show_vanilla_elytra.desc": "자동: 모델에 유효한 겉날개 부착 행렬이 있을 때만 표시합니다. 모델 자체의 비행 연출은 판별하지 않으므로 둘 다 표시될 수 있습니다. 모든 모델 모드는 유효한 부착 위치가 없으면 바닐라의 등 위치를 사용합니다.",
+  "gui.yes_steve_model.config.show_vanilla_elytra.off": "겉날개 숨기기",
+  "gui.yes_steve_model.config.show_vanilla_elytra.alex_steve": "Alex/Steve만",
+  "gui.yes_steve_model.config.show_vanilla_elytra.auto": "자동",
+  "gui.yes_steve_model.config.show_vanilla_elytra.all": "모든 모델",
   "gui.yes_steve_model.config.animation_lod": "[실험적] 애니메이션 LOD",
   "gui.yes_steve_model.config.animation_lod.desc": "끄기: 변경 없음. 균형: 8블록 밖 모델의 애니메이션 갱신을 초당 30/20/10/5회로 단계적으로 줄입니다. 적극적: 초당 20/10/5회로 줄입니다. 거리만 고려하며 시야각이나 망원경 확대는 고려하지 않으므로 화면 중앙의 먼 모델도 갱신 빈도가 낮아질 수 있습니다.",
   "gui.yes_steve_model.config.animation_lod.off": "끄기",

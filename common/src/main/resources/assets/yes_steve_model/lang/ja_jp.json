@@ -1,4 +1,10 @@
 {
+  "gui.yes_steve_model.config.show_vanilla_elytra": "[実験的] バニラのエリトラを表示",
+  "gui.yes_steve_model.config.show_vanilla_elytra.desc": "自動判定：モデルに有効なエリトラの取り付け行列がある場合のみ表示します。モデル独自の飛行演出は判別しないため、両方が同時に表示される場合があります。「全モデルで表示」では、有効な取り付け位置がない場合にバニラの背中の位置を使用します。",
+  "gui.yes_steve_model.config.show_vanilla_elytra.off": "エリトラを非表示",
+  "gui.yes_steve_model.config.show_vanilla_elytra.alex_steve": "Alex/Steve のみ",
+  "gui.yes_steve_model.config.show_vanilla_elytra.auto": "自動判定",
+  "gui.yes_steve_model.config.show_vanilla_elytra.all": "全モデルで表示",
   "gui.yes_steve_model.config.animation_lod": "[実験的] アニメーション LOD",
   "gui.yes_steve_model.config.animation_lod.desc": "オフ：変更なし。バランス：8 ブロックより遠いモデルのアニメーションを毎秒 30/20/10/5 回に段階的に下げます。積極的：毎秒 20/10/5 回に下げます。距離のみで判定し、視野角や望遠鏡のズームは考慮しないため、画面中央の遠いモデルも更新頻度が下がることがあります。",
   "gui.yes_steve_model.config.animation_lod.off": "オフ",
