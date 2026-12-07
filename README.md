@@ -4,13 +4,13 @@
 
 ## 安装
 
-请选择与游戏版本和加载器匹配的 `openysm` JAR，放入 `mods/`。不同构建目标的 JAR 文件名相同，请按下载项的名称区分。所有构建目标均需要 Java 25 或更高版本，模组 ID 为 `yes_steve_model`。
+[Actions](https://github.com/hongshaoluobotou/ModernYSM/actions)和[Releases](https://github.com/hongshaoluobotou/ModernYSM/releases)都有，[Actions](https://github.com/hongshaoluobotou/ModernYSM/actions)更新但缺少实际验证，可能崩客户端。若要下载[Actions](https://github.com/hongshaoluobotou/ModernYSM/actions)中构建好的版本，需要登录GitHub账号。
 
-| Minecraft | 加载器 | 构建所用依赖 | CI 下载项 |
+| Minecraft | 加载器 | 构建所用依赖 | GitHub Actions 构件 |
 | --- | --- | --- | --- |
-| 26.3 | Fabric | Loader 0.19.5、Fabric API 0.161.0+26.3 | `openysm-fabric` |
-| 26.3 | NeoForge | NeoForge 26.3.0.99 | `openysm-neoforge` |
-| 26.3 | Forge | Forge 26.3-66.1.2 | `openysm-forge` |
+| 26.3 | Fabric | Loader 0.19.5、Fabric API 0.161.0+26.3 | `openysm-fabric-26.3` |
+| 26.3 | NeoForge | NeoForge 26.3.0.99 | `openysm-neoforge-26.3` |
+| 26.3 | Forge | Forge 26.3-66.1.2 | `openysm-forge-26.3` |
 | 26.4-rc-1 | Fabric | Loader 0.20.1、Fabric API 0.168.1+26.4 | `openysm-fabric-26.4` |
 
 ## 使用
@@ -25,7 +25,7 @@
 
 ## 26.3 模组联动
 
-下表记录的是 26.3 的适配情况，不代表 26.4 已验证。26.4 暂未启用 Touhou Little Maid 联动。
+下表记录的是 26.3 的适配情况，26.4 没验证也暂未联动 Touhou Little Maid 。
 
 > [!WARNING]
 > 联动mod可能有很多bug，即便有✓。遇到bug请务必开个issue
@@ -68,28 +68,15 @@
 | Modrinth unofficial port | `0.8.6+fabric26.3` | ✓ | 无对应版 | 无对应版 | [Modrinth](https://modrinth.com/mod/tacz-refabricated-unofficial-port) |
 | TACZ-updated | `1.1.8+mc26.3` | ✓ | ✓ | ✓ | [源码／发布](https://github.com/fmpapierz/TACZ-updated) |
 
-<details>
-<summary><strong>Fabric：Carpet 系列适配</strong>（专门实机适配的）</summary>
+### Carpet 系列
 
-- **Carpet** `26.3+v260915`：[源码／发布](https://github.com/gnembon/fabric-carpet)
-- **CarpetGUI** `2.0.0`：[源码／发布](https://github.com/hotpad100c/carpetgui)
-- **TIS Addition** `1.84.0`：[源码／发布](https://github.com/TISUnion/Carpet-TIS-Addition) · [官网](https://carpet.tis.world)
-- **AMS Addition** `26.3`：[源码／发布](https://github.com/Minecraft-AMS/Carpet-AMS-Addition) · [官网](https://minecraft-ams.github.io/carpetamsaddition/)
-- **GUGU Addition** `1.1.3`：[Modrinth](https://modrinth.com/mod/carpet-gugu-addition) · [源码](https://github.com/DaCong114514qwq/Carpet-GUGU-Addition)
-- **Gugle Carpet Addition** `2.12.8+build.97`（包装版）：[项目](https://github.com/Gu-ZT/gugle-carpet-addition) · [包装器源码](https://github.com/Cjsah/ModWrapper)
-- **Ayaka Addition** `0.24.0`：[源码／发布](https://github.com/AyakaCraft/Carpet-Ayaka-Addition)
-- **Extra Extras** `26.3-1.4.2`：[源码／发布](https://github.com/Thedustbustr/Carpet-Extra-Extras)
-- **Ice Addition** `3.6.3`：[源码／发布](https://github.com/Ice2974/Carpet-Ice-Addition)
-- **IGNY Addition** `1.21.1`：[源码／发布](https://github.com/liuyuexiaoyu1/Carpet-Igny-Addition)
-- **Org Addition** `1.46.0`：[源码／发布](https://github.com/fcsailboat/Carpet-Org-Addition)
-- **PRY Addition** `1.3.1`：[源码／发布](https://github.com/brokeyuan/Carpet-PRY-Addition)
-- **ROF Addition** `1.6.4.1`：[源码／发布](https://github.com/Melationin/ROF-Carpet-Addition)
-- **REMS Addition** `1.3.33`：[源码／发布](https://github.com/Hure-herd/REMS-Carpet-Addition)
-- **Crystal Carpet Addition** `1.15.0+mc26.3`：[Modrinth](https://modrinth.com/mod/crystalcarpetaddition) · [源码](https://github.com/Crystal0404/CrystalCarpetAddition)
-- **Aji Addition** `2.3.0`：[Modrinth](https://modrinth.com/mod/carpet-aji-addition) · [源码](https://github.com/aji110905/Carpet-Aji-Addition)
-- **FGA Addition** `1.7.1`：[源码／发布](https://github.com/halfkite/Carpet-FGA-Addition)
+Fabric 专用，实机测过没问题👌
 
-</details>
+| 模组 | 已验证版本 | 获取链接 |
+|---|---|---|
+| Carpet | `26.3+v260915` | [源码／发布](https://github.com/gnembon/fabric-carpet) |
+| TIS Addition | `1.84.0` | [源码／发布](https://github.com/TISUnion/Carpet-TIS-Addition) · [官网](https://carpet.tis.world) |
+| AMS Addition | `26.3` | [源码／发布](https://github.com/Minecraft-AMS/Carpet-AMS-Addition) · [官网](https://minecraft-ams.github.io/carpetamsaddition/) |
 
 ## 开发
 
