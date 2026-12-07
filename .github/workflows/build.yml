@@ -52,7 +52,7 @@ jobs:
             fabric-26.3/build/libs/openysm-*.jar
             !**/*-sources.jar
           if-no-files-found: error
-      - name: Upload NeoForge jar
+      - name: Upload NeoForge 26.3 jar
         if: matrix.os == 'ubuntu-latest'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -70,7 +70,7 @@ jobs:
             fabric-26.4/build/libs/openysm-*.jar
             !**/*-sources.jar
           if-no-files-found: error
-      - name: Upload Forge jar
+      - name: Upload Forge 26.3 jar
         if: matrix.os == 'ubuntu-latest'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
