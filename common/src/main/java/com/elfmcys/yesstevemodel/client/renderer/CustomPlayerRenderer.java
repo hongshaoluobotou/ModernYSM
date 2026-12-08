@@ -13,12 +13,14 @@ import com.elfmcys.yesstevemodel.client.renderer.layer.CustomPlayerItemInHandLay
 import com.elfmcys.yesstevemodel.client.renderer.layer.CustomPlayerParrotLayer;
 import com.elfmcys.yesstevemodel.event.api.SpecialPlayerRenderEvent;
 import com.elfmcys.yesstevemodel.geckolib3.geo.GeoReplacedEntityRenderer;
+import com.elfmcys.yesstevemodel.geckolib3.geo.animated.AnimatedGeoModel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.network.chat.Component;
@@ -29,10 +31,17 @@ import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.scores.Team;
 import org.jetbrains.annotations.NotNull;
+import rip.ysm.compat.firstperson.FirstPersonCompat;
 
 public class CustomPlayerRenderer extends GeoReplacedEntityRenderer<Player, CustomPlayerEntity> {
 
     private Identifier currentTexture;
+
+    @Override
+    protected Runnable applyRenderPose(CustomPlayerEntity entity, AnimatedGeoModel model,
+                                       PoseStack pose, int light, float partialTick, RenderType renderType) {
+        return FirstPersonCompat.bodyVisibility(getLayerRenderState()).applyTo(model);
+    }
 
     public CustomPlayerRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -144,7 +153,9 @@ public class CustomPlayerRenderer extends GeoReplacedEntityRenderer<Player, Cust
             // GUI 预览使用提取阶段指定的光照，不再从预览实体脚下的世界重新采样。
             int renderLight = (isPreviewPlayer || rotFlags == 1) && vanillaState != null
                     ? vanillaState.lightCoords : packedLight;
-            renderEntityWithTexture(capability, renderEvent.getTextureLocation(), player.getYRot(), partialTick, poseStack, bufferSource, renderLight);
+            var animation = FirstPersonCompat.isLoaded() && player == Minecraft.getInstance().player
+                    && (rotFlags == 1 || isPaperdoll) ? capability.preparePreviewAnimation() : capability;
+            renderEntityWithTexture(animation, renderEvent.getTextureLocation(), player.getYRot(), partialTick, poseStack, bufferSource, renderLight);
         } finally {
             RenderBridge.preview = oldPreview;
             RenderBridge.extraPlayer = oldExtraPlayer;

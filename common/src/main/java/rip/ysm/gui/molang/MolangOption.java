@@ -55,7 +55,7 @@ public final class MolangOption {
 
     private static void evaluate(AnimatableEntity<?> animatable, String expr, Consumer<String> consumer) {
         try {
-            animatable.executeExpression(GeckoLibCache.parseSimpleExpression(expr), true, false, consumer);
+            animatable.executeExternalExpression(GeckoLibCache.parseSimpleExpression(expr), consumer);
         } catch (ParseException e) {
             YesSteveModel.LOGGER.error(e);
         }
@@ -63,7 +63,7 @@ public final class MolangOption {
 
     private static void execute(AnimatableEntity<?> animatable, String expr) {
         try {
-            animatable.executeExpression(GeckoLibCache.parseSimpleExpression(expr), true, false, null);
+            animatable.executeExternalExpression(GeckoLibCache.parseSimpleExpression(expr), null);
             if (!GeckoLibCache.isRoamingVariableAssignment(expr) && NetworkHandler.isClientConnected() && !ServerConfig.LOW_BANDWIDTH_USAGE.get()) {
                 NetworkHandler.sendToServer(new C2SRequestExecuteMolangPacket(expr, animatable.getEntity().getId()));
             }

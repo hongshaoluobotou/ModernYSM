@@ -144,10 +144,14 @@ public class PlayerEntityFrameState extends LivingEntityFrameState<Player> {
 
     @Override
     public void onTickUpdate(int currentTick, int previousTick) {
-        if (this.isLocalPlayer) {
+        if (this.isLocalPlayer && tracksGlobalHeadYaw()) {
             updateHeadYaw(this.entity, currentTick, previousTick);
         }
         super.onTickUpdate(currentTick, previousTick);
+    }
+
+    protected boolean tracksGlobalHeadYaw() {
+        return true;
     }
 
     private static void updateHeadYaw(Player player, int currentTick, int previousTick) {

@@ -1,13 +1,13 @@
 package rip.ysm.compat.gun.tacz;
 
 import com.elfmcys.yesstevemodel.client.animation.molang.CtrlBinding;
-import com.elfmcys.yesstevemodel.client.compat.tacz.TaczAccess;
 import com.elfmcys.yesstevemodel.client.entity.LivingAnimatable;
 import com.elfmcys.yesstevemodel.geckolib3.core.builder.ILoopType;
 import com.elfmcys.yesstevemodel.geckolib3.core.event.predicate.AnimationEvent;
 import com.elfmcys.yesstevemodel.geckolib3.core.enums.PlayState;
 import com.elfmcys.yesstevemodel.geckolib3.geo.animated.AnimatedGeoModel;
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
@@ -24,21 +24,33 @@ public final class TacCompat {
     }
 
     public static boolean isLoaded() {
-        return TaczAccess.get() != null;
+        return TacAccess.get() != null;
     }
 
     public static boolean isGun(ItemStack stack) {
-        return isLoaded() && TaczAccess.get().isGun(stack);
+        return isLoaded() && TacAccess.get().isGun(stack);
     }
 
-    private static TaczAccess.State state(LivingEntity entity) {
-        return isLoaded() ? TaczAccess.get().state(entity) : new TaczAccess.State(0, 0, 0, 0, 0);
+    public static boolean shouldUseTaczRenderer() {
+        return TacAccess.shouldUseTaczRenderer();
+    }
+
+    public static boolean shouldReplacePlayerHand(LocalPlayer player) {
+        return TacAccess.shouldReplacePlayerHand(player);
+    }
+
+    public static String getGunType(ItemStack stack) {
+        return isLoaded() ? TacAccess.get().gunType(stack) : "";
+    }
+
+    private static TacAccess.State state(LivingEntity entity) {
+        return isLoaded() ? TacAccess.get().state(entity) : new TacAccess.State(0, 0, 0, 0, 0);
     }
 
     public static void registerControllerFunctions(CtrlBinding binding) {
         // 即使未安装 TACZ 也注册同名同型绑定，避免模型表达式解析期塌缩成常量 0。
         binding.livingEntityVar("tac_hold_gun", ctx -> isGun(ctx.entity().getMainHandItem()));
-        binding.livingEntityVar("tac_gun_type", ctx -> isLoaded() ? TaczAccess.get().gunType(ctx.entity().getMainHandItem()) : "");
+        binding.livingEntityVar("tac_gun_type", ctx -> getGunType(ctx.entity().getMainHandItem()));
         binding.livingEntityVar("tac_gun_id", ctx -> {
             Identifier id = getGunTexture(ctx.entity().getMainHandItem());
             return id == null ? "" : id.toString();
@@ -48,7 +60,7 @@ public final class TacCompat {
         binding.livingEntityVar("tac_is_reload", ctx -> state(ctx.entity()).reload() > 0);
         binding.livingEntityVar("tac_is_melee", ctx -> state(ctx.entity()).melee() > 0);
         binding.livingEntityVar("tac_is_draw", ctx -> state(ctx.entity()).draw() > 0);
-        binding.livingEntityVar("tac_fire_mode", ctx -> isLoaded() ? TaczAccess.get().fireMode(ctx.entity().getMainHandItem()) : "");
+        binding.livingEntityVar("tac_fire_mode", ctx -> isLoaded() ? TacAccess.get().fireMode(ctx.entity().getMainHandItem()) : "");
     }
 
     public static PlayState handleTaczAnimState(LivingEntity entity, AnimationEvent<? extends LivingAnimatable<?>> event, String animation, ILoopType loopType) {
@@ -69,7 +81,7 @@ public final class TacCompat {
     public static PlayState handleGunActionAnimState(ItemStack stack, AnimationEvent<? extends LivingAnimatable<?>> event) {
         if (!isGun(stack)) return null;
         LivingEntity entity = event.getAnimatable().getEntity();
-        TaczAccess.State state = state(entity);
+        TacAccess.State state = state(entity);
         String prefix;
         if (state.reload() > 0) prefix = "tac:reload:";
         else if (state.melee() > 0) prefix = "tac:melee:";
@@ -95,7 +107,7 @@ public final class TacCompat {
         ConditionTAC conditions = event.getAnimatable().getModelConfig().getTAC();
         String custom = conditions == null ? "" : conditions.doTest(stack, prefix);
         if (!custom.isBlank()) return play(event, custom, loop);
-        String type = TaczAccess.get().gunType(stack);
+        String type = getGunType(stack);
         return play(event, prefix + (type.equals("pistol") ? "pistol" : type.equals("rpg") ? "rpg" : "rifle"), loop);
     }
 
@@ -105,14 +117,14 @@ public final class TacCompat {
     }
 
     public static Identifier getGunTexture(ItemStack stack) {
-        return isLoaded() ? TaczAccess.get().gunId(stack) : null;
+        return isLoaded() ? TacAccess.get().gunId(stack) : null;
     }
 
     // 旧签名保留给现有调用方；26.3 挂枪改由持物层带 collector 提交，不再即时渲染。
     public static void applyItemTransform(ItemStack stack, AnimatedGeoModel model, LivingEntity entity, PoseStack poseStack, int light, float partialTick) {
     }
 
-    // 提交期上下文已由持物层的 TaczRenderScope 成对设置/恢复，保留旧签名兼容其它调用方。
+    // 提交期上下文已由持物层的 TacRenderScope 成对设置/恢复，保留旧签名兼容其它调用方。
     public static void handleGunSound(LivingEntity entity, ItemStack stack) {
     }
 

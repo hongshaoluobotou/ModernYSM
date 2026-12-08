@@ -21,6 +21,7 @@ public class AudioPlayerManager {
     private final ReferenceArrayList<IAudioPlayer> playerList = new ReferenceArrayList<>(0);
 
     public boolean playSound(AnimatableEntity<?> entity, int soundId, String soundName, boolean forceReplace, @Nullable Consumer<YSMTickableSoundInstance> callback) {
+        if (entity.isVisualOnlyAnimation()) return false;
         YSMTickableSoundInstance soundInstance;
         if (soundName.contains(":")) {
             Identifier resourceLocationTryParse = Identifier.tryParse(soundName);

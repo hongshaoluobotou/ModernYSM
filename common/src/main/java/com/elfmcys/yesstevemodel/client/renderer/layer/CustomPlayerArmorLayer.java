@@ -2,11 +2,13 @@ package com.elfmcys.yesstevemodel.client.renderer.layer;
 
 import com.elfmcys.yesstevemodel.client.renderer.GeoBufferSource;
 import com.elfmcys.yesstevemodel.client.entity.CustomPlayerEntity;
+import rip.ysm.compat.firstperson.FirstPersonCompat;
 import rip.ysm.compat.simplehats.SimpleHatsHelper;
 import com.elfmcys.yesstevemodel.geckolib3.geo.GeoLayerRenderer;
 import com.elfmcys.yesstevemodel.geckolib3.geo.animated.AnimatedGeoModel;
 import com.elfmcys.yesstevemodel.geckolib3.util.RenderUtils;
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
@@ -34,6 +36,9 @@ public class CustomPlayerArmorLayer extends GeoLayerRenderer<CustomPlayerEntity>
     @Override
     public void render(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, GeoBufferSource bufferSource, int packedLightIn, CustomPlayerEntity entityLivingBaseIn, float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch, AvatarRenderState renderState) {
         Player player = entityLivingBaseIn.getEntity();
+        if (player instanceof LocalPlayer && FirstPersonCompat.shouldHideHead()) {
+            return;
+        }
         AnimatedGeoModel model = entityLivingBaseIn.getCurrentModel();
         if (model != null && !model.headBones().isEmpty()) {
             ItemStack itemBySlot = player.getItemBySlot(EquipmentSlot.HEAD);

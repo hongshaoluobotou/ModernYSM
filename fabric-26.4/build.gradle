@@ -13,7 +13,7 @@ loom { mods { yes_steve_model { sourceSet sourceSets.main } } }
 sourceSets {
     main {
         java {
-            setSrcDirs([preprocessedSource('common'), preprocessedSource('fabric-26.3'), preprocessedSource('compat-stubs')])
+            setSrcDirs(preprocessedMainSources())
             def commonSource = preprocessedSource('common').toPath()
             def stubSource = preprocessedSource('compat-stubs').toPath()
             exclude { e ->

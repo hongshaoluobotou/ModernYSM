@@ -22,6 +22,7 @@
 | `fabric-26.3/`、`neoforge-26.3/`、`forge-26.3/` | Minecraft 26.3 加载器入口和平台桥接；目录名与 Gradle 项目名一致 |
 | `fabric-26.4/` | Minecraft 26.4 Fabric 构建目标；复用 `fabric-26.3/` 源码，保留独立元数据 |
 | `compat-stubs/` | 未启用联动的编译存根；是否选入由模块构建配置决定 |
+| `compat-firstperson/` | 仅由 Fabric / NeoForge 26.3 选入的 First-person Model 联动；其他目标使用存根 |
 | `gradle/` | Wrapper、跨版本预处理脚本及其映射文件 |
 | `libs/maven/` | 当前构建使用的本地 Maven 仓库和依赖来源说明 |
 | `libs/legacy-1.20.1/` | 旧版联动参考，不加入当前构建类路径 |
@@ -30,10 +31,12 @@
 共享源码不直接依赖某一加载器。优先通过已有的平台桥接层调用加载器 API。处理 Minecraft 版本差异时，在原始源码使用 `//#if MC ...`；不要编辑 `<模块>/build/preprocessed/main/` 下的生成文件。资源和 Mixin JSON 不会经过预处理。
 
 多个加载器共用且只依赖 Minecraft 或项目自身接口的类（例如网络消息编码与载荷）放在 `common/`。网络注册、事件挂接等加载器专用实现留在对应模块。只对部分目标启用的第三方联动不放进默认共享源码集。
+可选联动由各目标的 `preprocessTarget.compat` 声明源码目录和替换的存根包，不由 Minecraft 版本号隐式决定。
 
 ## 提交前检查
 
 - 运行 `git diff --check` 和 `./gradlew build`，不要提交构建产物、开发存档或临时探针。
 - 注释优先解释设计约束、兼容原因和生命周期，不重复代码本身。历史排查过程放在维护记录中；公开接口用 Javadoc 说明调用约定。
 - 渲染、输入或 Mixin 改动要启动对应客户端验证；涉及专用服务器类加载或联网同步的改动，也要验证对应服务端。
+- 与 TaCZ 26.3 共存时，检查持动画物品、瞄准、切槽收枪以及过渡结束后的普通物品。收枪时即使真实主手已经切到普通物品，TaCZ 暂存的枪仍应继续使用 YSM 手臂。本地世界身体提取只跳过 TaCZ 自己的否决；NeoForge 的手部事件只让 First-person Model 自己不取消 TaCZ 的绘制，不撤销其他监听器的取消结果。
 - 报告问题时，请附 Minecraft、加载器和模组版本；渲染问题请注明图形后端。维护注意事项与历次移植记录见 [AGENTS.md](AGENTS.md)。

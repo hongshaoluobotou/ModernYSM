@@ -21,7 +21,7 @@ public class EntityRenderCache {
         weakRefs.add(new WeakReference<>(entity));
     }
 
-    public static void tick(float partialTick) {
+    public static void tick(float partialTick, boolean firstPersonBody) {
         if (Minecraft.getInstance().player == null) {
             return;
         }
@@ -39,20 +39,20 @@ public class EntityRenderCache {
                     if (entity instanceof AbstractClientPlayer) {
                         if (entity instanceof LocalPlayer) {
                             if (!GeneralConfig.DISABLE_SELF_MODEL.get()) {
-                                geoEntity.submitAsyncUpdate(partialTick);
+                                geoEntity.submitAsyncUpdate(partialTick, entity == Minecraft.getInstance().player && firstPersonBody);
                                 strongRefs.add(geoEntity);
                             }
                         } else if (!GeneralConfig.DISABLE_OTHER_MODEL.get()) {
-                            geoEntity.submitAsyncUpdate(partialTick);
+                            geoEntity.submitAsyncUpdate(partialTick, false);
                             strongRefs.add(geoEntity);
                         }
                     } else if (entity instanceof Projectile) {
                         if (!GeneralConfig.DISABLE_PROJECTILE_MODEL.get()) {
-                            geoEntity.submitAsyncUpdate(partialTick);
+                            geoEntity.submitAsyncUpdate(partialTick, false);
                             strongRefs.add(geoEntity);
                         }
                     } else if (!GeneralConfig.DISABLE_VEHICLE_MODEL.get()) {
-                        geoEntity.submitAsyncUpdate(partialTick);
+                        geoEntity.submitAsyncUpdate(partialTick, false);
                         strongRefs.add(geoEntity);
                     }
                 }

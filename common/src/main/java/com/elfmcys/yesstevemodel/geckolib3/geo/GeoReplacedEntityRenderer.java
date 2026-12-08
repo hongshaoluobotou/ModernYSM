@@ -135,20 +135,36 @@ public abstract class GeoReplacedEntityRenderer<TEntity extends LivingEntity, T 
             boolean useExtraPlayer = t.isRenderLayersFirst();
             Color color = getRenderColor(t, partialTick, poseStack, multiBufferSource, null, packedLight);
             renderWithBone(animatedGeoModel, t, partialTick, poseStack, multiBufferSource, null, packedLight, packOverlayCoords(entity, getHurtOverlayProgress(entity, partialTick)), color.getRed() / 255.0f, color.getGreen() / 255.0f, color.getBlue() / 255.0f, color.getAlpha() / 255.0f);
-            if (useExtraPlayer && (!entity.isSpectator() || CameraUtil.isCameraDetached(entity))) {
-                renderLayers(t, partialTick, poseStack, multiBufferSource, packedLight, event, modelData);
+            Runnable restorePose = null;
+            try {
+                restorePose = applyRenderPose(t, animatedGeoModel, poseStack, packedLight, partialTick, renderType);
+                if (useExtraPlayer && (!entity.isSpectator() || CameraUtil.isCameraDetached(entity))) {
+                    renderLayers(t, partialTick, poseStack, multiBufferSource, packedLight, event, modelData);
+                }
+                if (renderType != null) {
+                    renderWithBoneAndRenderType(animatedGeoModel, t, partialTick, renderType, poseStack, multiBufferSource, textureIndex, null, packedLight, packOverlayCoords(entity, getHurtOverlayProgress(entity, partialTick)), color.getRed() / 255.0f, color.getGreen() / 255.0f, color.getBlue() / 255.0f, color.getAlpha() / 255.0f);
+                }
+                if (!useExtraPlayer && (!entity.isSpectator() || CameraUtil.isCameraDetached(entity))) {
+                    renderLayers(t, partialTick, poseStack, multiBufferSource, packedLight, event, modelData);
+                }
+            } finally {
+                try {
+                    if (restorePose != null) restorePose.run();
+                } finally {
+                    poseStack.popPose();
+                }
             }
-            if (renderType != null) {
-                renderWithBoneAndRenderType(animatedGeoModel, t, partialTick, renderType, poseStack, multiBufferSource, textureIndex, null, packedLight, packOverlayCoords(entity, getHurtOverlayProgress(entity, partialTick)), color.getRed() / 255.0f, color.getGreen() / 255.0f, color.getBlue() / 255.0f, color.getAlpha() / 255.0f);
-            }
-            if (!useExtraPlayer && (!entity.isSpectator() || CameraUtil.isCameraDetached(entity))) {
-                renderLayers(t, partialTick, poseStack, multiBufferSource, packedLight, event, modelData);
-            }
-            poseStack.popPose();
         }
         if (fireRenderEvents) {
             RenderLivingBridge.firePost(entity, this, partialTick, poseStack, multiBufferSource, packedLight);
         }
+    }
+
+    /** 只修改本次提交的骨骼，不把结果写回动画控制器。 */
+    @Nullable
+    protected Runnable applyRenderPose(T entity, AnimatedGeoModel model, PoseStack pose, int light,
+                                       float partialTick, @Nullable RenderType renderType) {
+        return null;
     }
 
     public void renderLayers(T entity, float partialTick, PoseStack poseStack, GeoBufferSource bufferSource, int packedLightIn, AnimationEvent<?> event, EntityModelData data) {

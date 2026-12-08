@@ -19,12 +19,14 @@ apply from: rootProject.file('gradle/maven-publish.gradle')
 sourceSets {
 	main {
 		java {
-			setSrcDirs([preprocessedSource('common'), preprocessedSource('forge-26.3'), preprocessedSource('compat-stubs')])
+			setSrcDirs(preprocessedMainSources())
 			def stubSource = preprocessedSource('compat-stubs').toPath().toAbsolutePath().normalize()
 			def commonSource = preprocessedSource('common').toPath().toAbsolutePath().normalize()
 			// TaCZ 使用共享实现，其余联动使用存根。
 			exclude { FileTreeElement e ->
 				def path = e.relativePath.pathString
+				def optional = optionalCompatExclusion(path, e.file.toPath().toAbsolutePath().normalize())
+				if (optional != null) return optional
 				if (path == 'rip/ysm/compat/gun' && e.file.toPath().toAbsolutePath().normalize().startsWith(commonSource)) return false
 				if (path == 'rip/ysm/compat/gun/tacz' || path.startsWith('rip/ysm/compat/gun/tacz/')) {
 					return !e.file.toPath().toAbsolutePath().normalize().startsWith(commonSource)

@@ -97,12 +97,12 @@ public class PlayerPreviewEntity extends com.elfmcys.yesstevemodel.capability.Pl
     }
 
     @Override
-    public AnimationEvent<?> processAnimationImpl(float partialTick, boolean isFirstPerson) {
+    protected AnimationEvent<?> processAnimationImpl(float partialTick, AnimationPhase phase) {
         Entity entity2 = this.entity;
         if ((entity2 instanceof DummyPlayer) && !((DummyPlayer) entity2).ensureLevel()) {
             return null;
         }
-        return super.processAnimationImpl(partialTick, isFirstPerson);
+        return super.processAnimationImpl(partialTick, phase);
     }
 
     public static boolean isPreviewPlayer(Player player) {

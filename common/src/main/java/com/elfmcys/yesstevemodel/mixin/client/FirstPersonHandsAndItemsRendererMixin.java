@@ -10,6 +10,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState;
 import net.minecraft.client.renderer.state.level.PlayerRenderState;
 import net.minecraft.world.entity.HumanoidArm;
 import org.spongepowered.asm.mixin.Mixin;
@@ -17,17 +18,17 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import rip.ysm.compat.firstperson.FirstPersonCompat;
+import rip.ysm.compat.gun.tacz.TacCompat;
 
 /**
  * 26.3 port: 1.20.1 的第一人称手臂接管点（fabric {@code PlayerRendererHandMixin}，HEAD 注入
  * {@code PlayerRenderer#renderRightHand/renderLeftHand}）在 26.3 已不存在——第一人称手部渲染
  * 整体迁入 {@link FirstPersonHandsAndItemsRenderer}（extract/submit 体系）：
  * <ul>
- *   <li>入口 {@code GameRenderer#renderItemInHand}（在 {@code LevelRenderer#render} 返回之后的
- *       {@code render3dHud} 阶段执行，注意此时 {@code RenderBridge.firstPersonOnRenderThread}
- *       已被 {@code WorldRendererMixin} RETURN 清除，本 mixin 需临时恢复 firstPerson 标志，
- *       使 {@code HandItemRenderer} 的 {@code processAnimation} 走与 1.20.1 相同的
- *       firstPerson 动画路径）；</li>
+ *   <li>{@code WorldRendererMixin} 在 {@code LevelRenderer#render} 的 HEAD 注入中等待异步求值，
+ *       并在 {@code finally} 中清除动画更新标志。手部在世界渲染返回后提交，
+ *       因此本 Mixin 在自定义手臂求值期间临时设置该标志。</li>
  *   <li>手持物品的手臂：{@code submitArmWithItem} → {@code renderPlayerHand} →
  *       {@code AvatarRenderer#renderRightHand/renderLeftHand}（旧 mixin 的目标方法，
  *       26.3 签名变为 (PoseStack, SubmitNodeCollector, int, Identifier, boolean)，无实体参数），
@@ -51,8 +52,6 @@ public class FirstPersonHandsAndItemsRendererMixin {
         if (player == null) {
             return false;
         }
-        // renderItemInHand 在 LevelRenderer#render 之后执行，firstPerson 标志已清除；
-        // HandItemRenderer → processAnimation 依赖该标志（1.20.1 中手部渲染发生在 renderLevel 内）。
         boolean prev = ModelPreviewRenderer.isFirstPerson();
         ModelPreviewRenderer.setFirstPersonMode(true);
         boolean replaced;
@@ -86,11 +85,15 @@ public class FirstPersonHandsAndItemsRendererMixin {
      * 每帧仅此一次入口。
      */
     @Inject(method = "submitHandsWithItems", at = @At("HEAD"))
-    private void ysm$onSubmitHandsWithItems(float partialTick, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, PlayerRenderState playerRenderState, net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState handsState, CallbackInfo ci) {
+    private void ysm$onSubmitHandsWithItems(float partialTick, PoseStack poseStack, SubmitNodeCollector submitNodeCollector,
+                                            PlayerRenderState playerRenderState, FirstPersonHandsAndItemsRenderState handsState,
+                                            CallbackInfo ci) {
         AvatarRenderState avatarState = playerRenderState != null ? playerRenderState.avatarRenderState : null;
         // 1.20.1 RenderHandEvent 的 packedLight；26.3 首人称手臂光坐标来自 avatarRenderState.lightCoords。
         int packedLight = avatarState != null ? avatarState.lightCoords : 0xF000F0;
         RenderFirstPlayerBackground.resetFrame();
-        RenderFirstPlayerBackground.onRenderHand(poseStack, submitNodeCollector, packedLight, partialTick);
+        if (!(FirstPersonCompat.isLoaded() && TacCompat.shouldUseTaczRenderer())) {
+            RenderFirstPlayerBackground.onRenderHand(poseStack, submitNodeCollector, packedLight, partialTick);
+        }
     }
 }

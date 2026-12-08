@@ -44,7 +44,7 @@ subprojects {
 			}
 			filter { includeGroup "com.github.tartaricacid" }
 		}
-		// Touhou Little Maid 的 Fabric 构件通过 Modrinth 坐标传递依赖 Cloth Config。
+		// First-person Model 软联动构件，以及 Fabric 女仆联动的 Cloth Config 传递依赖。
 		exclusiveContent {
 			forRepository {
 				maven {

@@ -4,7 +4,8 @@ plugins {
 }
 
 version = project.mod_version
-ext.preprocessTarget = [mc: 260300, sourceLoader: 'fabric-26.3', overlay: '263']
+ext.preprocessTarget = [mc: 260300, sourceLoader: 'fabric-26.3', overlay: '263',
+                       compat: [firstperson: 'rip/ysm/compat/firstperson']]
 apply from: rootProject.file('gradle/preprocess.gradle')
 group = project.maven_group
 
@@ -37,24 +38,25 @@ loom {
 
 sourceSets {
 	test.java.srcDir '../common/src/test/java'
+	preprocessTarget.compat.keySet().each { test.java.srcDir "../compat-${it}/src/test/java" }
 	main {
 		java {
-			setSrcDirs([preprocessedSource('common'), preprocessedSource('fabric-26.3'),
-					// compat 编译存根（真实现被排除期间使用）
-						preprocessedSource('compat-stubs')])
+			setSrcDirs(preprocessedMainSources())
 			// relativePath 使用 Gradle 的统一分隔符；不要用平台相关的 absolutePath 字符串。
 			// 旧 compat 依赖 1.20.1，仅编译独立目录中的中性存根。
-				def stubSource = preprocessedSource('compat-stubs').toPath().toAbsolutePath().normalize()
+			def stubSource = preprocessedSource('compat-stubs').toPath().toAbsolutePath().normalize()
 			// TLM 联动已恢复：门面（rip/ysm/compat/touhoulittlemaid/**）只取 fabric 模块内的真实现，
 			// common 的 @ExpectPlatform 门面与 compat-stubs 的占位实现都排除
 			// （26.3 未接入 architectury transformer，@ExpectPlatform 不会被改写）。
 			// 注意：FileTreeElement 对目录也会回调，且 relativePath 无尾部斜杠，
 			// 因此这里用不带斜杠的前缀匹配，避免整目录被误排除。
-				def fabricSource = preprocessedSource('fabric-26.3').toPath().toAbsolutePath().normalize()
-				def commonSource = preprocessedSource('common').toPath().toAbsolutePath().normalize()
+			def fabricSource = preprocessedSource('fabric-26.3').toPath().toAbsolutePath().normalize()
+			def commonSource = preprocessedSource('common').toPath().toAbsolutePath().normalize()
 			exclude { FileTreeElement e ->
 				def relativePath = e.relativePath.pathString
 				def absolutePath = e.file.toPath().toAbsolutePath().normalize()
+				def optional = optionalCompatExclusion(relativePath, absolutePath)
+				if (optional != null) return optional
 				if (relativePath == 'rip/ysm/compat/gun' && absolutePath.startsWith(commonSource)) return false
 				if (relativePath == 'rip/ysm/compat/gun/tacz' || relativePath.startsWith('rip/ysm/compat/gun/tacz/')) {
 					return !absolutePath.startsWith(commonSource)
@@ -76,6 +78,12 @@ dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	if (firstPersonMixinEnabled) {
+		compileOnly "maven.modrinth:first-person-model:${firstperson_fabric_version}"
+		if (firstperson_dev_runtime.toBoolean()) {
+			localRuntime "maven.modrinth:first-person-model:${firstperson_fabric_version}"
+		}
+	}
 
 	implementation "com.github.TartaricAlkaline:ImageStream:1.0.0"
 	include "com.github.TartaricAlkaline:ImageStream:1.0.0"
@@ -120,9 +128,17 @@ processResources {
 
 	def version = project.version
 	inputs.property "version", version
+	inputs.property 'firstPersonMixin', firstPersonMixinEnabled
 
 	filesMatching("fabric.mod.json") {
 		expand "version": version
+	}
+	doLast {
+		// Loom 在配置阶段也读取源元数据，因此只修改资源处理后的合法 JSON。
+		def metadataFile = new File(destinationDir, 'fabric.mod.json')
+		def metadata = new groovy.json.JsonSlurper().parse(metadataFile)
+		if (firstPersonMixinEnabled) metadata.mixins.add('yes_steve_model_firstperson.mixins.json')
+		metadataFile.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(metadata)) + '\n'
 	}
 }
 

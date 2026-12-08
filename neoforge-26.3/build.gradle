@@ -4,7 +4,8 @@ plugins {
 }
 
 version = project.mod_version
-ext.preprocessTarget = [mc: 260300, sourceLoader: 'neoforge-26.3', overlay: '263']
+ext.preprocessTarget = [mc: 260300, sourceLoader: 'neoforge-26.3', overlay: '263',
+                       compat: [firstperson: 'rip/ysm/compat/firstperson']]
 apply from: rootProject.file('gradle/preprocess.gradle')
 group = project.maven_group
 
@@ -16,15 +17,21 @@ base {
 sourceSets {
 	main {
 		java {
-			setSrcDirs([preprocessedSource('common'), preprocessedSource('neoforge-26.3'), preprocessedSource('compat-stubs')])
+			setSrcDirs(preprocessedMainSources())
 			def stubSource = preprocessedSource('compat-stubs').toPath().toAbsolutePath().normalize()
 			def neoforgeSource = preprocessedSource('neoforge-26.3').toPath().toAbsolutePath().normalize()
 			def commonSource = preprocessedSource('common').toPath().toAbsolutePath().normalize()
-			// TaCZ 使用共享实现，女仆联动使用 NeoForge 实现，其余联动使用存根。
+			// TaCZ 和 First-person Model 使用共享实现，女仆联动使用 NeoForge 实现，其余联动使用存根。
 			// Gradle 也会对目录调用排除器，目录路径不带尾斜杠。
 			exclude { FileTreeElement e ->
 				def relativePath = e.relativePath.pathString
+				if (!firstPersonMixinEnabled &&
+						relativePath == 'com/elfmcys/yesstevemodel/neoforge/mixin/client/RenderHandEventListenerMixin.java') {
+					return true
+				}
 				def absolutePath = e.file.toPath().toAbsolutePath().normalize()
+				def optional = optionalCompatExclusion(relativePath, absolutePath)
+				if (optional != null) return optional
 				if (relativePath == 'rip/ysm/compat/gun' && absolutePath.startsWith(commonSource)) return false
 				if (relativePath == 'rip/ysm/compat/gun/tacz' || relativePath.startsWith('rip/ysm/compat/gun/tacz/')) {
 					return !absolutePath.startsWith(commonSource)
@@ -38,6 +45,7 @@ sourceSets {
 		}
 		resources {
 			srcDirs '../common/src/main/resources', 'src/main/resources'
+			if (!firstPersonMixinEnabled) exclude 'yes_steve_model_neoforge_firstperson.mixins.json'
 		}
 	}
 }
@@ -62,6 +70,12 @@ neoForge {
 }
 
 dependencies {
+	if (firstPersonMixinEnabled) {
+		compileOnly "maven.modrinth:first-person-model:${firstperson_neoforge_version}"
+		if (firstperson_dev_runtime.toBoolean()) {
+			runtimeOnly "maven.modrinth:first-person-model:${firstperson_neoforge_version}"
+		}
+	}
 	implementation "com.github.TartaricAlkaline:ImageStream:1.0.0"
 	// 客户端和服务端都要解码模型贴图，因此将 ImageStream 内嵌到发布 JAR。
 	jarJar "com.github.TartaricAlkaline:ImageStream:1.0.0"
@@ -87,9 +101,17 @@ processResources {
 
 	def version = project.version
 	inputs.property "version", version
+	inputs.property 'firstPersonMixin', firstPersonMixinEnabled
 
+	def firstPersonMixins = firstPersonMixinEnabled ? '''
+[[mixins]]
+config = "yes_steve_model_firstperson.mixins.json"
+
+[[mixins]]
+config = "yes_steve_model_neoforge_firstperson.mixins.json"
+'''.stripTrailing() : ''
 	filesMatching("META-INF/neoforge.mods.toml") {
-		expand "version": version
+		expand "version": version, "firstPersonMixin": firstPersonMixins
 	}
 }
 

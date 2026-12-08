@@ -254,6 +254,23 @@ public class AnimationProcessor<TEntity extends Entity> {
         }
     }
 
+    /** 重放外部输入时使用原执行前的漫游状态，结束后恢复权威快照。 */
+    public IValue replayWithRoamingSnapshot(IValue value, @Nullable Struct snapshot) {
+        return replayWithRoamingSnapshot(animationStorage, value, snapshot);
+    }
+
+    static IValue replayWithRoamingSnapshot(VariableStorage storage, IValue value, @Nullable Struct snapshot) {
+        return evaluator -> {
+            Object current = storage.getScoped(ROAMING_STRUCT_NAME);
+            storage.setScoped(ROAMING_STRUCT_NAME, snapshot);
+            try {
+                return value.evalUnsafe(evaluator);
+            } finally {
+                storage.setScoped(ROAMING_STRUCT_NAME, current);
+            }
+        };
+    }
+
     public boolean isDisabled() {
         return this.bones.isEmpty();
     }

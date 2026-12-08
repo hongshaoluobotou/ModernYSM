@@ -36,7 +36,7 @@ public class AnimationSlider extends RangedSliderWidget implements ISpecialWidge
     protected void applyValue() {
         try {
             String str = this.controllerName + "=" + getValue();
-            this.model.executeExpression(GeckoLibCache.parseSimpleExpression(str), true, false, null);
+            this.model.executeExternalExpression(GeckoLibCache.parseSimpleExpression(str), null);
             if (!GeckoLibCache.isRoamingVariableAssignment(str) && NetworkHandler.isClientConnected() && !ServerConfig.LOW_BANDWIDTH_USAGE.get().booleanValue()) {
                 NetworkHandler.sendToServer(new C2SRequestExecuteMolangPacket(str, this.model.getEntity().getId()));
             }

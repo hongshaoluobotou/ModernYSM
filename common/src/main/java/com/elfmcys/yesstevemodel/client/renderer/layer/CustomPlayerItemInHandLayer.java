@@ -3,11 +3,13 @@ package com.elfmcys.yesstevemodel.client.renderer.layer;
 import rip.ysm.compat.slashblade.SlashBladeRenderer;
 import rip.ysm.compat.slashblade.SlashBladeCompat;
 import rip.ysm.compat.gun.swarfare.SWarfareCompat;
+import rip.ysm.compat.firstperson.FirstPersonCompat;
 import com.elfmcys.yesstevemodel.client.entity.CustomPlayerEntity;
 import com.elfmcys.yesstevemodel.client.renderer.GeoBufferSource;
 import com.elfmcys.yesstevemodel.geckolib3.geo.GeoLayerRenderer;
 import com.elfmcys.yesstevemodel.geckolib3.geo.animated.AnimatedGeoModel;
 import rip.ysm.compat.gun.tacz.TacCompat;
+import rip.ysm.compat.gun.tacz.TacRenderScope;
 import com.elfmcys.yesstevemodel.geckolib3.util.RenderUtils;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -43,42 +45,53 @@ public class CustomPlayerItemInHandLayer extends GeoLayerRenderer<CustomPlayerEn
         ItemStack mainHandItem = entity.getMainHandItem();
         if (!offhandItem.isEmpty() || !mainHandItem.isEmpty()) {
             poseStack.pushPose();
-            boolean useExtraPlayer = entityLivingBaseIn.isRenderLayersFirst();
-            if (!animatedGeoModel.rightHandBones().isEmpty()) {
-                if (SlashBladeCompat.isSlashBladeItem(mainHandItem)) {
-                    SlashBladeRenderer.renderOnEntity(entity, animatedGeoModel, poseStack, bufferSource, packedLightIn, mainHandItem, partialTick);
-                } else {
-                    TacCompat.handleGunSound(entity, mainHandItem);
-                    renderItem(animatedGeoModel, entity, mainHandItem, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, HumanoidArm.RIGHT, poseStack, submitNodeCollector, packedLightIn);
-                    TacCompat.handleItemSound(mainHandItem);
-                }
-            }
-            if (!animatedGeoModel.leftHandBones().isEmpty()) {
-                if (SlashBladeCompat.isSlashBladeItem(offhandItem)) {
-                    SlashBladeRenderer.renderRightWaist(animatedGeoModel, poseStack, bufferSource, packedLightIn, offhandItem);
-                } else {
-                    if (!SWarfareCompat.isGunItem(offhandItem) && !hasTaczHolster(offhandItem, animatedGeoModel)) {
-                        renderItem(animatedGeoModel, entity, offhandItem, ItemDisplayContext.THIRD_PERSON_LEFT_HAND, HumanoidArm.LEFT, poseStack, submitNodeCollector, packedLightIn);
+            try {
+                // 与原版状态的左右臂同域；主手不总是右手。
+                HumanoidArm mainArm = entity.getMainArm();
+                HumanoidArm offArm = mainArm.getOpposite();
+                var visibility = FirstPersonCompat.bodyVisibility(renderState);
+                if (!visibility.hidesArm(mainArm) && hasHandLocator(animatedGeoModel, mainArm)) {
+                    if (SlashBladeCompat.isSlashBladeItem(mainHandItem)) {
+                        SlashBladeRenderer.renderOnEntity(entity, animatedGeoModel, poseStack, bufferSource, packedLightIn, mainHandItem, partialTick);
+                    } else {
+                        TacCompat.handleGunSound(entity, mainHandItem);
+                        renderItem(animatedGeoModel, entity, mainHandItem, handContext(mainArm), mainArm, poseStack, submitNodeCollector, packedLightIn);
+                        TacCompat.handleItemSound(mainHandItem);
                     }
                 }
+                if (hasHandLocator(animatedGeoModel, offArm)) {
+                    if (SlashBladeCompat.isSlashBladeItem(offhandItem)) {
+                        SlashBladeRenderer.renderRightWaist(animatedGeoModel, poseStack, bufferSource, packedLightIn, offhandItem);
+                    } else if (!visibility.hidesArm(offArm)
+                            && !SWarfareCompat.isGunItem(offhandItem) && !hasTaczHolster(offhandItem, animatedGeoModel)) {
+                        renderItem(animatedGeoModel, entity, offhandItem, handContext(offArm), offArm, poseStack, submitNodeCollector, packedLightIn);
+                    }
+                }
+            } finally {
+                poseStack.popPose();
             }
-            poseStack.popPose();
             renderTaczHolster(offhandItem, animatedGeoModel, entity, poseStack, submitNodeCollector, packedLightIn);
             SWarfareCompat.applyGunTransform(offhandItem, animatedGeoModel, entity, poseStack, packedLightIn, partialTick);
         }
     }
 
+    private static boolean hasHandLocator(AnimatedGeoModel model, HumanoidArm arm) {
+        return !(arm == HumanoidArm.LEFT ? model.leftHandBones() : model.rightHandBones()).isEmpty();
+    }
+
+    private static ItemDisplayContext handContext(HumanoidArm arm) {
+        return arm == HumanoidArm.LEFT ? ItemDisplayContext.THIRD_PERSON_LEFT_HAND : ItemDisplayContext.THIRD_PERSON_RIGHT_HAND;
+    }
+
     private boolean hasTaczHolster(ItemStack stack, AnimatedGeoModel model) {
-        var access = com.elfmcys.yesstevemodel.client.compat.tacz.TaczAccess.get();
-        if (access == null || !access.isGun(stack)) return false;
-        return !(access.gunType(stack).equals("pistol") ? model.tacPistolBones() : model.tacRifleBones()).isEmpty();
+        if (!TacCompat.isGun(stack)) return false;
+        return !(TacCompat.getGunType(stack).equals("pistol") ? model.tacPistolBones() : model.tacRifleBones()).isEmpty();
     }
 
     private void renderTaczHolster(ItemStack stack, AnimatedGeoModel model, LivingEntity entity,
                                   PoseStack pose, SubmitNodeCollector collector, int light) {
         if (!hasTaczHolster(stack, model)) return;
-        var access = com.elfmcys.yesstevemodel.client.compat.tacz.TaczAccess.get();
-        boolean pistol = access.gunType(stack).equals("pistol");
+        boolean pistol = TacCompat.getGunType(stack).equals("pistol");
         pose.pushPose();
         try {
             if (RenderUtils.prepMatrixForLocator(pose, pistol ? model.tacPistolBones() : model.tacRifleBones())) return;
@@ -134,7 +147,7 @@ public class CustomPlayerItemInHandLayer extends GeoLayerRenderer<CustomPlayerEn
         if (!itemRenderState.isEmpty()) {
             if (TacCompat.isGun(itemStack)) {
                 // SpecialModelRenderer 在 submit 内同步读取上下文，再把几何放入延迟队列。
-                try (var ignored = new com.elfmcys.yesstevemodel.client.compat.tacz.TaczRenderScope(
+                try (var ignored = new TacRenderScope(
                         livingEntity == net.minecraft.client.Minecraft.getInstance().player,
                         itemStack == livingEntity.getMainHandItem())) {
                     itemRenderState.submit(poseStack, submitNodeCollector, packedLight, OverlayTexture.NO_OVERLAY, 0);

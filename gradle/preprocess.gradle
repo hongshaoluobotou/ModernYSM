@@ -1,5 +1,6 @@
 // 各模块独立生成源码，并保留来源目录，供源码集区分同名实现和编译存根。
 def target = project.ext.preprocessTarget
+def compatSources = (target.compat ?: [:]).collectEntries { name, pkg -> ["compat-${name}".toString(), pkg] }
 def generatedRoot = layout.buildDirectory.dir('preprocessed/main')
 def preprocessJava = tasks.register('preprocessJava', rootProject.preprocessTaskType) {
     vars = [MC: target.mc]
@@ -10,7 +11,9 @@ def preprocessJava = tasks.register('preprocessJava', rootProject.preprocessTask
     destinationMappings = sourceMappings
     mapping = sourceMappings
     remapClasspath.from(files())
-    ['common', target.sourceLoader, 'compat-stubs'].each { source ->
+    def sources = ['common', target.sourceLoader, 'compat-stubs']
+    sources.addAll(compatSources.keySet())
+    sources.each { source ->
         entry(files(rootProject.file("${source}/src/main/java")),
                 generatedRoot.get().dir(source).asFile,
                 rootProject.file("${source}/src/main/java${target.overlay}"))
@@ -18,5 +21,15 @@ def preprocessJava = tasks.register('preprocessJava', rootProject.preprocessTask
 }
 // 模块依靠生成文件的来源路径选择实现，不能将不同来源合并到同一目录。
 ext.preprocessedSource = { String source -> generatedRoot.get().dir(source).asFile }
+ext.preprocessedMainSources = { ->
+    (['common', target.sourceLoader, 'compat-stubs'] + compatSources.keySet()).collect(preprocessedSource)
+}
+sourceSets.main.resources.srcDirs(compatSources.keySet().collect { rootProject.file("${it}/src/main/resources") })
+ext.firstPersonMixinEnabled = compatSources.containsKey('compat-firstperson')
+// null 表示交回目标原有的联动排除规则；匹配目录本身和目录内的文件。
+ext.optionalCompatExclusion = { String path, java.nio.file.Path file ->
+    def entry = compatSources.find { source, pkg -> path == pkg || path.startsWith(pkg + '/') }
+    entry == null ? null : !file.startsWith(preprocessedSource(entry.key).toPath().toAbsolutePath().normalize())
+}
 tasks.withType(JavaCompile).configureEach { dependsOn preprocessJava }
 tasks.matching { it.name == 'sourcesJar' }.configureEach { dependsOn preprocessJava }

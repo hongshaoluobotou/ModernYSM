@@ -49,7 +49,7 @@
 | Sophisticated Backpacks | 旧版背包联动未恢复 | [Modrinth](https://modrinth.com/mod/sophisticated-backpacks) · [源码](https://github.com/P3pp3rF1y/SophisticatedBackpacks) |
 | Carry On | 旧版搬运动作联动未恢复 | [Modrinth](https://modrinth.com/mod/carry-on) · [源码](https://github.com/Tschipp/CarryOn) |
 | ParCool | 旧版动作联动未恢复 | [Modrinth](https://modrinth.com/mod/parcool) · [源码](https://github.com/alRex-U/ParCool) |
-| First-person Model | 旧版第一人称联动未恢复 | [Modrinth](https://modrinth.com/mod/first-person-model) · [源码](https://github.com/tr7zw/FirstPersonModel) |
+| First-person Model | 适配 fabric-26.3 / neoforge-26.3 | [Modrinth](https://modrinth.com/mod/first-person-model) · [源码](https://github.com/tr7zw/FirstPersonModel) |
 | Real Camera | 旧版相机联动未恢复 | [Modrinth](https://modrinth.com/mod/real-camera) · [源码](https://github.com/xTracr/RealCamera) |
 | SWEM | 旧版载具联动未恢复 | [Modrinth](https://modrinth.com/mod/swem) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/swem) |
 | Immersive Aircraft | 旧版载具联动未恢复 | [Modrinth](https://modrinth.com/mod/immersive-aircraft) · [源码](https://github.com/Luke100000/ImmersiveAircraft) |

@@ -178,7 +178,7 @@ public abstract class GeoEntity<T extends Entity> extends AnimatableEntity<T> {
 
     @Override
     public boolean shouldSkipAnimation(AnimationEvent<?> event) {
-        return event.isFirstPerson() || OculusCompat.isPBRActive();
+        return event.isControllerUpdatePass() || OculusCompat.isPBRActive();
     }
 
     @Override
@@ -207,11 +207,11 @@ public abstract class GeoEntity<T extends Entity> extends AnimatableEntity<T> {
         return null;
     }
 
-    public void submitAsyncUpdate(float partialTick) {
+    public void submitAsyncUpdate(float partialTick, boolean firstPersonBody) {
         UnsafeUtil.getUnsafe().storeFence();
         this.modelFuture = YSMThreadPool.submitCallable(() -> {
             try {
-                AnimationEvent<?> event = super.processAnimationImpl(partialTick, true);
+                AnimationEvent<?> event = super.processAnimationImpl(partialTick, AnimationPhase.UPDATE_CONTROLLERS, firstPersonBody);
                 UnsafeUtil.getUnsafe().storeFence();
                 return event;
             } catch (Throwable th) {
@@ -223,13 +223,13 @@ public abstract class GeoEntity<T extends Entity> extends AnimatableEntity<T> {
 
     @Override
     @Nullable
-    public AnimationEvent<?> processAnimationImpl(float partialTick, boolean isFirstPerson) {
+    protected AnimationEvent<?> processAnimationImpl(float partialTick, AnimationPhase phase) {
         RenderSystem.assertOnRenderThread();
-        if (isFirstPerson && this.modelFuture != null) {
+        if (phase == AnimationPhase.UPDATE_CONTROLLERS && this.modelFuture != null) {
             return awaitAsyncResult();
         }
         awaitAsyncResult();
-        return super.processAnimationImpl(partialTick, isFirstPerson);
+        return super.processAnimationImpl(partialTick, phase);
     }
 
     public AnimationEvent<?> awaitAsyncResult() {

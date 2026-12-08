@@ -1,6 +1,9 @@
-package com.elfmcys.yesstevemodel.client.compat.tacz;
+package rip.ysm.compat.gun.tacz;
 
 import com.elfmcys.yesstevemodel.YesSteveModel;
+import com.elfmcys.yesstevemodel.client.compat.CompatWarning;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -10,9 +13,10 @@ import java.lang.reflect.Method;
 import java.util.Optional;
 
 /** 三条 26.3 移植线共享的公开接口；缓存方法，不把某个发行版变成硬依赖。 */
-public final class TaczAccess {
+final class TacAccess {
+    private static final CompatWarning VIEWMODEL_WARNING = new CompatWarning("TACZ", "first-person viewmodel");
     private static final class Holder {
-        static final TaczAccess INSTANCE = load();
+        static final TacAccess INSTANCE = load();
     }
 
     private final Class<?> gunClass;
@@ -26,7 +30,7 @@ public final class TaczAccess {
     private record Sample(int tick, State state) {
     }
 
-    private TaczAccess() throws ReflectiveOperationException {
+    private TacAccess() throws ReflectiveOperationException {
         gunClass = Class.forName("com.tacz.guns.api.item.IGun");
         operatorClass = Class.forName("com.tacz.guns.api.entity.IGunOperator");
         clientOperatorClass = Class.forName("com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator");
@@ -43,10 +47,10 @@ public final class TaczAccess {
         clientShoot = clientOperatorClass.getMethod("getClientShootCoolDown");
     }
 
-    private static TaczAccess load() {
+    private static TacAccess load() {
         if (!PlatformAPI.isModLoaded("tacz")) return null;
         try {
-            TaczAccess access = new TaczAccess();
+            TacAccess access = new TacAccess();
             YesSteveModel.LOGGER.info("[YSM] TACZ 兼容接口已启用，版本 {}，加载器 {}",
                     PlatformAPI.getModVersion("tacz"), PlatformAPI.getPlatformName());
             return access;
@@ -56,7 +60,7 @@ public final class TaczAccess {
         }
     }
 
-    public static TaczAccess get() {
+    static TacAccess get() {
         return Holder.INSTANCE;
     }
 
@@ -79,10 +83,47 @@ public final class TaczAccess {
     }
 
     /** 与 TACZ 的收枪过渡一致：暂存物品优先，结束后回到真实主手。 */
-    public boolean isRenderingMainHandGun(ItemStack mainHand) {
+    private boolean isRenderingMainHandGun(ItemStack mainHand) {
         Method getter = KeptItemHolder.GET;
         Object kept = getter == null ? null : call(getter, null);
         return isGun(kept instanceof ItemStack stack && !stack.isEmpty() ? stack : mainHand);
+    }
+
+    private static final class ViewmodelHolder {
+        static final Method USE_RENDERER = find();
+
+        private static Method find() {
+            try {
+                Class<?> compat = Class.forName("com.tacz.guns.compat.firstperson.FirstPersonAnimationCompat");
+                return compat.getMethod("shouldUseTaczRenderer", LocalPlayer.class);
+            } catch (ReflectiveOperationException | LinkageError e) {
+                return null;
+            }
+        }
+    }
+
+    /** 直接复用 TACZ 的动画渲染选择（含暂存栈），不等同于检查物品是否为枪。 */
+    static boolean shouldUseTaczRenderer() {
+        if (!PlatformAPI.isModLoaded("tacz")) return false;
+        var client = Minecraft.getInstance();
+        if (client.player == null || client.getCameraEntity() != client.player
+                || !client.options.getCameraType().isFirstPerson()) return false;
+        Method useRenderer = ViewmodelHolder.USE_RENDERER;
+        if (useRenderer == null) return false;
+        try {
+            return Boolean.TRUE.equals(useRenderer.invoke(null, client.player));
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            VIEWMODEL_WARNING.warn(new IllegalStateException("无法读取 TACZ 动画物品状态", e));
+            return false;
+        }
+    }
+
+    /** 换手臂与身体接力使用同一判定；只有缺少新版接口时才走旧枪械兼容。 */
+    static boolean shouldReplacePlayerHand(LocalPlayer player) {
+        if (!PlatformAPI.isModLoaded("tacz")) return false;
+        if (ViewmodelHolder.USE_RENDERER != null) return shouldUseTaczRenderer();
+        TacAccess access = get();
+        return access != null && access.isRenderingMainHandGun(player.getMainHandItem());
     }
 
     private Object call(Method method, Object target, Object... args) {

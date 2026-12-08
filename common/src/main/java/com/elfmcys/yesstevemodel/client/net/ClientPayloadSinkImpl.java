@@ -61,7 +61,7 @@ public final class ClientPayloadSinkImpl implements ClientPayloadSink.Impl {
                 if (entity instanceof Player) {
                     PlayerCapability.get(entity).ifPresent(cap -> {
                         try {
-                            cap.executeExpression(GeckoLibCache.parseSimpleExpression(message.expression()), true, false, null);
+                            cap.executeExternalExpression(GeckoLibCache.parseSimpleExpression(message.expression()), null);
                         } catch (ParseException e) {
                             YesSteveModel.LOGGER.error("Failed to execute molang " + message.expression(), e);
                         }
@@ -112,7 +112,7 @@ public final class ClientPayloadSinkImpl implements ClientPayloadSink.Impl {
                     return;
                 }
                 PlayerCapability.get(minecraft.level.getEntity(message.entityId()))
-                        .ifPresent(cap -> cap.executeAnimationExpression(message.floatData()));
+                        .ifPresent(cap -> cap.receiveAnimationExpression(message.floatData()));
             });
         }
     }

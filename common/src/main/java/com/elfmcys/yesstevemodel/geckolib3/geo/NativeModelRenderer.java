@@ -29,12 +29,14 @@ public class NativeModelRenderer {
         Matrix4f[] transforms = new Matrix4f[0];
         boolean[] calculated = new boolean[0];
         boolean[] visible = new boolean[0];
+        boolean[] hideDescendants = new boolean[0];
 
         void reset(int size) {
             if (size > transforms.length) {
                 transforms = Arrays.copyOf(transforms, size);
                 calculated = new boolean[size];
                 visible = new boolean[size];
+                hideDescendants = new boolean[size];
             } else {
                 Arrays.fill(calculated, 0, size, false);
             }
@@ -176,14 +178,11 @@ public class NativeModelRenderer {
 
         GeoModel.BakedBone bone = bones.get(idx);
         Matrix4f parentMatrix = scratch.identity;
-        boolean isVisible = true;
+        boolean hiddenByParent = false;
 
         if (bone.parentIdx != -1) {
             parentMatrix = calculateBoneMatrix(bone.parentIdx, bones, boneParams, scratch, stateBuffer);
-            // 如果父骨骼不可見，子骨骼必然跟著不可見
-            if (!scratch.visible[bone.parentIdx]) {
-                isVisible = false;
-            }
+            hiddenByParent = scratch.hideDescendants[bone.parentIdx];
         }
 
         Matrix4f localMat = scratch.transforms[idx];
@@ -203,17 +202,10 @@ public class NativeModelRenderer {
         float animSy = boneParams[pOffset + 7];
         float animSz = boneParams[pOffset + 8];
 
-        float unk1 = boneParams[pOffset + 9];
-        float unk2 = boneParams[pOffset + 10];
-        float unk3 = boneParams[pOffset + 11];
-
-        if (unk1 != 0.0F && unk2 != 0.0F && unk3 != 0.0F) {
-            //"".hashCode();
-        }
-
-        if (animSx == 0.0f && animSy == 0.0f && animSz == 0.0f) {
-            isVisible = false;
-        }/* else if (unk1 == 1 || unk2 == 1) isVisible = false;*/
+        boolean hidden = boneParams[pOffset + 9] == 1.0f;
+        boolean hideChildren = boneParams[pOffset + 10] == 1.0f;
+        boolean capturePivot = boneParams[pOffset + 11] == 1.0f;
+        boolean zeroScale = animSx == 0.0f && animSy == 0.0f && animSz == 0.0f;
 
         localMat.translate(
                 (bone.pivotX - animTx) * 0.0625f,
@@ -232,7 +224,7 @@ public class NativeModelRenderer {
             localMat.scale(animSx, animSy, animSz);
         }
 
-        if (unk3 == 1.0F && stateBuffer != null && isVisible) {
+        if (capturePivot && stateBuffer != null && !hiddenByParent && !zeroScale) {
             int offset = idx * 4;
             // bone pivot abs
             if (offset + 2 < stateBuffer.length) {
@@ -245,7 +237,9 @@ public class NativeModelRenderer {
         localMat.translate(-bone.pivotX / 16f, -bone.pivotY / 16f, -bone.pivotZ / 16f);
 
         scratch.calculated[idx] = true;
-        scratch.visible[idx] = isVisible;
+        // 隐藏本骨骼与隐藏子树是两个独立标志；全零缩放仍隐藏整棵子树。
+        scratch.visible[idx] = !hiddenByParent && !zeroScale && !hidden;
+        scratch.hideDescendants[idx] = hiddenByParent || zeroScale || hideChildren;
         return localMat;
     }
 

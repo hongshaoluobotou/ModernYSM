@@ -444,7 +444,7 @@ public class AnimationRouletteScreen extends Screen {
 
     private void executeExpression(String str, @Nullable Consumer<String> consumer) {
         try {
-            this.animatableModel.executeExpression(GeckoLibCache.parseSimpleExpression(str), true, false, consumer);
+            this.animatableModel.executeExternalExpression(GeckoLibCache.parseSimpleExpression(str), consumer);
         } catch (ParseException e) {
             YesSteveModel.LOGGER.error(e);
         }

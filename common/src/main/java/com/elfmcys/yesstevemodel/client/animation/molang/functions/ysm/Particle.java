@@ -19,7 +19,8 @@ public class Particle extends EntityFunction {
 
     @Override
     public Object eval(ExecutionContext<IContext<Entity>> context, ArgumentCollection arguments) {
-        if (!context.entity().isClientSide() || context.entity().geoInstance().hasCustomTexture()) {
+        if (!context.entity().isClientSide() || context.entity().geoInstance().hasCustomTexture()
+                || context.entity().geoInstance().isVisualOnlyAnimation()) {
             return null;
         }
         try {

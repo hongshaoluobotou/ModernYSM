@@ -62,7 +62,7 @@ public abstract class CustomPlayerEntity extends LivingAnimatable<Player> implem
 
     @Override
     public boolean shouldSkipAnimation(AnimationEvent<?> event) {
-        return event.isFirstPerson() || (!this.isLocalPlayer && OculusCompat.isPBRActive());
+        return event.isControllerUpdatePass() || (!this.isLocalPlayer && OculusCompat.isPBRActive());
     }
 
     @Override
@@ -120,7 +120,7 @@ public abstract class CustomPlayerEntity extends LivingAnimatable<Player> implem
     @Override
     public void afterSetupAnim(float seekTime, boolean isFirstPerson) {
         super.afterSetupAnim(seekTime, isFirstPerson);
-        if (this.isLocalPlayer && isFirstPerson && isModelSwitching() && getAnimationState(PlayerAnimationController.CAP_CONTROLLER_KEY) == AnimationState.IDLE) {
+        if (this.isLocalPlayer && !isVisualOnlyAnimation() && isFirstPerson && isModelSwitching() && getAnimationState(PlayerAnimationController.CAP_CONTROLLER_KEY) == AnimationState.IDLE) {
             clearModelSwitch();
             if (NetworkHandler.isClientConnected()) {
                 NetworkHandler.sendToServer(C2SPlayAnimationPacket.createDefault());
@@ -129,8 +129,11 @@ public abstract class CustomPlayerEntity extends LivingAnimatable<Player> implem
     }
 
     public void executeAnimationExpression(FloatArrayList floatArrayList) {
-        if (this.syncIValues != null) {
-            executeExpression(MolangEventDispatcher.createExpression(this.syncIValues, floatArrayList), true, false, null);
-        }
+        IValue expression = createSyncExpression(floatArrayList);
+        if (expression != null) executeExpression(expression, true, false, null);
+    }
+
+    protected IValue createSyncExpression(FloatArrayList args) {
+        return this.syncIValues == null ? null : MolangEventDispatcher.createExpression(this.syncIValues, args);
     }
 }

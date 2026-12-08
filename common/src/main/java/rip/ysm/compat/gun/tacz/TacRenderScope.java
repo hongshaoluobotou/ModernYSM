@@ -1,4 +1,4 @@
-package com.elfmcys.yesstevemodel.client.compat.tacz;
+package rip.ysm.compat.gun.tacz;
 
 import com.elfmcys.yesstevemodel.YesSteveModel;
 
@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** 可选的提交期上下文；不同移植版缺少的扩展字段不影响核心兼容。 */
-public final class TaczRenderScope implements AutoCloseable {
+public final class TacRenderScope implements AutoCloseable {
     private static final class Fields {
         static final Field SELF_FLASH = find("com.tacz.guns.client.model.functional.MuzzleFlashRender", "isSelf");
         static final Field SELF_SHELL = find("com.tacz.guns.client.model.functional.ShellRender", "isSelf");
@@ -26,7 +26,7 @@ public final class TaczRenderScope implements AutoCloseable {
     private final List<Field> changed = new ArrayList<>();
     private final List<Boolean> previous = new ArrayList<>();
 
-    public TaczRenderScope(boolean self, boolean mainHand) {
+    public TacRenderScope(boolean self, boolean mainHand) {
         set(Fields.SELF_FLASH, self);
         set(Fields.SELF_SHELL, self);
         set(Fields.MAIN_HAND, mainHand);

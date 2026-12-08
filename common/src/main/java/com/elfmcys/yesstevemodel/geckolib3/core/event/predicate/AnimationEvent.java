@@ -1,7 +1,7 @@
 package com.elfmcys.yesstevemodel.geckolib3.core.event.predicate;
 
-import com.elfmcys.yesstevemodel.geckolib3.core.controller.PredicateBasedController;
 import com.elfmcys.yesstevemodel.geckolib3.core.AnimatableEntity;
+import com.elfmcys.yesstevemodel.geckolib3.core.controller.PredicateBasedController;
 import com.elfmcys.yesstevemodel.geckolib3.model.provider.data.EntityModelData;
 import org.jetbrains.annotations.NotNull;
 
@@ -21,7 +21,8 @@ public class AnimationEvent<T extends AnimatableEntity<?>> {
 
     private final boolean isMoving;
 
-    private final boolean isFirstPerson;
+    private final boolean controllerUpdatePass;
+    private final boolean firstPersonBody;
 
     public float currentTick;
 
@@ -29,16 +30,25 @@ public class AnimationEvent<T extends AnimatableEntity<?>> {
 
     public PredicateBasedController<T> controller;
 
-    public AnimationEvent(T t, float f, float f2, int tickCount, float partialTick, float frameTime, boolean isMoving, boolean z2, @NotNull EntityModelData modelData) {
-        this.animatable = t;
-        this.limbSwing = f;
-        this.limbSwingAmount = f2;
+    public AnimationEvent(T animatable, float limbSwing, float limbSwingAmount, int tickCount, float partialTick,
+                          float frameTime, boolean isMoving, boolean controllerUpdatePass, @NotNull EntityModelData modelData) {
+        this(animatable, limbSwing, limbSwingAmount, tickCount, partialTick, frameTime, isMoving,
+                controllerUpdatePass, false, modelData);
+    }
+
+    public AnimationEvent(T animatable, float limbSwing, float limbSwingAmount, int tickCount, float partialTick,
+                          float frameTime, boolean isMoving, boolean controllerUpdatePass, boolean firstPersonBody,
+                          @NotNull EntityModelData modelData) {
+        this.animatable = animatable;
+        this.limbSwing = limbSwing;
+        this.limbSwingAmount = limbSwingAmount;
         this.tickCount = tickCount;
         this.partialTick = partialTick;
         this.frameTime = frameTime;
         this.currentTick = tickCount + frameTime;
         this.isMoving = isMoving;
-        this.isFirstPerson = z2;
+        this.controllerUpdatePass = controllerUpdatePass;
+        this.firstPersonBody = firstPersonBody;
         this.modelData = modelData;
     }
 
@@ -74,8 +84,14 @@ public class AnimationEvent<T extends AnimatableEntity<?>> {
         return this.isMoving;
     }
 
-    public boolean isFirstPerson() {
-        return this.isFirstPerson;
+    /** 本次事件来自控制器更新阶段，推进仍受动画刷新条件控制。 */
+    public boolean isControllerUpdatePass() {
+        return this.controllerUpdatePass;
+    }
+
+    /** 第一人称世界身体视图，在控制器更新和渲染姿态求值时都可使用。 */
+    public boolean isFirstPersonBody() {
+        return this.firstPersonBody;
     }
 
     public PredicateBasedController<T> getController() {

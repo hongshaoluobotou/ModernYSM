@@ -20,14 +20,14 @@ public class Sync extends AbstractClientPlayerFunction {
         if (!context.entity().isClientSide()) {
             return null;
         }
-        if ((context.entity().geoInstance() instanceof PlayerCapability) && NetworkHandler.isClientConnected()) {
-            if (context.entity().entity() instanceof LocalPlayer) {
+        AnimatableEntity<?> animatableEntity = context.entity().geoInstance();
+        if (animatableEntity instanceof PlayerCapability && NetworkHandler.isClientConnected()) {
+            if (!animatableEntity.isVisualOnlyAnimation() && context.entity().entity() instanceof LocalPlayer) {
                 NetworkHandler.sendToServer(new C2SSyncAnimationExpressionPacket(collectArgs(context, arguments)));
                 return null;
             }
             return null;
         }
-        AnimatableEntity<?> animatableEntity = context.entity().geoInstance();
         if (animatableEntity instanceof CustomPlayerEntity) {
             ((CustomPlayerEntity) animatableEntity).executeAnimationExpression(collectArgs(context, arguments));
             return null;

@@ -29,6 +29,7 @@ public final class YesSteveModelFabricClient implements ClientModInitializer {
         // 纯客户端部分（动画状态表 + 渲染桥）在此初始化。
         //#if MC<260400
         com.elfmcys.yesstevemodel.client.compat.touhoulittlemaid.TouhouLittleMaidCompat.init();
+        rip.ysm.compat.firstperson.FirstPersonCompat.init();
         //#endif
         // 客户端接收处理器（S2C 包）——payload 类本身保持加载器/端中立，实现类只在物理客户端加载
         com.elfmcys.yesstevemodel.network.ClientPayloadSink.install(

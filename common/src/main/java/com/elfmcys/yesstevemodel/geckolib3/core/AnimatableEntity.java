@@ -199,6 +199,11 @@ public abstract class AnimatableEntity<TEntity extends Entity> {
         return true;
     }
 
+    /** 独立的 GUI 动画副本只用于显示，不发送声音、粒子或同步事件。 */
+    public boolean isVisualOnlyAnimation() {
+        return false;
+    }
+
     public int getRefreshRate() {
         TEntity tentity = (TEntity) Minecraft.getInstance().player;
         if (tentity != null && tentity != this.entity) {
@@ -219,13 +224,31 @@ public abstract class AnimatableEntity<TEntity extends Entity> {
         return ClientTickEvent.getRefreshRate();
     }
 
-    @Nullable
-    public final AnimationEvent<?> processAnimation(float partialTick) {
-        return processAnimationImpl(partialTick, RenderBridge.firstPersonOnRenderThread);
+    /**
+     * 两个阶段共用同一套动画求值。控制器更新阶段可复用异步结果，
+     * 求值时由刷新频率、本 tick 的更新状态和当前阶段共同决定是否推进控制器。
+     */
+    protected enum AnimationPhase {
+        UPDATE_CONTROLLERS,
+        EVALUATE_RENDER_POSE
     }
 
     @Nullable
-    public AnimationEvent<?> processAnimationImpl(float partialTick, boolean z) {
+    public final AnimationEvent<?> processAnimation(float partialTick) {
+        return processAnimationImpl(partialTick, RenderBridge.firstPersonOnRenderThread
+                ? AnimationPhase.UPDATE_CONTROLLERS : AnimationPhase.EVALUATE_RENDER_POSE);
+    }
+
+    @Nullable
+    protected AnimationEvent<?> processAnimationImpl(float partialTick, AnimationPhase phase) {
+        boolean firstPersonBody = !isVisualOnlyAnimation() && phase == AnimationPhase.EVALUATE_RENDER_POSE
+                && entity == Minecraft.getInstance().player
+                && rip.ysm.compat.firstperson.FirstPersonCompat.shouldHideHead();
+        return processAnimationImpl(partialTick, phase, firstPersonBody);
+    }
+
+    @Nullable
+    protected AnimationEvent<?> processAnimationImpl(float partialTick, AnimationPhase phase, boolean firstPersonBody) {
         if (this.currentModel == null) {
             return null;
         }
@@ -274,7 +297,10 @@ public abstract class AnimatableEntity<TEntity extends Entity> {
         modelData.netHeadYaw = -MathCompat.clamp(Mth.wrapDegrees(netHeadYaw), -85.0f, 85.0f);
         modelData.lerpBodyRot = lerpBodyRot;
         modelData.lerpedAge = tickCount + partialTick;
-        AnimationEvent<AnimatableEntity<TEntity>> event = new AnimationEvent<>(this, limbSwing, limbSwingAmount, tickCount, partialTick, frameTime, limbSwingAmount <= (-getScale()) || limbSwingAmount <= getScale(), z, modelData);
+        boolean isMoving = limbSwingAmount <= -getScale() || limbSwingAmount <= getScale();
+        AnimationEvent<AnimatableEntity<TEntity>> event = new AnimationEvent<>(
+                this, limbSwing, limbSwingAmount, tickCount, partialTick, frameTime, isMoving,
+                phase == AnimationPhase.UPDATE_CONTROLLERS, firstPersonBody, modelData);
         AnimationContext<?> context = new AnimationContext<>(entity, this, event, modelData);
         context.setLogger(getLogger());
         setCustomAnimations(context, event);
@@ -396,6 +422,11 @@ public abstract class AnimatableEntity<TEntity extends Entity> {
 
     public void executeExpression(IValue value, boolean isClientPlayer, boolean executeBeforeAnimation, @Nullable Consumer<String> consumer) {
         this.animationProcessor.execute(value, isClientPlayer, executeBeforeAnimation, consumer);
+    }
+
+    /** 接收界面或命令输入；模型自身的初始化和更新表达式仍由各视图独立执行。 */
+    public void executeExternalExpression(IValue value, @Nullable Consumer<String> result) {
+        executeExpression(value, true, false, result);
     }
 
     public IForeignVariableStorage getPropertyGetter() {
