@@ -5,7 +5,7 @@ plugins {
 
 version = project.mod_version
 ext.preprocessTarget = [mc: 260300, sourceLoader: 'neoforge-26.3', overlay: '263',
-                       compat: [firstperson: 'rip/ysm/compat/firstperson']]
+                       compat: [firstperson: 'rip/ysm/compat/firstperson', carryon: 'rip/ysm/compat/carryon']]
 apply from: rootProject.file('gradle/preprocess.gradle')
 group = project.maven_group
 
@@ -21,7 +21,7 @@ sourceSets {
 			def stubSource = preprocessedSource('compat-stubs').toPath().toAbsolutePath().normalize()
 			def neoforgeSource = preprocessedSource('neoforge-26.3').toPath().toAbsolutePath().normalize()
 			def commonSource = preprocessedSource('common').toPath().toAbsolutePath().normalize()
-			// TaCZ 和 First-person Model 使用共享实现，女仆联动使用 NeoForge 实现，其余联动使用存根。
+			// TaCZ、First-person Model 和 Carry On 使用共享实现，女仆联动使用 NeoForge 实现。
 			// Gradle 也会对目录调用排除器，目录路径不带尾斜杠。
 			exclude { FileTreeElement e ->
 				def relativePath = e.relativePath.pathString
@@ -76,6 +76,10 @@ dependencies {
 			runtimeOnly "maven.modrinth:first-person-model:${firstperson_neoforge_version}"
 		}
 	}
+	if (carryOnMixinEnabled) {
+		compileOnly "maven.modrinth:carry-on:${carryon_neoforge_version}"
+		if (carryon_dev_runtime.toBoolean()) runtimeOnly "maven.modrinth:carry-on:${carryon_neoforge_version}"
+	}
 	implementation "com.github.TartaricAlkaline:ImageStream:1.0.0"
 	// 客户端和服务端都要解码模型贴图，因此将 ImageStream 内嵌到发布 JAR。
 	jarJar "com.github.TartaricAlkaline:ImageStream:1.0.0"
@@ -101,6 +105,7 @@ processResources {
 
 	def version = project.version
 	inputs.property "version", version
+	inputs.property 'carryonMixin', carryOnMixinEnabled
 	inputs.property 'firstPersonMixin', firstPersonMixinEnabled
 
 	def firstPersonMixins = firstPersonMixinEnabled ? '''
@@ -111,7 +116,9 @@ config = "yes_steve_model_firstperson.mixins.json"
 config = "yes_steve_model_neoforge_firstperson.mixins.json"
 '''.stripTrailing() : ''
 	filesMatching("META-INF/neoforge.mods.toml") {
-		expand "version": version, "firstPersonMixin": firstPersonMixins
+		expand "version": version,
+				"carryonMixin": carryOnMixinEnabled ? '\n[[mixins]]\nconfig = "yes_steve_model_carryon.mixins.json"' : '',
+				"firstPersonMixin": firstPersonMixins
 	}
 }
 

@@ -4,6 +4,7 @@ import com.elfmcys.yesstevemodel.YesSteveModel;
 import com.elfmcys.yesstevemodel.client.entity.EntityRenderCache;
 import com.elfmcys.yesstevemodel.client.renderer.ModelPreviewRenderer;
 import com.elfmcys.yesstevemodel.client.renderer.PlayerRenderBudget;
+import com.elfmcys.yesstevemodel.client.renderer.PlayerAttachmentRenderBridge;
 import com.elfmcys.yesstevemodel.config.GeneralConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -35,6 +36,7 @@ public class WorldRendererMixin {
     private void renderLevel(CallbackInfo ci) {
         if (YesSteveModel.isAvailable() && Minecraft.getInstance().level != null) {
             PlayerRenderBudget.beginFrame();
+            PlayerAttachmentRenderBridge.get().beginFrame();
             var client = Minecraft.getInstance();
             // 世界状态已提取；用对方标记的实际身体状态，而不是重新猜测相机或模组设置。
             boolean firstPersonBody = FirstPersonCompat.isLoaded() && client.player != null

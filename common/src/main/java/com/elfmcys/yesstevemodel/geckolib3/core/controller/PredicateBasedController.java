@@ -140,6 +140,12 @@ public class PredicateBasedController<T extends AnimatableEntity<?>> implements 
         return "Coded -> " + this.transitionInterpolator.getCurrentAnimation().animationName;
     }
 
+    /** 当前片段也包括尚未结束的退场过渡。 */
+    public boolean matchesCurrentAnimation(String name) {
+        var animation = this.transitionInterpolator.getCurrentAnimation();
+        return animation != null && name.equals(animation.animationName);
+    }
+
     public void setAnimation(String animationName) {
         this.transitionInterpolator.setAnimation(animationName, null);
     }

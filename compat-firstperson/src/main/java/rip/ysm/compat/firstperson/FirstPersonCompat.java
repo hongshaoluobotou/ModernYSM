@@ -4,6 +4,8 @@ import com.elfmcys.yesstevemodel.capability.PlayerCapability;
 import com.elfmcys.yesstevemodel.client.bridge.RenderBridge;
 import com.elfmcys.yesstevemodel.client.compat.CompatWarning;
 import com.elfmcys.yesstevemodel.client.renderer.PlayerBodyVisibility;
+import com.elfmcys.yesstevemodel.client.renderer.PlayerAttachmentRenderBridge;
+import com.elfmcys.yesstevemodel.client.renderer.PlayerPreviewView;
 import com.elfmcys.yesstevemodel.config.GeneralConfig;
 import dev.tr7zw.firstperson.access.LivingEntityRenderStateAccess;
 import dev.tr7zw.firstperson.api.FirstPersonAPI;
@@ -64,11 +66,11 @@ public final class FirstPersonCompat {
 
     /** 预览状态不继承世界中本地玩家的隐藏标志。 */
     public static PlayerBodyVisibility bodyVisibility(AvatarRenderState state) {
-        if (!loaded || RenderBridge.preview || RenderBridge.extraPlayer) {
+        if (!loaded || PlayerPreviewView.isGuiPreview(state) || RenderBridge.preview || RenderBridge.extraPlayer) {
             return PlayerBodyVisibility.VISIBLE;
         }
         try {
-            return Api.bodyVisibility(state);
+            return PlayerAttachmentRenderBridge.get().adjustBodyVisibility(state, Api.bodyVisibility(state));
         } catch (RuntimeException e) {
             BODY_STATE_WARNING.warn(e);
             return PlayerBodyVisibility.VISIBLE;

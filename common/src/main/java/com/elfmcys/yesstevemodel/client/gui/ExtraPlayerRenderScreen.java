@@ -84,7 +84,6 @@ public class ExtraPlayerRenderScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
         int mouseX = guiGraphics.mouseX();
         int mouseY = guiGraphics.mouseY();
-        float partialTick = guiGraphics.partialTicks();
     //#else
     public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
     //#endif
@@ -116,7 +115,7 @@ public class ExtraPlayerRenderScreen extends Screen {
         if (Minecraft.getInstance().player != null && !ExtraPlayerRenderConfig.DISABLE_PLAYER_RENDER.get().booleanValue()) {
             // 26.3 port: 经 ModelPreviewRenderer.renderPlayerOverlay 走 PiP 实体预览体系恢复纸娃娃渲染
             // （PiP key 用界面实例，与 HUD 纸娃娃/主预览区分——三者都是同一个 LocalPlayer）
-            ModelPreviewRenderer.renderPlayerOverlay(guiGraphics, Minecraft.getInstance().player, this.mouseStartX, this.mouseStartY, this.rotationX, this.rotationY, -500, partialTick, this);
+            ModelPreviewRenderer.renderPlayerOverlay(guiGraphics, Minecraft.getInstance().player, this.mouseStartX, this.mouseStartY, this.rotationX, this.rotationY, this);
         }
         //#if MC>=260400
         super.extractRenderState(guiGraphics);

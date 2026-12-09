@@ -25,6 +25,7 @@ ext.preprocessedMainSources = { ->
     (['common', target.sourceLoader, 'compat-stubs'] + compatSources.keySet()).collect(preprocessedSource)
 }
 sourceSets.main.resources.srcDirs(compatSources.keySet().collect { rootProject.file("${it}/src/main/resources") })
+ext.carryOnMixinEnabled = compatSources.containsKey('compat-carryon')
 ext.firstPersonMixinEnabled = compatSources.containsKey('compat-firstperson')
 // null 表示交回目标原有的联动排除规则；匹配目录本身和目录内的文件。
 ext.optionalCompatExclusion = { String path, java.nio.file.Path file ->

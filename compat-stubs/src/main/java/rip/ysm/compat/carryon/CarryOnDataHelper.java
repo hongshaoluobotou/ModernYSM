@@ -1,6 +1,6 @@
 package rip.ysm.compat.carryon;
 
-// TODO port: stub, 原实现依赖 1.20.1 的 mod jar，恢复 compat 时替换（真实现见 common/src/main/java/rip/ysm/compat，被构建排除）
+// 未启用联动的目标使用中性查询；真实现在 compat-carryon 源码集。
 
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -17,12 +17,10 @@ public final class CarryOnDataHelper {
     private CarryOnDataHelper() {
     }
 
-    
-    public static boolean isPlayerCarrying(LivingEntity livingEntity) {
+    public static boolean isCarriedByPlayer(LivingEntity livingEntity) {
         return false;
     }
 
-    
     public static CarryType getCarryType(Player player) {
         return CarryType.NONE;
     }

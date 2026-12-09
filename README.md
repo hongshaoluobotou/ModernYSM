@@ -47,7 +47,7 @@
 | Simple Hats | 旧版帽子联动未恢复，不能沿用 TLM 的适配结论 | [Modrinth](https://modrinth.com/mod/simple-hats) · [源码](https://github.com/fonnymunkey/SimpleHats) |
 | Cosmetic Armor Reworked | 旧版外观装备联动未恢复；源码入口见下载页 Source | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/cosmetic-armor-reworked) |
 | Sophisticated Backpacks | 旧版背包联动未恢复 | [Modrinth](https://modrinth.com/mod/sophisticated-backpacks) · [源码](https://github.com/P3pp3rF1y/SophisticatedBackpacks) |
-| Carry On | 旧版搬运动作联动未恢复 | [Modrinth](https://modrinth.com/mod/carry-on) · [源码](https://github.com/Tschipp/CarryOn) |
+| Carry On | 适配 fabric-26.3 / forge-26.3 / neoforge-26.3 | [Modrinth](https://modrinth.com/mod/carry-on) · [源码](https://github.com/Tschipp/CarryOn) |
 | ParCool | 旧版动作联动未恢复 | [Modrinth](https://modrinth.com/mod/parcool) · [源码](https://github.com/alRex-U/ParCool) |
 | First-person Model | 适配 fabric-26.3 / neoforge-26.3 | [Modrinth](https://modrinth.com/mod/first-person-model) · [源码](https://github.com/tr7zw/FirstPersonModel) |
 | Real Camera | 旧版相机联动未恢复 | [Modrinth](https://modrinth.com/mod/real-camera) · [源码](https://github.com/xTracr/RealCamera) |

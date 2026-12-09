@@ -97,6 +97,11 @@ public class CompositeAnimationController<T extends AnimatableEntity<?>> impleme
         this.activeController.forEachTransform(consumer);
     }
 
+    /** 检查谓词分支的当前片段（含退场过渡），不解析调试标签或自定义状态名。 */
+    public boolean matchesCurrentPredicateAnimation(String name) {
+        return this.activeController == this.controller && this.controller.matchesCurrentAnimation(name);
+    }
+
     @Override
     public boolean isDeprecatedMode() {
         return this.activeController.isDeprecatedMode();

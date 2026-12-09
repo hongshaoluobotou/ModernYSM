@@ -5,7 +5,7 @@ plugins {
 
 version = project.mod_version
 ext.preprocessTarget = [mc: 260300, sourceLoader: 'fabric-26.3', overlay: '263',
-                       compat: [firstperson: 'rip/ysm/compat/firstperson']]
+                       compat: [firstperson: 'rip/ysm/compat/firstperson', carryon: 'rip/ysm/compat/carryon']]
 apply from: rootProject.file('gradle/preprocess.gradle')
 group = project.maven_group
 
@@ -84,6 +84,10 @@ dependencies {
 			localRuntime "maven.modrinth:first-person-model:${firstperson_fabric_version}"
 		}
 	}
+	if (carryOnMixinEnabled) {
+		compileOnly "maven.modrinth:carry-on:${carryon_fabric_version}"
+		if (carryon_dev_runtime.toBoolean()) localRuntime "maven.modrinth:carry-on:${carryon_fabric_version}"
+	}
 
 	implementation "com.github.TartaricAlkaline:ImageStream:1.0.0"
 	include "com.github.TartaricAlkaline:ImageStream:1.0.0"
@@ -128,6 +132,7 @@ processResources {
 
 	def version = project.version
 	inputs.property "version", version
+	inputs.property 'carryonMixin', carryOnMixinEnabled
 	inputs.property 'firstPersonMixin', firstPersonMixinEnabled
 
 	filesMatching("fabric.mod.json") {
@@ -137,6 +142,7 @@ processResources {
 		// Loom 在配置阶段也读取源元数据，因此只修改资源处理后的合法 JSON。
 		def metadataFile = new File(destinationDir, 'fabric.mod.json')
 		def metadata = new groovy.json.JsonSlurper().parse(metadataFile)
+		if (carryOnMixinEnabled) metadata.mixins.add('yes_steve_model_carryon.mixins.json')
 		if (firstPersonMixinEnabled) metadata.mixins.add('yes_steve_model_firstperson.mixins.json')
 		metadataFile.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(metadata)) + '\n'
 	}

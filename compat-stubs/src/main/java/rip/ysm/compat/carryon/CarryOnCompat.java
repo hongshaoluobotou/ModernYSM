@@ -1,6 +1,6 @@
 package rip.ysm.compat.carryon;
 
-// TODO port: stub, 原实现依赖 1.20.1 的 mod jar，恢复 compat 时替换（真实现见 common/src/main/java/rip/ysm/compat，被构建排除）
+// 未启用联动的目标仍提供中性查询；真实现在 compat-carryon 源码集。
 
 import com.elfmcys.yesstevemodel.client.animation.molang.CtrlBinding;
 import com.elfmcys.yesstevemodel.client.entity.CustomPlayerEntity;
@@ -15,6 +15,9 @@ public final class CarryOnCompat {
     private CarryOnCompat() {
     }
 
+    public static void init() {
+    }
+
     
     public static boolean isLoaded() {
         return false;
@@ -26,7 +29,7 @@ public final class CarryOnCompat {
     }
 
     
-    public static boolean isPlayerCarrying(Player player) {
+    public static boolean isCarriedByPlayer(Player player) {
         return false;
     }
 

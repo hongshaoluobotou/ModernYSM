@@ -1,6 +1,6 @@
 package com.elfmcys.yesstevemodel.fabric.mixin.client;
 
-import com.elfmcys.yesstevemodel.client.renderer.ModelPreviewRenderer;
+import com.elfmcys.yesstevemodel.client.renderer.PlayerPreviewView;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -40,8 +40,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  *       这里 @WrapOperation 将该 createRenderState 调用替换为
  *       {@code dispatcher.extractEntity(entity, partialTick)}（语义等价且自动填表）。</li>
  *   <li>鼠标跟随旋转改设在 {@link LivingEntityRenderState} 的 bodyRot/yRot/xRot 字段上，
- *       YSM geo 渲染路径读实体字段（见 ModelPreviewRenderer.PREVIEW_YAW 注释）。方法 RETURN 时
- *       以渲染状态对象为键把旋转暂存 {@link ModelPreviewRenderer#INVENTORY_PREVIEW_ROT}，
+ *       YSM geo 渲染路径读实体字段。方法 RETURN 时按渲染状态登记 {@link PlayerPreviewView}，
  *       由 CustomPlayerRenderer#renderPlayer 在 submit 时改写/还原实体旋转。</li>
  * </ol>
  */
@@ -71,7 +70,7 @@ public class InventoryScreenMixin {
     private static void ysm$captureInventoryPreviewRotation(GuiGraphicsExtractor guiGraphics, int x0, int y0, int x1, int y1, int scale, float f0, float mouseX, float mouseY, LivingEntity entity, CallbackInfo ci, @Local(ordinal = 0) EntityRenderState state) {
     //#endif
         if (state instanceof LivingEntityRenderState living) {
-            ModelPreviewRenderer.INVENTORY_PREVIEW_ROT.put(state, new float[]{living.bodyRot, living.xRot, living.yRot, 1.0f});
+            PlayerPreviewView.registerPortrait(living);
         }
     }
 }

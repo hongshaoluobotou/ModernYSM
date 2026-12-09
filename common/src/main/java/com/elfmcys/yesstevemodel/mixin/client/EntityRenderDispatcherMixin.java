@@ -7,6 +7,7 @@ import com.elfmcys.yesstevemodel.client.renderer.CustomProjectileRenderer;
 import com.elfmcys.yesstevemodel.client.renderer.CustomVehicleRenderer;
 import com.elfmcys.yesstevemodel.client.renderer.GeoBufferSource;
 import com.elfmcys.yesstevemodel.client.renderer.MaidRenderBridge;
+import com.elfmcys.yesstevemodel.client.renderer.PlayerAttachmentRenderBridge;
 import com.elfmcys.yesstevemodel.config.GeneralConfig;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -40,7 +41,7 @@ import java.util.Map;
  *   <li>弹射物/鱼钩/载具：命中时经 {@link GeoBufferSource} 延迟提交自定义 Geo 模型；</li>
  *   <li>接管时跳过 vanilla {@code EntityRenderer#submit}（1.20.1 语义：取消原版模型渲染，避免叠画），
  *       但手动补提交名牌（{@link EntityRendererInvoker}，虚分派到 AvatarRenderer 重载）与缰绳，
- *       与原版非模型状态提交一致。</li>
+ *       与原版非模型状态提交一致。可选玩家附件可借用原版提交补画专用层。</li>
  * </ul>
  * 实体与渲染状态的关联：{@code extractEntity} 返回时记录 (state → entity, partialTick)（弱键表）。
  * 注：背包/PiP 路径已经 InventoryScreenMixin 强制经 extractEntity 提取，state→entity 表必有值。
@@ -93,6 +94,11 @@ public class EntityRenderDispatcherMixin {
                 if (state instanceof AvatarRenderState avatarState) {
                     // onRenderPlayerPre 的返回值是"已取消"语义（true = 跳过 vanilla），与 handled 一致。
                     handled = ReplacePlayerRenderEvent.onRenderPlayerPre(player, partialTick, poseStack, submitNodeCollector, camera, avatarState);
+                    if (handled && PlayerAttachmentRenderBridge.get().trySubmitFallback(player, avatarState,
+                            () -> original.call(renderer, state, poseStack, submitNodeCollector, camera))) {
+                        // 回退已包含原版名牌和缰绳，不再执行下方的手动补交。
+                        return;
+                    }
                 }
             } else if (MaidRenderBridge.renderIfAvailable(entity, state, partialTick, poseStack, submitNodeCollector, packedLight)) {
                 // 26.3 submit 体系：女仆的 YSM 模型几何已由 Fabric 侧钩子（MaidRenderHook）提交。

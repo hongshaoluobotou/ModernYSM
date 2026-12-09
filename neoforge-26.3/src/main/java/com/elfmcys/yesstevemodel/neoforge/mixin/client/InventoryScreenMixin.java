@@ -1,6 +1,6 @@
 package com.elfmcys.yesstevemodel.neoforge.mixin.client;
 
-import com.elfmcys.yesstevemodel.client.renderer.ModelPreviewRenderer;
+import com.elfmcys.yesstevemodel.client.renderer.PlayerPreviewView;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -44,7 +44,7 @@ public class InventoryScreenMixin {
     @Inject(method = "renderEntityInInventoryFollowsAngle", at = @At("RETURN"))
     private static void ysm$captureInventoryPreviewRotation(GuiGraphicsExtractor guiGraphics, int x0, int y0, int x1, int y1, int scale, float angleX, float angleY, float unused, LivingEntity entity, CallbackInfo ci, @Local(ordinal = 0) EntityRenderState state) {
         if (state instanceof LivingEntityRenderState living) {
-            ModelPreviewRenderer.INVENTORY_PREVIEW_ROT.put(state, new float[]{living.bodyRot, living.xRot, living.yRot, 1.0f});
+            PlayerPreviewView.registerPortrait(living);
         }
     }
 }

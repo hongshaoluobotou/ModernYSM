@@ -28,6 +28,7 @@ public final class YesSteveModelForgeClient {
     }
 
     public static void init() {
+        rip.ysm.compat.carryon.CarryOnCompat.init();
         // 客户端接收处理器（S2C 包）——payload 类保持端中立，实现类只在物理客户端加载
         com.elfmcys.yesstevemodel.network.ClientPayloadSink.install(
                 new com.elfmcys.yesstevemodel.client.net.ClientPayloadSinkImpl());

@@ -39,6 +39,7 @@ public final class YesSteveModelNeoForgeClient {
         // 纯客户端部分（屏幕/tick 事件、动画状态表、渲染桥、能力缓存回收）在此初始化。
         com.elfmcys.yesstevemodel.client.compat.touhoulittlemaid.TouhouLittleMaidCompat.init();
         rip.ysm.compat.firstperson.FirstPersonCompat.init();
+        rip.ysm.compat.carryon.CarryOnCompat.init();
         // 客户端接收处理器（S2C 包）——payload 类本身保持加载器/端中立，实现类只在物理客户端加载
         com.elfmcys.yesstevemodel.network.ClientPayloadSink.install(
                 new com.elfmcys.yesstevemodel.client.net.ClientPayloadSinkImpl());

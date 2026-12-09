@@ -73,57 +73,6 @@ public final class ModelPreviewRenderer {
     private static boolean previewMode = false;
 
     /**
-     * 26.3 port: GUI 预览的模型朝向。1.20.1 在 renderEntityPreview/renderLivingEntityPreview 中
-     * 直接改写预览实体的 yBodyRot/yRot/yHeadRot/xRot 再渲染（geo 渲染路径经
-     * AnimatableEntity.processAnimationImpl → modelData.lerpBodyRot → setupRotations 消费实体字段，
-     * 渲染状态上的 bodyRot 对 YSM geo 模型无效）。PiP 体系下提取与提交分处一帧的两端，
-     * 这里按 UUID 暂存预览朝向，由 CustomPlayerRenderer#renderPlayer 在 submit 时同步改写/还原；
-     * 仅对 DummyPlayer 预览实体生效（世界内永不渲染 DummyPlayer），故无需按帧清理。
-     *
-     * <p>数组语义 {@code {bodyRot, xRot, relHeadYaw}}（与 {@link #INVENTORY_PREVIEW_ROT} 前 3 位同源）：
-     * 实体 yBodyRot = bodyRot、yRot = yHeadRot = bodyRot + relHeadYaw、xRot = xRot。
-     * 全部传 {@code {stateBodyRot, 0, 0}}——1.20.1 {@code renderLivingEntityPreview}（模型按钮/
-     * 材质格/模型设置界面/动画测试预览）把 yBodyRot/yRot/yHeadRot 都设为 previewYaw、xRot = 0，
-     * 即头与身体同向、不随视线。（真实玩家预览——背包/主预览/纸娃娃——走
-     * {@link #INVENTORY_PREVIEW_ROT}。）</p>
-     */
-    public static final java.util.concurrent.ConcurrentHashMap<java.util.UUID, float[]> PREVIEW_YAW =
-            new java.util.concurrent.ConcurrentHashMap<>();
-
-    /**
-     * 26.3 port: 真实玩家预览（背包 / PlayerModelScreen 主预览 / HUD·P 键纸娃娃）的朝向桥接。
-     *
-     * <p>1.20.1 的这些预览<b>直接改写预览实体</b>的 yBodyRot/yRot/yHeadRot/xRot（
-     * {@code renderEntityInInventoryFollowsMouse}：yBodyRot=180+f·20、yRot=180+f·40、
-     * xRot=-g·20；{@code renderPlayerOverlay} 则完全不改实体），geo 渲染路径自然吃到；
-     * 26.3 vanilla 改的是 {@link LivingEntityRenderState} 的 bodyRot/yRot/xRot（YSM geo 路径读实体字段）。</p>
-     *
-     * <p>这些预览的实体是<b>真实 LocalPlayer</b>（同帧还会被世界渲染路径用另一个 state 渲染），
-     * 故按<b>渲染状态对象</b>为键暂存（MapMaker weakKeys：状态随帧回收，条目无泄漏），
-     * CustomPlayerRenderer#renderPlayer 在 submit 时命中该状态则同步改写实体旋转、渲染后还原并移除条目。</p>
-     *
-     * <p>数组语义 {@code {bodyRot, xRot, relHeadYaw, flagMode}}：实体
-     * {@code yBodyRot = bodyRot}、{@code yRot/yHeadRot = bodyRot + relHeadYaw}、{@code xRot = xRot}；
-     * {@code flagMode} 决定渲染期置哪个 RenderBridge 作用域标志（1.20.1 语义）：</p>
-     * <ul>
-     *   <li>{@code 0} = 不置；</li>
-     *   <li>{@code 1} = preview（1.20.1 {@code InventoryScreenMixin} 在 vanilla
-     *       {@code renderEntityInInventoryFollowsMouse} HEAD/RETURN 置 {@code setPreviewMode}
-     *       ——背包预览与 PlayerModelScreen 主预览都走该 vanilla 函数）；</li>
-     *   <li>{@code 2} = extraPlayer（HUD / P 键纸娃娃——1.20.1 {@code renderPlayerOverlay} 的
-     *       {@code setExtraPlayerMode(true)}，该路径<b>不</b>置 previewMode）。</li>
-     * </ul>
-     *
-     * <p>第 3 位（相对偏航）与 26.3 vanilla {@code LivingEntityRenderState.yRot} 语义一致
-     * （{@code state.yRot = wrapDegrees(headRot - bodyRot)}）：背包/主预览传 {@code state.yRot}；
-     * 纸娃娃的前三位是实体自身的<b>插值后真实值</b>（仅作记录）——1.20.1 renderPlayerOverlay
-     * <b>完全不改实体</b>，故 {@code CustomPlayerRenderer} 对 {@code flagMode ≥ 2} 的条目
-     * <b>不写实体字段</b>，该条目只作为 {@code RenderBridge.extraPlayer} 作用域标志的载体。</p>
-     */
-    public static final java.util.concurrent.ConcurrentMap<EntityRenderState, float[]> INVENTORY_PREVIEW_ROT =
-            new com.google.common.collect.MapMaker().weakKeys().makeMap();
-
-    /**
      * PlayerModelScreen 左侧主预览的 PiP 池 key。
      *
      * <p>该预览、HUD 纸娃娃、P 键纸娃娃用的都是<b>同一个真实 LocalPlayer</b>，不能拿实体当 key
@@ -201,16 +150,7 @@ public final class ModelPreviewRenderer {
                 living.xRot = 0.0f;
             }
             normalizeScale(living);
-            // 26.3 port: geo 渲染路径读实体旋转（见 INVENTORY_PREVIEW_ROT 注释），暂存预览朝向供
-            // renderPlayer 使用。主预览传的是<b>真实 LocalPlayer</b>（不是 DummyPlayer，故不能走
-            // PREVIEW_YAW），按 state 弱键登记——vanilla renderEntityInInventoryFollowsMouse 写的就是
-            // 这三个量（bodyRot/yRot/xRot），flagMode = 1（1.20.1 InventoryScreenMixin 在 vanilla
-            // renderEntityInInventoryFollowsMouse HEAD/RETURN 置 setPreviewMode(true)——主预览走的
-            // 正是该 vanilla 函数，故 preview 作用域标志为 true）。
-            // 头/视线对齐 1.20.1（2026.10.17）：相对头偏航 yRot = f·20、头俯仰 xRot = -g·20 必须落到
-            // <b>实体</b>——geo 的头骨骼由 LivingAnimatable#applyHeadTracking 在渲染期按
-            // modelData.headPitch(=-xRot)/netHeadYaw(=yHeadRot-yBodyRot) 驱动，模型的倾斜随鼠标。
-            INVENTORY_PREVIEW_ROT.put(state, new float[]{stateBodyRot, living.xRot, yaw * 20.0f, 1.0f});
+            PlayerPreviewView.registerPortrait(living);
         }
         // 竖直锚点 = 区域竖直中心 y0 + (y1-y0)/2（PictureInPictureRenderer.prepare 的
         // getTranslateY(h, guiScale) 返回高度/2；此前误用宽度/2 导致模型整体下移
@@ -436,10 +376,7 @@ public final class ModelPreviewRenderer {
      * {@code GuiEntityRenderState.rotation()} 乘到 PoseStack 上（等价 1.20.1 的那次 PoseStack 旋转），
      * 故姿态补偿原样搬来：{@code rotation = Rz(180)·Ry(lerpBodyRot + yawOffset - 180)}，geo 再乘
      * {@code Ry(180 - lerpBodyRot)} → 净朝向 = {@code Rz(180)·Ry(yawOffset)}，与 1.20.1 逐值一致。
-     * 实体字段<b>保持真实值</b>（1.20.1 也没改），故 molang/物理读到的朝向是真的。
-     * 本方法传给 {@link #renderFixed} 的 {@code bodyYawDeg = -yawOffset}（因 stateBodyRot = 180 + deg，
-     * 该 deg 约定来自"直接写实体字段"的旧实现），{@link #submitFixed} 内部再换算回
-     * {@code yawOffset = -bodyYawDeg}。</p>
+     * 实体字段保持真实值；HUD 与设置页按世界实体的规则取得插值进度。</p>
      *
      * <p>⚠️ 曾经移植错误（两轮）：① 误照"固定预览"做法取 {@code entity.yBodyRot = 真实bodyRot + yawOffset}，
      * 导致净朝向含 {@code -真实bodyRot}——纸娃娃随玩家世界朝向旋转、且 yawOffset 方向相反（已修）；
@@ -455,21 +392,8 @@ public final class ModelPreviewRenderer {
      * HudElement）与 {@code ExtraPlayerRenderScreen}（P 键配置界面）均传
      * {@code yawOffset = PLAYER_YAW_OFFSET}。</p>
      *
-     * <p><b>26.3 PiP region（= 渲染目标纹理 = 硬裁剪边界）——取整个 GUI 屏幕</b>：1.20.1 的纸娃娃
-     * <b>完全无 scissor</b>（{@code renderPlayerOverlay} 直接把模型画进 GUI 的 model-view，
-     * 模型可越界自由绘制），<b>唯一的裁剪来自屏幕边缘</b>（帧缓冲）。攻击/施法动画里伸出的武器、
-     * 法阵等都会画到 {@code ExtraPlayerRenderScreen} 的红色配置框之外——1.20.1 照画不误。</p>
-     *
-     * <p>26.3 经 {@code guiGraphics.entity(...)} 提交，region 尺寸即独立 PiP 纹理尺寸，
-     * 超出部分被直接丢弃（比 1.20.1 多出一层硬裁剪）。要把裁剪行为改回 1.20.1，region 就不能
-     * 只按配置框加余量（攻击动画一超出就被切），而必须覆盖<b>整个 GUI 屏幕</b>——如此唯一的
-     * 裁剪重新回到屏幕边缘，与 1.20.1 逐像素等价。region 变化不影响模型屏幕位置：PiP 的
-     * translation 由模型脚底锚点与 region 中心折算（见 {@link #submitFixed}），换 region 只是
-     * 换个更大的画布。</p>
-     *
-     * <p>代价：PiP 纹理 = 屏幕尺寸 × guiScale（颜色 + 深度各一份），且 HUD 纸娃娃每帧都要
-     * 渲染/合成一次整屏尺寸的 quad。若将来需要收敛，可改为按模型几何包围盒（含当前动画）
-     * 动态取 region——但那需要可信的模型 bbox，当前移植阶段以"行为与 1.20.1 一致"优先。</p>
+     * <p>PiP 区域是硬裁剪边界。通常按模型顶点测量；搬运物不在采集范围内，搬运时用整屏。
+     * 切换区域只改变画布大小，不改变脚底锚点。</p>
      *
      * <p>模型脚底锚在 {@code (posX + 0.5·scale, posY + 2·scale)}，正是
      * {@code ExtraPlayerRenderScreen} 里那个红色配置框
@@ -485,19 +409,31 @@ public final class ModelPreviewRenderer {
      */
     public static void renderPlayerOverlay(GuiGraphicsExtractor guiGraphics, LocalPlayer player,
                                            float posX, float posY, float scale, float yawOffset,
-                                           float zLevel, float partialTick, Object pipKey) {
+                                           Object pipKey) {
+        float partialTick = Minecraft.getInstance().getDeltaTracker()
+                .getGameTimeDeltaPartialTick(!player.level().tickRateManager().isEntityFrozen(player));
+        if (!(extractState(player, partialTick) instanceof LivingEntityRenderState state)) return;
+        PlayerPreviewView.registerPaperdoll(state);
         // region 自动收紧（2026.11.03）：1.20.1 无 scissor → 唯一裁剪是屏幕边缘，故 region 曾固定取整屏；
         // 现在按"上一帧实测的模型屏幕包围盒 ∪ 配置框 + 余量"规划（实测方法见 PipPreviewBounds），
         // 常见情况下纹理从整屏降到几倍配置框大小，动画伸出去时按 1.5 倍扩张、极端情况自然回到整屏。
-        PipPreviewBounds.markAutoFit(pipKey);
         int guiWidth = guiGraphics.guiWidth();
         int guiHeight = guiGraphics.guiHeight();
-        int[] region = PipPreviewBounds.planRegion(pipKey,
-                posX, posY, posX + scale, posY + scale * 2.0f,
-                scale, guiWidth, guiHeight);
-        submitFixed(guiGraphics, region[0], region[1], region[2], region[3],
-                scale, 0.0f, -yawOffset,
-                posX + scale * 0.5f, posY + scale * 2.0f, player, partialTick, null, null, pipKey);
+        int[] region;
+        if (PlayerAttachmentRenderBridge.get().hasAttachmentExcludedFromModelBounds(player)) {
+            // 不经过模型顶点采集的附件不能按玩家包围盒裁剪。
+            region = new int[]{0, 0, guiWidth, guiHeight};
+        } else {
+            PipPreviewBounds.markAutoFit(pipKey);
+            region = PipPreviewBounds.planRegion(pipKey, posX, posY, posX + scale, posY + scale * 2.0f,
+                    scale, guiWidth, guiHeight);
+        }
+        Vector3f translation = feetTranslation(region[0], region[1], region[2], region[3], scale,
+                posX + scale * 0.5f, posY + scale * 2.0f);
+        // 原版回退按提取状态补偿；YSM 提交时再按动画实际求得的身体偏航修正差值。
+        Quaternionf rotation = fixedRotation(0.0f).rotateY((state.bodyRot + yawOffset - 180.0f) * Mth.DEG_TO_RAD);
+        submit(guiGraphics, state, scale, translation, rotation, new Quaternionf(),
+                region[0], region[1], region[2], region[3], pipKey);
     }
 
     private static float previewPartialTick() {
@@ -515,7 +451,7 @@ public final class ModelPreviewRenderer {
         living.bodyRot = 0.0f;
         living.yRot = 0.0f;
         // Geo 路径仍从实体取朝向。与官方一样把展示角放在 PiP 姿态里，不写成动画的视线输入。
-        PREVIEW_YAW.put(entity.getUUID(), new float[]{0.0f, living.xRot, 0.0f});
+        PlayerPreviewView.registerPortrait(living);
         Quaternionf rotation = new Quaternionf().rotateZ(Mth.PI).rotateY(Mth.PI);
         if (!disableRotation) {
             rotation.rotateX(10.0f * Mth.DEG_TO_RAD).rotateY(-20.0f * Mth.DEG_TO_RAD);
@@ -538,17 +474,13 @@ public final class ModelPreviewRenderer {
         living.scale = 1.0f;
     }
 
-    /** Rz(180)·Rx(cameraPitchDeg)·Ry(yawCompensationDeg)（1.20.1 预览的 rotationZ.mul(rotationX)，
-     *  纸娃娃再补一层 pose Ry，见 {@link #submitFixed}）。 */
-    private static Quaternionf fixedRotation(float cameraPitchDeg, float yawCompensationDeg) {
-        Quaternionf rotationZ = new Quaternionf().rotateZ(Mth.PI);
-        if (cameraPitchDeg != 0.0f) {
-            rotationZ.mul(new Quaternionf().rotateX(cameraPitchDeg * 0.017453292519943295f));
-        }
-        if (yawCompensationDeg != 0.0f) {
-            rotationZ.mul(new Quaternionf().rotateY(yawCompensationDeg * 0.017453292519943295f));
-        }
-        return rotationZ;
+    private static Quaternionf fixedRotation(float cameraPitchDeg) {
+        return new Quaternionf().rotateZ(Mth.PI).rotateX(cameraPitchDeg * Mth.DEG_TO_RAD);
+    }
+
+    private static Vector3f feetTranslation(int x0, int y0, int x1, int y1, float scale, float anchorX, float anchorY) {
+        return new Vector3f((anchorX - (x0 + x1) / 2.0f) / scale,
+                (anchorY - (y0 + y1) / 2.0f) / scale, 0.0f);
     }
 
     private static void submitFixed(GuiGraphicsExtractor guiGraphics, int x0, int y0, int x1, int y1,
@@ -567,66 +499,14 @@ public final class ModelPreviewRenderer {
         EntityRenderState state = extractState(entity, partialTick);
         if (state == null) return;
         float stateBodyRot = 180.0f + bodyYawDeg;
-        // 26.3 port（2026.10.17，纸娃娃倾斜方向修正）：纸娃娃（renderPlayerOverlay 传入的真实
-        // LocalPlayer）与"固定预览"（ModelButton/材质格/设置界面的 DummyPlayer）语义不同，必须分开：
-        //
-        //  * 固定预览：1.20.1 renderLivingEntityPreview 直接改写实体 yBodyRot/yRot/yHeadRot = previewYaw、
-        //    xRot = 0（并同步渲染状态），端口照做。
-        //  * 纸娃娃：1.20.1 renderPlayerOverlay **完全不改实体**，只在 PoseStack 上乘
-        //    Rz(180.1)·Ry(lerp(yBodyRotO,yBodyRot) + yawOffset - 180)，geo 的 setupRotations 再乘
-        //    Ry(180 - lerpBodyRot) → 净朝向只由 yawOffset 决定，而实体字段全程保持**真实值**。
-        //
-        // 端口此前把姿态补偿折进实体 yBodyRot（= 180 - yawOffset）——但实体的 yBodyRot/yHeadRot 同时
-        // 是 molang 查询与物理的输入：模型包的"按移动方向倾斜"走
-        // ysm.input_horizontal / ysm.input_vertical（MathInterpolation → entity.getViewYRot()），
-        // 读到假朝向 → 纸娃娃的左右倾斜方向与 1.20.1 相反（与 z 无关的"前进/后退"分量在正面视角下
-        // 几乎不可见，故用户只看到左右反）。现在与 1.20.1 完全同构：实体字段保持真实值，姿态补偿交给
-        // PiP 的模型旋转（rotation = Rz(180)·Ry(lerpBodyRot + yawOffset - 180)，等价 1.20.1 的 PoseStack
-        // 旋转；两者的 Ry 精确抵消，脚底在 v=0 故 translation/屏幕位置不变）。
-        float yawCompensationDeg = 0.0f;
-        Player paperdollPlayer = null;
-        if (entity instanceof Player playerEntity && !PlayerPreviewEntity.isPreviewPlayer(playerEntity)) {
-            paperdollPlayer = playerEntity;
-        }
-        if (state instanceof LivingEntityRenderState living && paperdollPlayer == null) {
+        if (state instanceof LivingEntityRenderState living) {
             living.bodyRot = stateBodyRot;
-            // 26.3 的 LivingEntityRenderState.yRot 是**相对头偏航**（
-            // LivingEntityRenderer#extractRenderState：state.yRot = wrapDegrees(headRot - bodyRot)），
-            // 而 1.20.1 renderLivingEntityPreview 把 yRot 与 yBodyRot 设成同一个 previewYaw →
-            // 相对值恒为 0（头与身体同向、不随视线）。此处必须写 0，若写 bodyYawDeg（典型 20）会让
-            // 原版回退渲染时头相对身体偏 20°（YSM 接管路径读 PREVIEW_YAW，故平时看不出来）。
             living.yRot = 0.0f;
             living.xRot = 0.0f;
             normalizeScale(living);
+            PlayerPreviewView.registerPortrait(living);
         }
-        // 26.3 port: geo 渲染路径读实体旋转（见 PREVIEW_YAW 注释），暂存预览朝向供 renderPlayer 使用。
-        // 1.20.1 renderLivingEntityPreview：yBodyRot = yRot = yHeadRot = previewYaw、xRot = 0
-        // → 相对头偏航 0、头俯仰 0。
-        if (entity instanceof Player previewPlayer && PlayerPreviewEntity.isPreviewPlayer(previewPlayer)) {
-            PREVIEW_YAW.put(entity.getUUID(), new float[]{stateBodyRot, 0.0f, 0.0f});
-        } else if (paperdollPlayer != null) {
-            // 26.3 port (ExtraPlayerRenderScreen 右键拖拽旋转修复)：renderPlayerOverlay 传入的是
-            // **真实 LocalPlayer**（HUD / 额外玩家渲染配置界面的纸娃娃），geo 路径只认实体字段，
-            // 而真实玩家同帧还会被世界渲染路径用另一个 state 渲染——不能按 UUID 挂（会污染世界内
-            // 旋转），复用 INVENTORY_PREVIEW_ROT 的 state 弱键语义：本 state 只在本次 PiP 提交中
-            // 被 CustomPlayerRenderer#renderPlayer 消费（用后即 remove），世界渲染路径的 state 不命中。
-            //
-            // 1.20.1 的 renderPlayerOverlay 不改实体，故该条目只承载 extraPlayer 作用域标志
-            // （flagMode = 2 → CustomPlayerRenderer 置 RenderBridge.extraPlayer：1.20.1
-            // setExtraPlayerMode(true) → rendering_in_paperdoll / 纸娃娃专用物理管理器）；
-            // 消费端见 flagMode ≥ 2 时**不写实体字段**。前三位传实体自己的插值值仅为记录。
-            // 这样所有 molang 查询（body_y_rotation / eye_target_y_rotation / input_horizontal /
-            // input_vertical / getYawSpeed）与物理都读到**真实**朝向，与 1.20.1 一致。
-            float bodyRotInterp = Mth.rotLerp(partialTick, paperdollPlayer.yBodyRotO, paperdollPlayer.yBodyRot);
-            float headRotInterp = Mth.rotLerp(partialTick, paperdollPlayer.yHeadRotO, paperdollPlayer.yHeadRot);
-            float pitchInterp = Mth.lerp(partialTick, paperdollPlayer.xRotO, paperdollPlayer.getXRot());
-            INVENTORY_PREVIEW_ROT.put(state, new float[]{
-                    bodyRotInterp, pitchInterp, Mth.wrapDegrees(headRotInterp - bodyRotInterp), 2.0f});
-            // 1.20.1 pose：Ry(lerpBodyRot + yawOffset - 180)；yawOffset = -bodyYawDeg（见 renderPlayerOverlay）。
-            // 取插值后的 bodyRot（与 geo 的 modelData.lerpBodyRot 同式同 partialTick → 精确抵消）。
-            yawCompensationDeg = bodyRotInterp - bodyYawDeg - 180.0f;
-        }
-        Quaternionf baseRotation = fixedRotation(cameraPitchDeg, yawCompensationDeg);
+        Quaternionf baseRotation = fixedRotation(cameraPitchDeg);
         Quaternionf rotation = new Quaternionf(baseRotation);
         if (extraRotation != null) {
             // 1.20.1 的模型空间预旋转（如 sleep 的 Ry(yaw-90)）：乘在 Rz(180)·Rx 之后，
@@ -637,10 +517,7 @@ public final class ModelPreviewRenderer {
         // （PictureInPictureRenderer.prepare 的 getTranslateY(h, guiScale) 返回<b>高度/2</b>；
         // 此前误用宽度/2 导致模型整体下移 (h-w)/2 像素——2D 相框错位 + 底部被裁的根因），
         // 水平锚点 = 区域中心；feet 经 Rz(180) 落在 translation.y，故按像素差 / scale 折算
-        Vector3f anchorTranslation = new Vector3f(
-                (anchorX - (x0 + x1) / 2.0f) / scale,
-                (anchorY - (y0 + (y1 - y0) / 2.0f)) / scale,
-                0.0f);
+        Vector3f anchorTranslation = feetTranslation(x0, y0, x1, y1, scale, anchorX, anchorY);
         Vector3f translation = new Vector3f(anchorTranslation);
         // 预旋转模型空间偏移（sit/ride 等）折进 translation：Δ = R · offset
         if (preRotationModelOffset != null) {
@@ -652,10 +529,6 @@ public final class ModelPreviewRenderer {
             decor = new YsmPreviewDecor(decorData, anchorTranslation, baseRotation);
         }
         // override 只传 Rx 部分（同 vanilla InventoryScreen 模式），rotation 含 Rz(180)
-        // key：固定预览 / 动画预览由调用方传预览实体本身（每格独立）；纸娃娃（真实 LocalPlayer）由调用方
-        // 传 PIP_KEY_* 常量（见 renderPlayerOverlay）——之前这里误传 entity，把纸娃娃的 key 也变成了
-        // LocalPlayer 实体：HUD 与 P 键界面两个纸娃娃本会共用一张纹理（当前靠"P 键界面打开时 HUD 不画"
-        // 才没暴露），且 PipPreviewBounds 的区域自适应也无法按键区分。
         submit(guiGraphics, state, scale, translation, rotation,
                 new Quaternionf().rotateX(cameraPitchDeg * 0.017453292519943295f), x0, y0, x1, y1,
                 pipKey, decor);

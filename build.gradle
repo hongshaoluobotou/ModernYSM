@@ -44,7 +44,7 @@ subprojects {
 			}
 			filter { includeGroup "com.github.tartaricacid" }
 		}
-		// First-person Model 软联动构件，以及 Fabric 女仆联动的 Cloth Config 传递依赖。
+		// First-person Model、Carry On 软联动构件，以及 Fabric 女仆联动的 Cloth Config 传递依赖。
 		exclusiveContent {
 			forRepository {
 				maven {

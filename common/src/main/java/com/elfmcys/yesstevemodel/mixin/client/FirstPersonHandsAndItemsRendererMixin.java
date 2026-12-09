@@ -4,6 +4,7 @@ import com.elfmcys.yesstevemodel.client.event.ReplacePlayerHandRenderEvent;
 import com.elfmcys.yesstevemodel.client.event.RenderFirstPlayerBackground;
 import com.elfmcys.yesstevemodel.client.renderer.GeoBufferSource;
 import com.elfmcys.yesstevemodel.client.renderer.ModelPreviewRenderer;
+import com.elfmcys.yesstevemodel.client.renderer.PlayerAttachmentRenderBridge;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -35,8 +36,8 @@ import rip.ysm.compat.gun.tacz.TacCompat;
  *       对应 {@link ReplacePlayerHandRenderEvent}（模型自带 ysm 左右手模型，
  *       {@code hasCustomLeftHand/RightHand}）；</li>
  *   <li>空手/背景肢体：{@code renderPlayerArm}（原版直接画 HumanoidModel 手臂），
- *       与 1.20.1 一致不取消——由 {@link RenderFirstPlayerBackground}（{@code hasCustomLimbs}
- *       时整模 background 提交，遮盖原版手臂）承担。</li>
+ *       通常保留原版手臂。{@link RenderFirstPlayerBackground} 在模型有自定义肢体时提交背景模型，
+ *       盖住原版手臂。Carry On 接管手部时会取消逐手提交。</li>
  * </ul>
  */
 @Mixin(FirstPersonHandsAndItemsRenderer.class)
@@ -92,8 +93,26 @@ public class FirstPersonHandsAndItemsRendererMixin {
         // 1.20.1 RenderHandEvent 的 packedLight；26.3 首人称手臂光坐标来自 avatarRenderState.lightCoords。
         int packedLight = avatarState != null ? avatarState.lightCoords : 0xF000F0;
         RenderFirstPlayerBackground.resetFrame();
-        if (!(FirstPersonCompat.isLoaded() && TacCompat.shouldUseTaczRenderer())) {
+        if (avatarState != null && handsState.handRenderSelection != null
+                && !PlayerAttachmentRenderBridge.get().shouldSuppressFirstPersonHands()
+                && !(FirstPersonCompat.isLoaded() && TacCompat.shouldUseTaczRenderer())
+                && !FirstPersonCompat.shouldSuppressHandBackground(avatarState.xRot)) {
             RenderFirstPlayerBackground.onRenderHand(poseStack, submitNodeCollector, packedLight, partialTick);
+        }
+    }
+
+    // 先于 First-person Model 的同位注入执行，避免对方已补交空手后才取消原版方法。
+    @Inject(method = "submitArmWithItem", at = @At("HEAD"), cancellable = true, order = 900)
+    private void ysm$suppressCarryingHands(CallbackInfo ci) {
+        if (PlayerAttachmentRenderBridge.get().shouldSuppressFirstPersonHands()) ci.cancel();
+    }
+
+    @Inject(method = "submitHandsWithItems", at = @At("RETURN"))
+    private void ysm$submitFirstPersonAttachment(float partialTick, PoseStack pose, SubmitNodeCollector collector,
+                                               PlayerRenderState playerState, FirstPersonHandsAndItemsRenderState handsState,
+                                               CallbackInfo ci) {
+        if (playerState.avatarRenderState != null && handsState.handRenderSelection != null) {
+            PlayerAttachmentRenderBridge.get().submitFirstPerson(pose, collector, playerState.avatarRenderState.lightCoords);
         }
     }
 }

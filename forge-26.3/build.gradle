@@ -6,7 +6,8 @@ plugins {
 }
 
 version = project.mod_version
-ext.preprocessTarget = [mc: 260300, sourceLoader: 'forge-26.3', overlay: '263']
+ext.preprocessTarget = [mc: 260300, sourceLoader: 'forge-26.3', overlay: '263',
+                       compat: [carryon: 'rip/ysm/compat/carryon']]
 apply from: rootProject.file('gradle/preprocess.gradle')
 group = project.maven_group
 
@@ -22,7 +23,7 @@ sourceSets {
 			setSrcDirs(preprocessedMainSources())
 			def stubSource = preprocessedSource('compat-stubs').toPath().toAbsolutePath().normalize()
 			def commonSource = preprocessedSource('common').toPath().toAbsolutePath().normalize()
-			// TaCZ 使用共享实现，其余联动使用存根。
+			// TaCZ 和 Carry On 使用共享实现，其余联动使用存根。
 			exclude { FileTreeElement e ->
 				def path = e.relativePath.pathString
 				def optional = optionalCompatExclusion(path, e.file.toPath().toAbsolutePath().normalize())
@@ -79,6 +80,10 @@ configurations {
 
 dependencies {
 	implementation minecraft.dependency("net.minecraftforge:forge:${project.forge_version}")
+	if (carryOnMixinEnabled) {
+		compileOnly "maven.modrinth:carry-on:${carryon_forge_version}"
+		if (carryon_dev_runtime.toBoolean()) runtimeOnly "maven.modrinth:carry-on:${carryon_forge_version}"
+	}
 
 	implementation "com.github.TartaricAlkaline:ImageStream:1.0.0"
 	// 运行期需要但 Forge 不自带的库 → 内嵌进 jar（JarJar：META-INF/jarjar/*.jar + metadata.json）。
@@ -115,6 +120,10 @@ processResources {
 
 	def version = project.version
 	inputs.property "version", version
+	inputs.property 'carryonMixin', carryOnMixinEnabled
+	filesMatching('META-INF/MANIFEST.MF') {
+		expand carryonMixin: carryOnMixinEnabled ? ',\n yes_steve_model_carryon.mixins.json' : ''
+	}
 
 	filesMatching("META-INF/mods.toml") {
 		expand "version": version
@@ -139,7 +148,7 @@ tasks.named('jar', Jar) {
 	// 并排除资源里那份，避免同名条目重复。
 	exclude 'META-INF/MANIFEST.MF'
 	manifest {
-		attributes('MixinConfigs': 'yes_steve_model.mixins.json,yes_steve_model_263.mixins.json,yes_steve_model_pip.mixins.json,yes_steve_model_forge.mixins.json')
+		attributes('MixinConfigs': 'yes_steve_model.mixins.json,yes_steve_model_263.mixins.json,yes_steve_model_pip.mixins.json,yes_steve_model_forge.mixins.json' + (carryOnMixinEnabled ? ',yes_steve_model_carryon.mixins.json' : ''))
 	}
 	// JarJar：内嵌第三方库 + 元数据（不加上面这个，装进真实 Forge 客户端时会 NoClassDefFoundError）
 	from(configurations.jarJarEmbedded) {
