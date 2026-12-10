@@ -12,6 +12,7 @@
 | 26.3 | NeoForge | NeoForge 26.3.0.99 | `openysm-neoforge-26.3` |
 | 26.3 | Forge | Forge 26.3-66.1.2 | `openysm-forge-26.3` |
 | 26.4 | Fabric | Loader 0.20.1、Fabric API 0.169.3+26.4 | `openysm-fabric-26.4` |
+| 26.4 | Forge | Forge 26.4-67.0.0 | `openysm-forge-26.4` |
 | 26.4 | NeoForge | NeoForge 26.4.0.4-beta | `openysm-neoforge-26.4` |
 
 ## 使用
@@ -24,42 +25,54 @@
 - `config/yes_steve_model-client.toml`：界面、显示与客户端行为。
 - `config/yes_steve_model-server.toml`：服务器模型切换、上传等规则。
 
-## 26.3 模组联动
-
-下表记录 26.3 的适配情况。26.4 的 First-person Model、Carry On 和 Touhou Little Maid 联动待适配。
+## 模组联动
 
 > [!WARNING]
-> 联动mod可能有很多bug，即便有✓。遇到bug请务必开个issue
+> 联动模组可能存在 bug，即使评级为 Excellent。遇到问题请提交 issue。
 
-| 模组 | 适配情况／限制 | 链接 |
-|---|---|---|
-| Touhou Little Maid | Fabric / NeoForge 已接入女仆模型、纹理、动画、预览与轮盘；TLM 无 Forge 版。 | [配套 Releases](https://github.com/hongshaoluobotou/TouhouLittleMaid/releases) · [分支源码](https://github.com/hongshaoluobotou/TouhouLittleMaid) |
-| Iris | 已有兼容回退；部分半透明模型改为镂空显示，可能丢失渐变透明 | [Modrinth](https://modrinth.com/mod/iris) · [源码](https://github.com/IrisShaders/Iris) |
-| Sodium | 不作全组合兼容承诺；使用光影时同时核对 Iris 及前置 | [Modrinth](https://modrinth.com/mod/sodium) · [源码](https://github.com/CaffeineMC/sodium) |
-| Freecam | 已处理游离相机与身体判定，不代表所有版本已完整验证 | [Modrinth](https://modrinth.com/mod/freecam) · [源码](https://github.com/MinecraftFreecam/Freecam) |
-| Tweakeroo | 已处理游离相机与身体判定，不代表所有版本已完整验证 | [Modrinth](https://modrinth.com/mod/tweakeroo) · [源码](https://github.com/maruohon/tweakeroo) |
-| Better Combat | 旧版战斗联动未恢复 | [Modrinth](https://modrinth.com/mod/better-combat) · [源码](https://github.com/ZsoltMolnarrr/BetterCombat) |
-| Player Animator | 旧版动画联动未恢复 | [Modrinth](https://modrinth.com/mod/playeranimator) · [源码](https://github.com/KosmX/fabricPlayerAnimation) |
-| TaCZ (fork) | [3个fork](#tacz-fork)均已适配，含第一人称和第三人称的动作和模型 | [见下表 TaCZ (fork)](#tacz-fork)|
-| Superb Warfare | 旧版武器联动未恢复 | [Modrinth](https://modrinth.com/mod/superb-warfare) · [源码](https://github.com/Mercurows/SuperbWarfare) |
-| SlashBlade | 旧版武器联动未恢复 | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/slashblade) · [源码／后继版本](https://github.com/flammpfeil/SlashBlade) |
-| Iron's Spells 'n Spellbooks | 旧版施法联动未恢复 | [Modrinth](https://modrinth.com/mod/irons-spells-n-spellbooks) · [源码](https://github.com/iron431/Irons-Spells-n-Spellbooks) |
-| Curios | 旧版装备联动未恢复 | [Modrinth](https://modrinth.com/mod/curios) · [源码](https://github.com/TheIllusiveC4/Curios) |
-| Simple Hats | 旧版帽子联动未恢复，不能沿用 TLM 的适配结论 | [Modrinth](https://modrinth.com/mod/simple-hats) · [源码](https://github.com/fonnymunkey/SimpleHats) |
-| Cosmetic Armor Reworked | 旧版外观装备联动未恢复；源码入口见下载页 Source | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/cosmetic-armor-reworked) |
-| Sophisticated Backpacks | 旧版背包联动未恢复 | [Modrinth](https://modrinth.com/mod/sophisticated-backpacks) · [源码](https://github.com/P3pp3rF1y/SophisticatedBackpacks) |
-| Carry On | 适配 fabric-26.3 / forge-26.3 / neoforge-26.3 | [Modrinth](https://modrinth.com/mod/carry-on) · [源码](https://github.com/Tschipp/CarryOn) |
-| ParCool | 旧版动作联动未恢复 | [Modrinth](https://modrinth.com/mod/parcool) · [源码](https://github.com/alRex-U/ParCool) |
-| First-person Model | 适配 fabric-26.3 / neoforge-26.3 | [Modrinth](https://modrinth.com/mod/first-person-model) · [源码](https://github.com/tr7zw/FirstPersonModel) |
-| Real Camera | 旧版相机联动未恢复 | [Modrinth](https://modrinth.com/mod/real-camera) · [源码](https://github.com/xTracr/RealCamera) |
-| SWEM | 旧版载具联动未恢复 | [Modrinth](https://modrinth.com/mod/swem) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/swem) |
-| Immersive Aircraft | 旧版载具联动未恢复 | [Modrinth](https://modrinth.com/mod/immersive-aircraft) · [源码](https://github.com/Luke100000/ImmersiveAircraft) |
-| Simple Planes | 旧版载具联动未恢复 | [Modrinth](https://modrinth.com/mod/simple-planes) · [源码](https://github.com/przemykomo/simple-planes) |
-| Create | 旧版专用联动未恢复 | [Modrinth](https://modrinth.com/mod/create) · [源码](https://github.com/Creators-of-Create/Create) |
-| Immersive Melodies | 旧版乐器联动未恢复 | [Modrinth](https://modrinth.com/mod/immersive-melodies) · [源码](https://github.com/Luke100000/ImmersiveMelodies) |
-| Oculus | 旧光影联动未恢复，当前路线为 Iris | [Modrinth](https://modrinth.com/mod/oculus) · [源码](https://github.com/Asek3/Oculus) |
-| OptiFine | 旧光影联动未恢复；不提供公开完整源码 | [官方下载](https://optifine.net/downloads) · [官网](https://optifine.net/home) |
-| PatPat | YSM 自绘女仆摸头未接入，不能沿用 TLM 的适配结论 | [Modrinth](https://modrinth.com/mod/patpat) · [源码](https://github.com/LopyMine/PatPat) |
+<details>
+<summary>适配等级</summary>
+
+- `None`（没适配/无对应MOD/效果未知）
+- `Poor`（能跑不崩溃）
+- `Well`（普普通通吧，大概率是以奇怪的方法适配了或者视觉上不完美的奇奇怪怪的啥的）
+- `Good`（日志和肉眼几乎看不出BUG）
+- `Excellent`（在Good基础上已被整合包多人游玩且验证过）
+
+</details>
+
+26.4 的联动均未适配，统一标为 `None`。下方 TaCZ 与 Carpet 子表仅记录 26.3 的验证情况。
+
+| 模组 | fabric-26.3 | forge-26.3 | neoforge-26.3 | fabric-26.4 | forge-26.4 | neoforge-26.4 | 获取链接 | 备注 |
+|---|---|---|---|---|---|---|---|---|
+| Touhou Little Maid | Excellent | None | Excellent | None | None | None | [配套 Releases](https://github.com/hongshaoluobotou/TouhouLittleMaid/releases) · [分支源码](https://github.com/hongshaoluobotou/TouhouLittleMaid) | 女仆模型、纹理、动画、预览与轮盘已接入；TLM 无 Forge 版 |
+| Iris | Well | None | None | None | None | None | [Modrinth](https://modrinth.com/mod/iris) · [源码](https://github.com/IrisShaders/Iris) | 已有兼容回退；部分半透明模型改为镂空显示，可能丢失渐变透明 |
+| Sodium | Well | None | None | Unknow | None | None | [Modrinth](https://modrinth.com/mod/sodium) · [源码](https://github.com/CaffeineMC/sodium) | 不作全组合兼容承诺；使用光影时同时核对 Iris 及前置 |
+| Freecam | Excellent | None | Excellent | Excellent | None | Excellent | [Modrinth](https://modrinth.com/mod/freecam) · [源码](https://github.com/MinecraftFreecam/Freecam) | 已处理游离相机与身体判定，不代表所有版本已完整验证 |
+| Tweakeroo | Well | None | None | None | None | None | [Modrinth](https://modrinth.com/mod/tweakeroo) · [源码](https://github.com/maruohon/tweakeroo) | 已处理游离相机与身体判定，不代表所有版本已完整验证 |
+| TweakerMore | Poor | None | None | None | None | None | [Modrinth](https://modrinth.com/mod/tweakermore) · [源码](https://github.com/Fallen-Breath/tweakermore) | 纸娃娃存在光照 bug，显示全黑 |
+| Better Combat | None | None | None | None | None | None | [Modrinth](https://modrinth.com/mod/better-combat) · [源码](https://github.com/ZsoltMolnarrr/BetterCombat) | 旧版战斗联动未恢复 |
+| Player Animator | None | None | None | None | None | None | [Modrinth](https://modrinth.com/mod/playeranimator) · [源码](https://github.com/KosmX/fabricPlayerAnimation) | 旧版动画联动未恢复 |
+| TaCZ (fork) | Excellent | Excellent | Excellent | None | None | None | [见下表 TaCZ (fork)](#tacz-fork) | [3个fork](#tacz-fork)均已适配，含第一人称和第三人称的动作和模型 |
+| Superb Warfare | None | None | None | None | None | None | [Modrinth](https://modrinth.com/mod/superb-warfare) · [源码](https://github.com/Mercurows/SuperbWarfare) | 旧版武器联动未恢复 |
+| SlashBlade | None | None | None | None | None | None | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/slashblade) · [源码／后继版本](https://github.com/flammpfeil/SlashBlade) | 旧版武器联动未恢复 |
+| Iron's Spells 'n Spellbooks | None | None | None | None | None | None | [Modrinth](https://modrinth.com/mod/irons-spells-n-spellbooks) · [源码](https://github.com/iron431/Irons-Spells-n-Spellbooks) | 旧版施法联动未恢复 |
+| Curios | None | None | None | None | None | None | [Modrinth](https://modrinth.com/mod/curios) · [源码](https://github.com/TheIllusiveC4/Curios) | 旧版装备联动未恢复 |
+| Simple Hats | None | None | None | None | None | None | [Modrinth](https://modrinth.com/mod/simple-hats) · [源码](https://github.com/fonnymunkey/SimpleHats) | 旧版帽子联动未恢复，不能沿用 TLM 的适配结论 |
+| Cosmetic Armor Reworked | None | None | None | None | None | None | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/cosmetic-armor-reworked) | 旧版外观装备联动未恢复；源码入口见下载页 Source |
+| Sophisticated Backpacks | None | None | None | None | None | None | [Modrinth](https://modrinth.com/mod/sophisticated-backpacks) · [源码](https://github.com/P3pp3rF1y/SophisticatedBackpacks) | 旧版背包联动未恢复 |
+| Carry On | Well | Well | Well | None | None | None | [Modrinth](https://modrinth.com/mod/carry-on) · [源码](https://github.com/Tschipp/CarryOn) | 适配 fabric-26.3 / forge-26.3 / neoforge-26.3 |
+| ParCool | None | None | None | None | None | None | [Modrinth](https://modrinth.com/mod/parcool) · [源码](https://github.com/alRex-U/ParCool) | 旧版动作联动未恢复 |
+| First-person Model | Well | Well | Well | None | None | None | [Modrinth](https://modrinth.com/mod/first-person-model) · [源码](https://github.com/tr7zw/FirstPersonModel) | 适配 fabric-26.3 / neoforge-26.3 |
+| Real Camera | None | None | None | None | None | None | [Modrinth](https://modrinth.com/mod/real-camera) · [源码](https://github.com/xTracr/RealCamera) | 旧版相机联动未恢复 |
+| SWEM | None | None | None | None | None | None | [Modrinth](https://modrinth.com/mod/swem) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/swem) | 旧版载具联动未恢复 |
+| Immersive Aircraft | None | None | None | None | None | None | [Modrinth](https://modrinth.com/mod/immersive-aircraft) · [源码](https://github.com/Luke100000/ImmersiveAircraft) | 旧版载具联动未恢复 |
+| Simple Planes | None | None | None | None | None | None | [Modrinth](https://modrinth.com/mod/simple-planes) · [源码](https://github.com/przemykomo/simple-planes) | 旧版载具联动未恢复 |
+| Create | None | None | None | None | None | None | [Modrinth](https://modrinth.com/mod/create) · [源码](https://github.com/Creators-of-Create/Create) | 旧版专用联动未恢复 |
+| Immersive Melodies | None | None | None | None | None | None | [Modrinth](https://modrinth.com/mod/immersive-melodies) · [源码](https://github.com/Luke100000/ImmersiveMelodies) | 旧版乐器联动未恢复 |
+| Oculus | None | None | None | None | None | None | [Modrinth](https://modrinth.com/mod/oculus) · [源码](https://github.com/Asek3/Oculus) | 旧光影联动未恢复，当前路线为 Iris |
+| OptiFine | None | None | None | None | None | None | [官方下载](https://optifine.net/downloads) · [官网](https://optifine.net/home) | 旧光影联动未恢复；不提供公开完整源码 |
+| PatPat | None | None | None | None | None | None | [Modrinth](https://modrinth.com/mod/patpat) · [源码](https://github.com/LopyMine/PatPat) | YSM 自绘女仆摸头未接入，不能沿用 TLM 的适配结论 |
 
 ### TaCZ (fork)
 
