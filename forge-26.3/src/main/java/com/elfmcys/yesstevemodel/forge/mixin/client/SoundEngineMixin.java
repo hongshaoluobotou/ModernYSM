@@ -22,8 +22,6 @@ import java.util.concurrent.CompletableFuture;
  * 无需 mixin）；<b>只有 Forge 的 {@code play} 仍然直接读 {@code SoundBufferLibrary#getStream}</b>，
  * 因此只有本模块需要这个 mixin，逻辑复用 {@link YSMSoundStreams}。</p>
  *
- * <p>注意：Forge 的 mixin 配置只能写进 JAR manifest（见 forge/build.gradle），
- * dev 运行（Slime Launcher）不读 manifest，所以这个 mixin 在 dev 下不生效，需要打包后验证。</p>
  */
 @Mixin(SoundEngine.class)
 public class SoundEngineMixin {

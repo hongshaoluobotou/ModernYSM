@@ -1,4 +1,4 @@
-// 根工程声明共用插件与仓库。四个构建目标共享 common/ 中的源码。
+// 根工程声明共用插件与仓库。各构建目标共享 common/ 中的源码。
 plugins {
 	id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
 	id 'com.replaymod.preprocess' version 'dc13fe6d5bd71a5eccbf895aa332c73f58e32e50' apply false
@@ -72,6 +72,7 @@ subprojects {
 		maven {
 			name = "Ladysnake"
 			url = "https://maven.ladysnake.org/releases"
+			content { excludeGroup "net.fabricmc.fabric-api" }
 		}
 	}
 }

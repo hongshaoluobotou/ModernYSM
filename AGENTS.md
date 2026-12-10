@@ -4,11 +4,11 @@
 
 # AGENTS.md
 
-## Minecraft 26.4 Fabric 与 26.3 共树构建
+## Minecraft 26.4 与 26.3 共树构建
 
-- `fabric-26.4/` 面向 Minecraft `26.4-rc-1`、Fabric Loader `0.20.1`、Fabric API `0.168.1+26.4`；`fabric-26.3/` / `neoforge-26.3/` / `forge-26.3/` 仍面向 26.3。两个 Fabric 工程共用 Loom `1.19.7` 和 Gradle Wrapper `9.8.2`。注意游戏版本的下载坐标是 `26.4-rc-1`，Loader 的版本谓词使用规范化后的 `26.4-rc.1`。
+- `fabric-26.4/` 面向 Minecraft `26.4` 正式版、Fabric Loader `0.20.1`、Fabric API `0.169.3+26.4`。`neoforge-26.4/` 使用 NeoForge `26.4.0.4-beta`，通过 `gradle/neoforge.gradle` 复用 `neoforge-26.3/` 的源码与资源。`forge-26.4/` 使用 Forge `26.4-67.0.0`，通过 `gradle/forge.gradle` 复用 `forge-26.3/` 的源码与资源。`fabric-26.3/` / `neoforge-26.3/` / `forge-26.3/` 面向 26.3。Fabric 共用 Loom `1.19-SNAPSHOT`，NeoForge 共用 ModDevGradle `2.0.150`，Forge 共用 ForgeGradle 7，所有目标共用 Gradle Wrapper `9.8.2`。
 - `gradle/preprocess.gradle` 用 ReplayMod 将共享源码、加载器源码和兼容存根生成到各模块的 `build/preprocessed/main/`，`MC` 为 `260300` 或 `260400`。在原始源码用 `//#if` / `//#else` / `//#endif` 区分版本，不要编辑生成文件。资源与 mixin JSON 不经预处理；26.3 专用管线的 mixin 在 `yes_steve_model_263.mixins.json`。
-- `./gradlew build` 构建四个模块（依赖下载后可加 `--offline`）；运行 26.4 用 `:fabric-26.4:runClient` / `:fabric-26.4:runServer`。26.4 jar 位于 `fabric-26.4/build/libs/`，CI artifact 为 `openysm-fabric-26.4`。26.4 暂未启用车万女仆联动，实体渲染走原版 RenderType，不注册 26.3 的 YSM 自定义管线。
+- `./gradlew build` 构建六个模块（依赖下载后可加 `--offline`）。26.4 的 Fabric、NeoForge、Forge 模块都提供 `runClient` 和 `runServer`。构建产物位于各模块的 `build/libs/`，CI artifact 按 `openysm-<加载器>-<游戏版本>` 命名。26.4 的 First-person Model、Carry On 和车万女仆联动使用存根，实体渲染走原版 RenderType。
 
 ## 移植经验总结（大方向，源自 1.20.1→26.3 全程 61 次提交）
 

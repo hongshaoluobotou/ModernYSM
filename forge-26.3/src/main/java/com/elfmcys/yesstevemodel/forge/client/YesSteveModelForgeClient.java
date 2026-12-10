@@ -6,8 +6,10 @@ import com.elfmcys.yesstevemodel.client.renderer.AnimationDebugOverlay;
 import com.elfmcys.yesstevemodel.client.renderer.ExtraPlayerOverlay;
 import com.elfmcys.yesstevemodel.client.renderer.ModelSyncStateOverlay;
 import com.elfmcys.yesstevemodel.client.renderer.RendererManager;
+//#if MC<260400
 import com.elfmcys.yesstevemodel.client.renderer.YsmRenderPipelines;
 import com.elfmcys.yesstevemodel.client.renderer.YsmRenderTypes;
+//#endif
 import com.elfmcys.yesstevemodel.forge.ForgeClientCommands;
 import net.minecraft.resources.Identifier;
 import net.minecraftforge.client.event.RegisterClientCommandsEvent;
@@ -37,9 +39,11 @@ public final class YesSteveModelForgeClient {
         HudImpl.init();
         KeyMappingRegistryImpl.init();
 
+        //#if MC<260400
         if (!YsmRenderTypes.IRIS_LOADED) {
             YsmRenderPipelines.init();
         }
+        //#endif
         ClientModelManager.loadDefaultModel();
         RendererManager.register();
         DebugAnimationKey.register();

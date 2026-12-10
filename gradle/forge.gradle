@@ -1,0 +1,168 @@
+version = project.mod_version
+def minecraft263 = preprocessTarget.mc == 260300
+def forgeVersion = minecraft263 ? project.forge_version : project.forge_version_264
+apply from: rootProject.file('gradle/preprocess.gradle')
+group = project.maven_group
+
+base {
+	archivesName = project.archives_name
+}
+
+apply from: rootProject.file('gradle/maven-publish.gradle')
+
+sourceSets {
+	main {
+		java {
+			setSrcDirs(preprocessedMainSources())
+			def stubSource = preprocessedSource('compat-stubs').toPath().toAbsolutePath().normalize()
+			def commonSource = preprocessedSource('common').toPath().toAbsolutePath().normalize()
+			// TaCZ 使用共享实现；Carry On 由 preprocessTarget.compat 选择真实现，其余使用存根。
+			exclude { FileTreeElement e ->
+				def path = e.relativePath.pathString
+				def optional = optionalCompatExclusion(path, e.file.toPath().toAbsolutePath().normalize())
+				if (optional != null) return optional
+				if (path == 'rip/ysm/compat/gun' && e.file.toPath().toAbsolutePath().normalize().startsWith(commonSource)) return false
+				if (path == 'rip/ysm/compat/gun/tacz' || path.startsWith('rip/ysm/compat/gun/tacz/')) {
+					return !e.file.toPath().toAbsolutePath().normalize().startsWith(commonSource)
+				}
+				e.relativePath.pathString.startsWith('rip/ysm/compat/') &&
+					!e.file.toPath().toAbsolutePath().normalize().startsWith(stubSource)
+			}
+		}
+		resources {
+			srcDirs rootProject.file('common/src/main/resources'), rootProject.file('forge-26.3/src/main/resources')
+			if (!minecraft263) {
+				srcDir 'src/main/resources'
+				exclude 'yes_steve_model_263.mixins.json'
+			}
+		}
+		// Slime Launcher 按目录发现模组；开发运行时 @Mod 类必须与 mods.toml 位于同一输出目录。
+		output.resourcesDir = file("$buildDir/classes/java/main")
+	}
+}
+
+minecraft {
+	runs {
+		register('client') {
+			mods {
+				yes_steve_model {
+					source sourceSets.main
+				}
+			}
+		}
+		register('server') {
+			mods {
+				yes_steve_model {
+					source sourceSets.main
+				}
+			}
+		}
+	}
+}
+
+repositories {
+	minecraft.mavenizer(it)
+	maven fg.forgeMaven
+	maven fg.minecraftLibsMaven
+	mavenCentral()
+}
+
+// ForgeGradle 7 不生成 JarJar 元数据。由打包任务写入内嵌 JAR 和 META-INF/jarjar/metadata.json。
+configurations {
+	jarJarEmbedded {
+		canBeConsumed = false
+		canBeResolved = true
+	}
+}
+
+dependencies {
+	// Mavenizer 将解析结果写到根工程，按目标命名以区分两个 Forge 版本。
+	implementation minecraft.dependency(project.name, "net.minecraftforge:forge:${forgeVersion}")
+	if (carryOnMixinEnabled) {
+		compileOnly "maven.modrinth:carry-on:${carryon_forge_version}"
+		if (carryon_dev_runtime.toBoolean()) runtimeOnly "maven.modrinth:carry-on:${carryon_forge_version}"
+	}
+
+	implementation "com.github.TartaricAlkaline:ImageStream:1.0.0"
+	// 运行期需要但 Forge 不自带的库 → 内嵌进 jar（JarJar：META-INF/jarjar/*.jar + metadata.json）。
+	// 注意：服务端也用（YSMFolderDeserializer 解析 .ysm 包内 AVIF/WEBP 贴图），不是纯客户端依赖。
+	jarJarEmbedded "com.github.TartaricAlkaline:ImageStream:1.0.0"
+
+	// 使用 Forge 自带的 Night Config，避免运行时加载两个版本。
+}
+
+def jarJarOutputDir = layout.buildDirectory.dir('generated/jarjar')
+
+def generateJarJarMetadata = tasks.register('generateJarJarMetadata') {
+	inputs.files(configurations.jarJarEmbedded)
+	outputs.dir(jarJarOutputDir)
+	doLast {
+		def jars = configurations.jarJarEmbedded.resolvedConfiguration.resolvedArtifacts.collect { artifact ->
+			def id = artifact.moduleVersion.id
+			[
+					identifier: [group: id.group, artifact: id.name],
+					version   : [range: "[${id.version},)".toString(), artifactVersion: id.version],
+					path      : "META-INF/jarjar/${artifact.file.name}",
+					isObfuscated: false
+			]
+		}
+		// 目录结构必须与 jar 内的目标路径一致（from(目录) 会保留相对路径）
+		def file = jarJarOutputDir.get().dir('META-INF/jarjar/metadata.json').asFile
+		file.parentFile.mkdirs()
+		file.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([jars: jars]))
+	}
+}
+
+def mixinConfigs = ['yes_steve_model.mixins.json']
+if (minecraft263) mixinConfigs.add('yes_steve_model_263.mixins.json')
+mixinConfigs.addAll(['yes_steve_model_pip.mixins.json', 'yes_steve_model_forge.mixins.json'])
+if (!minecraft263) mixinConfigs.add('yes_steve_model_forge_264.mixins.json')
+if (carryOnMixinEnabled) mixinConfigs.add('yes_steve_model_carryon.mixins.json')
+
+processResources {
+	duplicatesStrategy = DuplicatesStrategy.INCLUDE
+	def devMixinConfigs = mixinConfigs.join(',\n ')
+	def metadata = [version: project.version,
+	                minecraftRange: minecraft263 ? '[26.3,26.4)' : '[26.4,26.5)',
+	                forgeRange: minecraft263 ? '[1,)' : "[${forgeVersion.split('-', 2)[1]},)"]
+	def packFormats = [minFormat: minecraft263 ? 97 : 104, maxFormat: minecraft263 ? 121 : 129]
+	inputs.properties(metadata + packFormats + [mixinConfigs: devMixinConfigs])
+	filesMatching('META-INF/MANIFEST.MF') {
+		expand mixinConfigs: devMixinConfigs
+	}
+	filesMatching('META-INF/mods.toml') {
+		expand metadata
+	}
+	filesMatching('pack.mcmeta') {
+		expand packFormats
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+	it.options.compilerArgs.addAll(['-Xlint:none', '-nowarn', '-Xmaxerrs', '10000', '-Xmaxwarns', '10000'])
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+tasks.named('jar', Jar) {
+	// Forge 的 mixin 配置走 mod 文件（jar 或 dev 的源码集输出目录）的 MANIFEST.MF 的
+	// MixinConfigs 属性。dev 目录用的清单见 src/main/resources/META-INF/MANIFEST.MF
+	// （processResources 把它复制进 classes/java/main，Slime Launcher 把该目录当 mod 文件，
+	// 其 SecureJar 会读取目录里的 MANIFEST.MF）；打包成 jar 时用下面这份任务清单，
+	// 并排除资源里那份，避免同名条目重复。
+	exclude 'META-INF/MANIFEST.MF'
+	manifest {
+		attributes('MixinConfigs': mixinConfigs.join(','))
+	}
+	// JarJar：内嵌第三方库 + 元数据（不加上面这个，装进真实 Forge 客户端时会 NoClassDefFoundError）
+	from(configurations.jarJarEmbedded) {
+		into 'META-INF/jarjar'
+	}
+	dependsOn(generateJarJarMetadata)
+	from(jarJarOutputDir)
+	from(rootProject.file('LICENSE'))
+}

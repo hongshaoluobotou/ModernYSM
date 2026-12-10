@@ -6,9 +6,11 @@
 
 | 命令 | 用途 |
 | --- | --- |
-| `./gradlew build` | 编译、测试并打包四个目标 |
+| `./gradlew build` | 编译、测试并打包六个目标 |
 | `./gradlew :fabric-26.3:test :fabric-26.4:test` | 在两套 Fabric 环境运行共享 JUnit 回归测试 |
 | `./gradlew :fabric-26.4:runClient` | 启动 26.4 Fabric 开发客户端 |
+| `./gradlew :neoforge-26.4:runClient` / `./gradlew :neoforge-26.4:runServer` | 启动 26.4 NeoForge 开发客户端或专用服务器 |
+| `./gradlew :forge-26.4:runClient` / `./gradlew :forge-26.4:runServer` | 启动 26.4 Forge 开发客户端或专用服务器 |
 | `./gradlew :fabric-26.3:runServer` | 启动 26.3 Fabric 开发服务端 |
 
 首次构建需要下载 Minecraft 与加载器依赖。缓存完整后，可用 `./gradlew build --offline`。各模块的 JAR 位于各自的 `build/libs/`，同名产物不能互换。
@@ -21,10 +23,12 @@
 | `common/src/test/` | 由 `:fabric-26.3` 和 `:fabric-26.4` 运行的共享回归测试 |
 | `fabric-26.3/`、`neoforge-26.3/`、`forge-26.3/` | Minecraft 26.3 加载器入口和平台桥接；目录名与 Gradle 项目名一致 |
 | `fabric-26.4/` | Minecraft 26.4 Fabric 构建目标；复用 `fabric-26.3/` 源码，保留独立元数据 |
+| `neoforge-26.4/` | Minecraft 26.4 NeoForge 构建目标，复用 `neoforge-26.3/` 的源码与元数据模板 |
+| `forge-26.4/` | Minecraft 26.4 Forge 构建目标，复用 `forge-26.3/` 的源码与元数据模板 |
 | `compat-stubs/` | 未启用联动的编译存根；是否选入由模块构建配置决定 |
 | `compat-carryon/` | 仅由 26.3 三个目标选入的 Carry On 客户端联动；26.4 使用存根 |
 | `compat-firstperson/` | 仅由 Fabric / NeoForge 26.3 选入的 First-person Model 联动；其他目标使用存根 |
-| `gradle/` | Wrapper、跨版本预处理脚本及其映射文件 |
+| `gradle/` | Wrapper、Forge / NeoForge 共用构建脚本、跨版本预处理脚本及其映射文件 |
 | `libs/maven/` | 当前构建使用的本地 Maven 仓库和依赖来源说明 |
 | `libs/legacy-1.20.1/` | 旧版联动参考，不加入当前构建类路径 |
 | `docs/` | 项目文档素材，不是模组运行时资源 |

@@ -7,18 +7,14 @@
     "defaultRequire": 1
   },
   "client": [
-    "client.InventoryScreenMixin"
+    "client.EntityPortraitMixin"
   ],
   "mixins": [],
   "__render_mixin_registry_neoforge": [
     "// ===== NeoForge 专属 mixin（common 里放不下的加载器差异）=====",
-    "// client.InventoryScreenMixin：@Mixin(InventoryScreen)。",
-    "//   原因：NeoForge patch 把 extractEntityInInventoryFollowsMouse 的方法体搬到它新增的",
-    "//   renderEntityInInventoryFollowsAngle，前者只剩委托；注入目标必须换成后者",
-    "//   （fabric 侧同名类注入 follows-mouse，见 yes_steve_model_fabric.mixins.json）。",
-    "//   逻辑：@WrapOperation 私有静态 extractRenderState(LivingEntity) 内的",
-    "//   EntityRenderer#createRenderState(Entity,F) → dispatcher.extractEntity(E,F)（填 state→entity 表）；",
-    "//   @Inject renderEntityInInventoryFollowsAngle RETURN 按 state 弱键登记背包预览旋转。",
+    "// client.EntityPortraitMixin：26.3 注入 InventoryScreen，26.4 注入 EntityPortraitWidget。",
+    "//   通过 dispatcher 提取状态，关联实体与渲染状态。",
+    "//   在 NeoForge 的 renderEntityInInventoryFollowsAngle 返回时记录预览旋转。",
     "// 音频：NeoForge 自己把 SoundEngine#play 改成了调用 SoundInstance#getStream",
     "//   （26.3 的 net.minecraft.client.resources.sounds.SoundInstance 有 default getStream），",
     "//   所以 common 里 YSMSoundInstance#getStream 直接被调用，不需要额外 mixin",

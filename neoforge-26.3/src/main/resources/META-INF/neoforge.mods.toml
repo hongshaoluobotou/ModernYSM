@@ -14,10 +14,7 @@ iconFile = "yesstevemodel.png"
 
 [[mixins]]
 config = "yes_steve_model.mixins.json"
-
-[[mixins]]
-config = "yes_steve_model_263.mixins.json"
-${carryonMixin}${firstPersonMixin}
+${minecraftMixins}${carryonMixin}${firstPersonMixin}
 
 [[mixins]]
 config = "yes_steve_model_neoforge.mixins.json"
@@ -25,13 +22,13 @@ config = "yes_steve_model_neoforge.mixins.json"
 [[dependencies.yes_steve_model]]
 modId = "neoforge"
 type = "required"
-versionRange = "[1,)"
+versionRange = "${neoForgeRange}"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.yes_steve_model]]
 modId = "minecraft"
 type = "required"
-versionRange = "[26.3,26.4)"
+versionRange = "${minecraftRange}"
 ordering = "NONE"
 side = "BOTH"

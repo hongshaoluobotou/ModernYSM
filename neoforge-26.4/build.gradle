@@ -1,0 +1,7 @@
+// Minecraft 26.4 NeoForge 目标，复用 NeoForge 平台源码。
+plugins {
+	id 'net.neoforged.moddev' version "${moddev_version}"
+}
+
+ext.preprocessTarget = [mc: 260400, sourceLoader: 'neoforge-26.3', overlay: '264']
+apply from: rootProject.file('gradle/neoforge.gradle')

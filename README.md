@@ -11,7 +11,8 @@
 | 26.3 | Fabric | Loader 0.19.5、Fabric API 0.161.0+26.3 | `openysm-fabric-26.3` |
 | 26.3 | NeoForge | NeoForge 26.3.0.99 | `openysm-neoforge-26.3` |
 | 26.3 | Forge | Forge 26.3-66.1.2 | `openysm-forge-26.3` |
-| 26.4-rc-1 | Fabric | Loader 0.20.1、Fabric API 0.168.1+26.4 | `openysm-fabric-26.4` |
+| 26.4 | Fabric | Loader 0.20.1、Fabric API 0.169.3+26.4 | `openysm-fabric-26.4` |
+| 26.4 | NeoForge | NeoForge 26.4.0.4-beta | `openysm-neoforge-26.4` |
 
 ## 使用
 
@@ -25,7 +26,7 @@
 
 ## 26.3 模组联动
 
-下表记录的是 26.3 的适配情况，26.4 没验证也暂未联动 Touhou Little Maid 。
+下表记录 26.3 的适配情况。26.4 的 First-person Model、Carry On 和 Touhou Little Maid 联动待适配。
 
 > [!WARNING]
 > 联动mod可能有很多bug，即便有✓。遇到bug请务必开个issue

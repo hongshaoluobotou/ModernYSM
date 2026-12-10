@@ -11,5 +11,5 @@
     "client": ["com.elfmcys.yesstevemodel.fabric.client.YesSteveModelFabricClient"]
   },
   "mixins": ["yes_steve_model.mixins.json", "yes_steve_model_pip.mixins.json", "yes_steve_model_fabric.mixins.json"],
-  "depends": {"fabricloader": ">=0.20.1", "minecraft": "~26.4-rc.1", "java": ">=25", "fabric-api": "*"}
+  "depends": {"fabricloader": ">=0.20.1", "minecraft": "~26.4", "java": ">=25", "fabric-api": "*"}
 }

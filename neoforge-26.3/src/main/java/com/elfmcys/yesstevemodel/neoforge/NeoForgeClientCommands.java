@@ -23,7 +23,6 @@ public final class NeoForgeClientCommands {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         LiteralArgumentBuilder<CommandSourceStack> root = LiteralArgumentBuilder.<CommandSourceStack>literal("openysm")
-                .requires(source -> true)
                 .then(LiteralArgumentBuilder.<CommandSourceStack>literal("cache")
                         .then(LiteralArgumentBuilder.<CommandSourceStack>literal("dump")
                                 .executes(NeoForgeClientCommands::dumpCache)));

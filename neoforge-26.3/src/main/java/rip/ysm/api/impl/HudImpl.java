@@ -33,8 +33,12 @@ public final class HudImpl {
         hooked = true;
         modBus.addListener(RegisterGuiLayersEvent.class, event -> {
             for (Pending pending : PENDING) {
-                GuiLayer layer = (guiGraphics, deltaTracker) ->
-                        pending.renderer().extractRenderState(guiGraphics, deltaTracker);
+                //#if MC>=260400
+                GuiLayer layer = guiGraphics ->
+                        pending.renderer().extractRenderState(guiGraphics, guiGraphics.deltaTracker());
+                //#else
+                GuiLayer layer = pending.renderer()::extractRenderState;
+                //#endif
                 event.registerAboveAll(pending.id(), layer);
             }
             PENDING.clear();

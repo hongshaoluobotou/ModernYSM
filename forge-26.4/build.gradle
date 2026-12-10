@@ -1,0 +1,8 @@
+// Minecraft 26.4 Forge 目标，复用 Forge 平台源码。
+plugins {
+	id 'java'
+	id 'net.minecraftforge.gradle' version "${forgegradle_version}"
+}
+
+ext.preprocessTarget = [mc: 260400, sourceLoader: 'forge-26.3', overlay: '264']
+apply from: rootProject.file('gradle/forge.gradle')

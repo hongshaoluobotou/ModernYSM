@@ -15,13 +15,13 @@ logoFile="yesstevemodel.png"
 [[dependencies.yes_steve_model]]
 modId="forge"
 mandatory=true
-versionRange="[1,)"
+versionRange="${forgeRange}"
 ordering="NONE"
 side="BOTH"
 
 [[dependencies.yes_steve_model]]
 modId="minecraft"
 mandatory=true
-versionRange="[26.3,26.4)"
+versionRange="${minecraftRange}"
 ordering="NONE"
 side="BOTH"

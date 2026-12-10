@@ -1,0 +1,135 @@
+version = project.mod_version
+def minecraft263 = preprocessTarget.mc == 260300
+def neoForgeVersion = minecraft263 ? project.neoforge_version : project.neoforge_version_264
+apply from: rootProject.file('gradle/preprocess.gradle')
+group = project.maven_group
+
+apply from: rootProject.file('gradle/maven-publish.gradle')
+base {
+	archivesName = project.archives_name
+}
+
+sourceSets {
+	main {
+		java {
+			setSrcDirs(preprocessedMainSources())
+			def stubSource = preprocessedSource('compat-stubs').toPath().toAbsolutePath().normalize()
+			def neoforgeSource = preprocessedSource('neoforge-26.3').toPath().toAbsolutePath().normalize()
+			def commonSource = preprocessedSource('common').toPath().toAbsolutePath().normalize()
+			// TaCZ 使用共享实现；First-person Model 和 Carry On 由 preprocessTarget.compat 选择真实现。
+			// 女仆联动仅在 26.3 使用 NeoForge 实现，26.4 使用存根。
+			// Gradle 也会对目录调用排除器，目录路径不带尾斜杠。
+			exclude { FileTreeElement e ->
+				def relativePath = e.relativePath.pathString
+				if (!firstPersonMixinEnabled &&
+						relativePath == 'com/elfmcys/yesstevemodel/neoforge/mixin/client/RenderHandEventListenerMixin.java') {
+					return true
+				}
+				def absolutePath = e.file.toPath().toAbsolutePath().normalize()
+				def optional = optionalCompatExclusion(relativePath, absolutePath)
+				if (optional != null) return optional
+				if (relativePath == 'rip/ysm/compat/gun' && absolutePath.startsWith(commonSource)) return false
+				if (relativePath == 'rip/ysm/compat/gun/tacz' || relativePath.startsWith('rip/ysm/compat/gun/tacz/')) {
+					return !absolutePath.startsWith(commonSource)
+				}
+				if (relativePath == 'rip/ysm/compat/touhoulittlemaid' ||
+						relativePath.startsWith('rip/ysm/compat/touhoulittlemaid/')) {
+					return !absolutePath.startsWith(minecraft263 ? neoforgeSource : stubSource)
+				}
+				if (!minecraft263 && (relativePath.contains('/client/compat/touhoulittlemaid') ||
+						relativePath.contains('/gui/TouhouMaid') || relativePath.contains('/gui/button/TouhouMaid'))) return true
+				return relativePath.startsWith('rip/ysm/compat/') && !absolutePath.startsWith(stubSource)
+			}
+		}
+		resources {
+			srcDirs rootProject.file('common/src/main/resources'), rootProject.file('neoforge-26.3/src/main/resources')
+			if (!minecraft263) exclude 'yes_steve_model_263.mixins.json'
+			if (!firstPersonMixinEnabled) exclude 'yes_steve_model_neoforge_firstperson.mixins.json'
+		}
+	}
+}
+
+neoForge {
+	version = neoForgeVersion
+
+	runs {
+		client {
+			client()
+		}
+		server {
+			server()
+		}
+	}
+
+	mods {
+		yes_steve_model {
+			sourceSet sourceSets.main
+		}
+	}
+}
+
+dependencies {
+	if (firstPersonMixinEnabled) {
+		compileOnly "maven.modrinth:first-person-model:${firstperson_neoforge_version}"
+		if (firstperson_dev_runtime.toBoolean()) {
+			runtimeOnly "maven.modrinth:first-person-model:${firstperson_neoforge_version}"
+		}
+	}
+	if (carryOnMixinEnabled) {
+		compileOnly "maven.modrinth:carry-on:${carryon_neoforge_version}"
+		if (carryon_dev_runtime.toBoolean()) runtimeOnly "maven.modrinth:carry-on:${carryon_neoforge_version}"
+	}
+	implementation "com.github.TartaricAlkaline:ImageStream:1.0.0"
+	// 客户端和服务端都要解码模型贴图，因此将 ImageStream 内嵌到发布 JAR。
+	jarJar "com.github.TartaricAlkaline:ImageStream:1.0.0"
+
+	// 使用 NeoForge 自带的 Night Config，避免运行时加载两个版本。
+
+	// Touhou Little Maid 联动：软依赖，运行期由 ModList 判定。
+	// 使用 Zaku Maven 上的固定构件，不需要本地编译女仆。
+	if (minecraft263) {
+		compileOnly("com.github.tartaricacid:touhoulittlemaid-neoforge:${tlm_neoforge_version}") {
+			transitive = false
+		}
+		if (tlm_dev_runtime.toBoolean()) {
+			runtimeOnly "com.github.tartaricacid:touhoulittlemaid-neoforge:${tlm_neoforge_version}"
+		}
+	}
+}
+
+processResources {
+	// 与 fabric 模块同理：Gradle 9 起同一源码集内重复资源条目会直接中断构建。
+	duplicatesStrategy = DuplicatesStrategy.INCLUDE
+
+	def minecraftMixins = minecraft263 ? '\n[[mixins]]\nconfig = "yes_steve_model_263.mixins.json"' : ''
+	def minecraftRange = minecraft263 ? '[26.3,26.4)' : '[26.4,26.5)'
+	def neoForgeRange = minecraft263 ? '[1,)' : "[${neoForgeVersion},)"
+	def firstPersonMixins = firstPersonMixinEnabled ? '''
+[[mixins]]
+config = "yes_steve_model_firstperson.mixins.json"
+
+[[mixins]]
+config = "yes_steve_model_neoforge_firstperson.mixins.json"
+'''.stripTrailing() : ''
+	def metadata = [version: project.version, minecraftRange: minecraftRange, neoForgeRange: neoForgeRange,
+	                minecraftMixins: minecraftMixins, firstPersonMixin: firstPersonMixins,
+	                carryonMixin: carryOnMixinEnabled ? '\n[[mixins]]\nconfig = "yes_steve_model_carryon.mixins.json"' : '']
+	inputs.properties metadata
+	filesMatching("META-INF/neoforge.mods.toml") {
+		expand metadata
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+	it.options.compilerArgs.addAll(['-Xlint:none', '-nowarn', '-Xmaxerrs', '10000', '-Xmaxwarns', '10000'])
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+jar {
+	from(rootProject.file('LICENSE'))
+}
