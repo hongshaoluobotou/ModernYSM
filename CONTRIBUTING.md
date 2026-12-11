@@ -47,4 +47,4 @@
 - 验证 Carry On 时，对 26.3 的 `runClient` 加 `-Pcarryon_dev_runtime=true`；也要检查未安装时的启动。该开关不改变发布包内容。
 - Fabric / NeoForge 26.3 的 `runClient` 可加 `-Pfirstperson_dev_runtime=true` 验证 First-person Model。两个开关可同时启用；共存测试请分别检查本地第一人称、第三人称、纸娃娃和远程玩家，不能只看主菜单启动。
 - 与 TaCZ 26.3 共存时，检查持动画物品、瞄准、切槽收枪以及过渡结束后的普通物品。收枪时即使真实主手已经切到普通物品，TaCZ 暂存的枪仍应继续使用 YSM 手臂。本地世界身体提取只跳过 TaCZ 自己的否决；NeoForge 的手部事件只让 First-person Model 自己不取消 TaCZ 的绘制，不撤销其他监听器的取消结果。
-- 报告问题时，请附 Minecraft、加载器和模组版本；渲染问题请注明图形后端。维护注意事项与历次移植记录见 [AGENTS.md](AGENTS.md)。
+- 报告问题时，请附 Minecraft、加载器和模组版本；渲染问题请注明图形后端。操作规范见 [AGENTS.md](AGENTS.md)，移植排障结论见 [移植排障要点](docs/porting-notes.md)。
