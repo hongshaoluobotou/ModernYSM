@@ -6,7 +6,7 @@ plugins {
 version = project.mod_version
 group = project.maven_group
 base { archivesName = project.archives_name }
-ext.preprocessTarget = [mc: 260400, sourceLoader: 'fabric-26.3', overlay: '264']
+ext.preprocessTarget = [mc: 260400, sourceLoader: 'fabric-26.3', overlay: '264', compat: [tlm: null]]
 apply from: rootProject.file('gradle/preprocess.gradle')
 
 loom { mods { yes_steve_model { sourceSet sourceSets.main } } }
@@ -19,10 +19,11 @@ sourceSets {
             exclude { e ->
                 def path = e.relativePath.pathString
                 def absolutePath = e.file.toPath()
+                def optional = optionalCompatExclusion(path, absolutePath)
+                if (optional != null) return optional
                 if (path == 'rip/ysm/compat/gun' && absolutePath.startsWith(commonSource)) return false
                 if (path == 'rip/ysm/compat/gun/tacz' || path.startsWith('rip/ysm/compat/gun/tacz/')) return !absolutePath.startsWith(commonSource)
-                if (path.startsWith('rip/ysm/compat/')) return !absolutePath.startsWith(stubSource)
-                return path.contains('/compat/touhoulittlemaid') || path.contains('/gui/TouhouMaid') || path.contains('/gui/button/TouhouMaid')
+                return path.startsWith('rip/ysm/compat/') && !absolutePath.startsWith(stubSource)
             }
         }
         resources {
@@ -49,8 +50,17 @@ dependencies {
 }
 tasks.named('test') { useJUnitPlatform() }
 processResources {
+    inputs.property 'tlmEnabled', tlmEnabled
     inputs.property 'version', project.version
-    filesMatching('fabric.mod.json') { expand version: project.version }
+    filesMatching('fabric.mod.json') {
+        expand version: project.version
+    }
+    doLast {
+        def metadataFile = new File(destinationDir, 'fabric.mod.json')
+        def metadata = new groovy.json.JsonSlurper().parse(metadataFile)
+        if (!tlmEnabled) metadata.suggests.remove('touhou_little_maid')
+        metadataFile.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(metadata)) + '\n'
+    }
 }
 java {
     withSourcesJar()
@@ -63,4 +73,5 @@ tasks.withType(JavaCompile).configureEach {
 }
 jar { from(rootProject.file('LICENSE')) }
 
+apply from: rootProject.file('gradle/tlm.gradle')
 apply from: rootProject.file('gradle/maven-publish.gradle')

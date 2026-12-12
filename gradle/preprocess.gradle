@@ -1,9 +1,10 @@
 // 各模块独立生成源码，并保留来源目录，供源码集区分同名实现和编译存根。
 def target = project.ext.preprocessTarget
 def compatSources = (target.compat ?: [:]).collectEntries { name, pkg -> ["compat-${name}".toString(), pkg] }
+ext.tlmEnabled = compatSources.containsKey('compat-tlm')
 def generatedRoot = layout.buildDirectory.dir('preprocessed/main')
 def preprocessJava = tasks.register('preprocessJava', rootProject.preprocessTaskType) {
-    vars = [MC: target.mc]
+    vars = [MC: target.mc, TLM: tlmEnabled ? 1 : 0]
     keywords = ['.java': rootProject.preprocessTaskType.DEFAULT_KEYWORDS]
     manageImports = false
     strictExtraMappings = true
@@ -27,9 +28,18 @@ ext.preprocessedMainSources = { ->
 sourceSets.main.resources.srcDirs(compatSources.keySet().collect { rootProject.file("${it}/src/main/resources") })
 ext.carryOnMixinEnabled = compatSources.containsKey('compat-carryon')
 ext.firstPersonMixinEnabled = compatSources.containsKey('compat-firstperson')
-// null 表示交回目标原有的联动排除规则；匹配目录本身和目录内的文件。
+// TLM 的共享界面来自 compat-tlm，门面和客户端实现来自对应加载器。
 ext.optionalCompatExclusion = { String path, java.nio.file.Path file ->
-    def entry = compatSources.find { source, pkg -> path == pkg || path.startsWith(pkg + '/') }
+    if (path == 'rip/ysm/compat/touhoulittlemaid' || path.startsWith('rip/ysm/compat/touhoulittlemaid/')) {
+        def source = tlmEnabled ? target.sourceLoader : 'compat-stubs'
+        return !file.startsWith(preprocessedSource(source).toPath())
+    }
+    if (!tlmEnabled && (path == 'com/elfmcys/yesstevemodel/client/compat/touhoulittlemaid' ||
+            path == 'com/elfmcys/yesstevemodel/client/gui/button/TouhouMaidModelButton.java' ||
+            path == 'com/elfmcys/yesstevemodel/client/gui/button/TouhouMaidTextureButton.java')) {
+        return true
+    }
+    def entry = compatSources.find { source, pkg -> pkg != null && (path == pkg || path.startsWith(pkg + '/')) }
     entry == null ? null : !file.startsWith(preprocessedSource(entry.key).toPath().toAbsolutePath().normalize())
 }
 tasks.withType(JavaCompile).configureEach { dependsOn preprocessJava }

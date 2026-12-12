@@ -41,11 +41,9 @@
 
 </details>
 
-26.4 的联动均未适配，统一标为 `None`。下方 TaCZ 与 Carpet 子表仅记录 26.3 的验证情况。
-
 | 模组 | fabric-26.3 | forge-26.3 | neoforge-26.3 | fabric-26.4 | forge-26.4 | neoforge-26.4 | 获取链接 | 备注 |
 |---|---|---|---|---|---|---|---|---|
-| Touhou Little Maid | Excellent | None | Excellent | None | None | None | [配套 Releases](https://github.com/hongshaoluobotou/TouhouLittleMaid/releases) · [分支源码](https://github.com/hongshaoluobotou/TouhouLittleMaid) | 女仆模型、纹理、动画、预览与轮盘已接入；TLM 无 Forge 版 |
+| Touhou Little Maid | Excellent | None | Excellent | Good | None | Good | [配套 Releases](https://github.com/hongshaoluobotou/TouhouLittleMaid/releases) · [分支源码](https://github.com/hongshaoluobotou/TouhouLittleMaid) | 女仆模型、纹理、动画、预览与轮盘已接入。26.4 的 Fabric 和 NeoForge 均已通过 OpenGL、Vulkan 双客户端[联调验证](CONTRIBUTING.md#女仆联调)。TLM 无 Forge 版 |
 | Iris | Well | None | None | None | None | None | [Modrinth](https://modrinth.com/mod/iris) · [源码](https://github.com/IrisShaders/Iris) | 已有兼容回退；部分半透明模型改为镂空显示，可能丢失渐变透明 |
 | Sodium | Well | None | None | Unknow | None | None | [Modrinth](https://modrinth.com/mod/sodium) · [源码](https://github.com/CaffeineMC/sodium) | 不作全组合兼容承诺；使用光影时同时核对 Iris 及前置 |
 | Freecam | Excellent | None | Excellent | Excellent | None | Excellent | [Modrinth](https://modrinth.com/mod/freecam) · [源码](https://github.com/MinecraftFreecam/Freecam) | 已处理游离相机与身体判定，不代表所有版本已完整验证 |

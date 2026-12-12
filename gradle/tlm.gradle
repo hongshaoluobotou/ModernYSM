@@ -1,0 +1,65 @@
+if (!tlmEnabled) return
+
+// TLM 的四个目标使用相同的选择顺序：指定 JAR、本地工程、固定 Maven 构件。
+def (loader, mc) = project.name.split('-', 2)
+def target = project.name
+def jarProperty = "tlm_${loader}_jar_${preprocessTarget.overlay}"
+def explicitJar = providers.gradleProperty(jarProperty).orNull
+def localDir = providers.gradleProperty('tlm_local_dir').orNull
+def baseVersion = "${tlm_mod_version}-${loader}+mc${mc}"
+def runtime = loader == 'fabric' ? 'localRuntime' : 'runtimeOnly'
+def enabled = tlm_dev_runtime.toBoolean()
+
+if (explicitJar || localDir) {
+    def jar = explicitJar ? rootProject.file(explicitJar) :
+            rootProject.file("${localDir}/${target}/build/libs/touhoulittlemaid-${baseVersion}.jar")
+    // 延迟到解析目标的 classpath 时检查，允许只构建一个女仆模块。
+    def maid = files(providers.provider {
+        if (!jar.isFile()) {
+            throw new GradleException("${target} 找不到 TLM 构件 ${jar}，请构建对应模块或设置 -P${jarProperty}=<jar>")
+        }
+        jar
+    })
+    dependencies.add('compileOnly', maid)
+    if (enabled) dependencies.add(runtime, maid)
+    return
+}
+
+// 26.3 沿用原 artifactId，26.4 在 artifactId 中也包含游戏版本。
+def legacyArtifact = "touhoulittlemaid-${loader}"
+def artifact = mc == '26.3' ? legacyArtifact : "${legacyArtifact}-${mc}"
+def pinnedVersion = "${baseVersion}-${tlm_revision}"
+def localRepo = rootProject.file('.gradle/tlm-maven')
+def localJar = new File(localRepo, "com/github/tartaricacid/${artifact}/${pinnedVersion}/${artifact}-${pinnedVersion}.jar")
+def published = tlm_published.toBoolean()
+def useLocalRepo = !published && localJar.isFile()
+repositories {
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = useLocalRepo ? 'tlmLocal' : 'zaku'
+                url = useLocalRepo ? localRepo : 'https://maven.zaku.ltd/'
+            }
+        }
+        filter { includeGroup 'com.github.tartaricacid' }
+    }
+}
+
+def coordinate = "com.github.tartaricacid:${artifact}:${pinnedVersion}"
+// 新提交发布前，干净检出仍可编译。禁止把 26.3 构件注入 26.4 运行环境。
+def useLegacy = !published && !useLocalRepo
+if (useLegacy) {
+    def legacyVersion = loader == 'fabric' ? tlm_version : tlm_neoforge_version
+    coordinate = "com.github.tartaricacid:${legacyArtifact}:${legacyVersion}"
+}
+dependencies.add('compileOnly', coordinate) { transitive = false }
+if (!enabled) return
+
+if (useLegacy && mc == '26.4') {
+    dependencies.add(runtime, files(providers.provider {
+        throw new GradleException("${target} 缺少 TLM ${pinnedVersion}，请安装本地 Maven 构件，" +
+                "或设置 -Ptlm_local_dir=<TLM 工程目录> 或 -P${jarProperty}=<jar>")
+    }))
+} else {
+    dependencies.add(runtime, coordinate)
+}

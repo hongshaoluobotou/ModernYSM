@@ -87,7 +87,7 @@ public class PlayerTextureScreen extends Screen {
         }
     }
 
-    public PlayerTextureScreen(PlayerModelScreen modelScreen, String str, ModelAssembly modelAssembly) {
+    public PlayerTextureScreen(PlayerModelScreen parentScreen, String modelId, ModelAssembly modelAssembly) {
         super(Component.literal("Player Texture GUI"));
         this.currentAnimation = StringPool.EMPTY;
         this.offsetX = 0.0f;
@@ -97,12 +97,12 @@ public class PlayerTextureScreen extends Screen {
         this.pitch = -5.0f;
         this.showGround = true;
         this.modelHolder = new PlayerPreviewEntity();
-        for (PlayerPreviewEntity c0685xf513e8bf : texturePreviewHolders) {
-            c0685xf513e8bf.resetModel();
-            c0685xf513e8bf.getAnimationStateMachine().setCurrentAnimation("idle");
+        for (PlayerPreviewEntity previewHolder : texturePreviewHolders) {
+            previewHolder.resetModel();
+            previewHolder.getAnimationStateMachine().setCurrentAnimation("idle");
         }
-        this.parentScreen = modelScreen;
-        this.modelId = str;
+        this.parentScreen = parentScreen;
+        this.modelId = modelId;
         this.renderContext = modelAssembly;
         this.textureMap = modelAssembly.getAnimationBundle().getTextures();
         this.animationKeys = new ArrayList(modelAssembly.getAnimationBundle().getMainAnimations().keySet());
@@ -237,18 +237,15 @@ public class PlayerTextureScreen extends Screen {
         });
     }
 
-    public void renderTexturePreview(GuiGraphicsExtractor guiGraphics) {
-        // 26.3 port: 与 1.20.1 PlayerTextureScreen 逐值对照 ——
-        //   scissor (guiLeft+93, guiTop) ~ (guiLeft+299, guiTop+235)；
-        //   renderEntityPreview(cx = guiLeft+149.5+40+offsetX, cy = guiTop+117.5+80+offsetY,
-        //                       zoom, pitch, yaw, ..., showGround)
-        // renderEntityPreview 的 poseStack 为 T(cx, cy)·S(1,1,-1)·T(0,0,1000)·S(zoom)·T(0,0.8,0)·Rz(180)·Rx(-10+pitch)
-        // → feet 锚定 y = cy + 0.8·zoom；1.20.1 实体 yBodyRot = -yaw → 本方法 bodyYawDeg = -yaw-180
-        // （与 ModernPlayerTextureScreen 同一换算）。草地/床/载具装饰由 renderAnimationPreview 经
-        // YsmPreviewDecor 在同一 PiP 纹理内提交（区域 (guiLeft+93, guiTop)~(guiLeft+299, guiTop+235)
-        // 即裁剪框，1.20.1 的 scissor 换算已随 PiP 化删除）。
+    /** 每帧预览前同步贴图页绑定的模型 ID 和当前贴图。覆盖方法应从对应的预览对象读取贴图。 */
+    protected void syncPreviewModelAndTexture(String modelId) {
         PlayerCapability.get(this.minecraft.player).ifPresent(cap ->
-                this.modelHolder.initModelWithTexture(this.modelId, cap.getCurrentTextureName()));
+                this.modelHolder.initModelWithTexture(modelId, cap.getCurrentTextureName()));
+    }
+
+    public void renderTexturePreview(GuiGraphicsExtractor guiGraphics) {
+        // 与 ModernPlayerTextureScreen 共用朝向和脚底锚点换算，装饰与模型在同一预览区域绘制。
+        syncPreviewModelAndTexture(this.modelId);
         ModelPreviewRenderer.renderAnimationPreview(guiGraphics, this.guiLeft + 93, this.guiTop,
                 this.guiLeft + 299, this.guiTop + 235,
                 this.zoom, -10.0f + this.pitch, -this.yaw - 180.0f,

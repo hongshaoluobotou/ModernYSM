@@ -3,5 +3,6 @@ plugins {
 	id 'net.neoforged.moddev' version "${moddev_version}"
 }
 
-ext.preprocessTarget = [mc: 260400, sourceLoader: 'neoforge-26.3', overlay: '264']
+ext.preprocessTarget = [mc: 260400, sourceLoader: 'neoforge-26.3', overlay: '264', compat: [tlm: null]]
 apply from: rootProject.file('gradle/neoforge.gradle')
+apply from: rootProject.file('gradle/tlm.gradle')

@@ -43,9 +43,7 @@ public final class YesSteveModelNeoForgeClient {
     }
 
     public static void init(IEventBus modBus) {
-        //#if MC<260400
-        // 对应 1.20.1 forge client setup 中 TouhouLittleMaidCompat.init() 的调用位置（与 fabric 入口一致）：
-        // 纯客户端部分（屏幕/tick 事件、动画状态表、渲染桥、能力缓存回收）在此初始化。
+        //#if TLM==1
         com.elfmcys.yesstevemodel.client.compat.touhoulittlemaid.TouhouLittleMaidCompat.init();
         //#endif
         rip.ysm.compat.firstperson.FirstPersonCompat.init();

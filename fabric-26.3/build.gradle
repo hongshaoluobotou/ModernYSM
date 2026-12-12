@@ -5,7 +5,7 @@ plugins {
 
 version = project.mod_version
 ext.preprocessTarget = [mc: 260300, sourceLoader: 'fabric-26.3', overlay: '263',
-                       compat: [firstperson: 'rip/ysm/compat/firstperson', carryon: 'rip/ysm/compat/carryon']]
+                       compat: [firstperson: 'rip/ysm/compat/firstperson', carryon: 'rip/ysm/compat/carryon', tlm: null]]
 apply from: rootProject.file('gradle/preprocess.gradle')
 group = project.maven_group
 
@@ -45,12 +45,6 @@ sourceSets {
 			// relativePath 使用 Gradle 的统一分隔符；不要用平台相关的 absolutePath 字符串。
 			// 旧 compat 依赖 1.20.1，仅编译独立目录中的中性存根。
 			def stubSource = preprocessedSource('compat-stubs').toPath().toAbsolutePath().normalize()
-			// TLM 联动已恢复：门面（rip/ysm/compat/touhoulittlemaid/**）只取 fabric 模块内的真实现，
-			// common 的 @ExpectPlatform 门面与 compat-stubs 的占位实现都排除
-			// （26.3 未接入 architectury transformer，@ExpectPlatform 不会被改写）。
-			// 注意：FileTreeElement 对目录也会回调，且 relativePath 无尾部斜杠，
-			// 因此这里用不带斜杠的前缀匹配，避免整目录被误排除。
-			def fabricSource = preprocessedSource('fabric-26.3').toPath().toAbsolutePath().normalize()
 			def commonSource = preprocessedSource('common').toPath().toAbsolutePath().normalize()
 			exclude { FileTreeElement e ->
 				def relativePath = e.relativePath.pathString
@@ -60,10 +54,6 @@ sourceSets {
 				if (relativePath == 'rip/ysm/compat/gun' && absolutePath.startsWith(commonSource)) return false
 				if (relativePath == 'rip/ysm/compat/gun/tacz' || relativePath.startsWith('rip/ysm/compat/gun/tacz/')) {
 					return !absolutePath.startsWith(commonSource)
-				}
-				if (relativePath == 'rip/ysm/compat/touhoulittlemaid' ||
-						relativePath.startsWith('rip/ysm/compat/touhoulittlemaid/')) {
-					return !absolutePath.startsWith(fabricSource)
 				}
 				return relativePath.startsWith('rip/ysm/compat/') && !absolutePath.startsWith(stubSource)
 			}
@@ -92,20 +82,6 @@ dependencies {
 	implementation "com.github.TartaricAlkaline:ImageStream:1.0.0"
 	include "com.github.TartaricAlkaline:ImageStream:1.0.0"
 
-	// Touhou Little Maid 联动：软依赖，运行期由 ModList 判定。
-	// 走 Maven 坐标（而不是 fileTree 扫同级仓库的 build/libs）：版本显式、可移植，
-	// 不再隐式依赖 ../TouhouLittleMaid 的构建产物路径与 jar 命名。
-	// 使用 Zaku Maven 上的固定构件，不需要本地编译女仆。
-	// 注意：26.3 已去混淆，Loom 不会创建 mod* 重映射配置（modImplementation/modCompileOnly 均不存在），
-	// 因此这里用原生 compileOnly + Loom 的 localRuntime（后者只进 dev 运行期 classpath，不参与发布）。
-	compileOnly("com.github.tartaricacid:touhoulittlemaid-fabric:${tlm_version}") {
-		transitive = false
-	}
-	if (tlm_dev_runtime.toBoolean()) {
-		// 置 false 可验证「TLM 缺失」的软依赖路径
-		localRuntime "com.github.tartaricacid:touhoulittlemaid-fabric:${tlm_version}"
-	}
-
 	// Night Config：自研轻量 TOML 配置层（ConfigSpec）的底层库
 	implementation "com.electronwill.night-config:core:3.8.1"
 	implementation "com.electronwill.night-config:toml:3.8.1"
@@ -125,6 +101,7 @@ tasks.named('test') {
 }
 
 processResources {
+	inputs.property 'tlmEnabled', tlmEnabled
 	// Gradle 9 起，同一源码集内出现重复资源条目会直接报错（旧版静默按顺序覆盖）。
 	// 本模块的资源目录（common + fabric）本就无重名文件；显式声明保留以固定行为，
 	// 避免将来目录布局变化时构建中断（与 P1 之前的实际产物一致）。
@@ -142,6 +119,7 @@ processResources {
 		// Loom 在配置阶段也读取源元数据，因此只修改资源处理后的合法 JSON。
 		def metadataFile = new File(destinationDir, 'fabric.mod.json')
 		def metadata = new groovy.json.JsonSlurper().parse(metadataFile)
+		if (!tlmEnabled) metadata.recommends.remove('touhou_little_maid')
 		if (carryOnMixinEnabled) metadata.mixins.add('yes_steve_model_carryon.mixins.json')
 		if (firstPersonMixinEnabled) metadata.mixins.add('yes_steve_model_firstperson.mixins.json')
 		metadataFile.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(metadata)) + '\n'
@@ -170,4 +148,5 @@ jar {
 	from(rootProject.file('LICENSE'))
 }
 
+apply from: rootProject.file('gradle/tlm.gradle')
 apply from: rootProject.file('gradle/maven-publish.gradle')

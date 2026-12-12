@@ -34,16 +34,6 @@ repositories {
 
 subprojects {
 	repositories {
-		// Touhou Little Maid 来自 zaku 的固定构件，不依赖开发机的 Maven Local。
-		exclusiveContent {
-			forRepository {
-				maven {
-					name = "zaku"
-					url = "https://maven.zaku.ltd/"
-				}
-			}
-			filter { includeGroup "com.github.tartaricacid" }
-		}
 		// First-person Model、Carry On 软联动构件，以及 Fabric 女仆联动的 Cloth Config 传递依赖。
 		exclusiveContent {
 			forRepository {

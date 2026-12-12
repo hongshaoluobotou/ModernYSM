@@ -25,10 +25,10 @@ public final class YesSteveModelFabricClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        // 对应 1.20.1 forge client setup 中 TouhouLittleMaidCompat.init() 的调用位置：
-        // 纯客户端部分（动画状态表 + 渲染桥）在此初始化。
-        //#if MC<260400
+        //#if TLM==1
         com.elfmcys.yesstevemodel.client.compat.touhoulittlemaid.TouhouLittleMaidCompat.init();
+        //#endif
+        //#if MC<260400
         rip.ysm.compat.firstperson.FirstPersonCompat.init();
         rip.ysm.compat.carryon.CarryOnCompat.init();
         //#endif

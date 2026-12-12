@@ -32,3 +32,4 @@ type = "required"
 versionRange = "${minecraftRange}"
 ordering = "NONE"
 side = "BOTH"
+${tlmDependency}

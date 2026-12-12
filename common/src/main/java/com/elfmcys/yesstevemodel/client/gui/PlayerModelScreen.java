@@ -114,18 +114,31 @@ public class PlayerModelScreen extends Screen implements IGuiWidget {
         return new ModelButton(x, y, isAuthLocked, previewEntity, modelAssembly, targetModelId);
     }
 
-    public Screen createTextureScreen(PlayerModelScreen other, String str, ModelAssembly modelAssembly) {
-        if (GeneralConfig.TEXTURE_SCREEN_MODE != null && GeneralConfig.TEXTURE_SCREEN_MODE.get() == GeneralConfig.TextureScreenMode.MODERN) {
-            return new rip.ysm.gui.ModernPlayerTextureScreen(other, str, modelAssembly);
+    protected void openTextureScreen() {
+        var minecraft = Minecraft.getInstance();
+        if (minecraft.player != null) {
+            PlayerCapability.get(minecraft.player).ifPresent(cap ->
+                    minecraft.setScreenAndShow(createTextureScreen(this, cap.getModelId(), cap.getModelAssembly())));
         }
-        return new PlayerTextureScreen(other, str, modelAssembly);
     }
 
-    public Screen createModelInfoScreen(PlayerModelScreen other, ModelAssembly modelAssembly) {
-        if (GeneralConfig.MODEL_INFO_SCREEN_MODE != null && GeneralConfig.MODEL_INFO_SCREEN_MODE.get() == GeneralConfig.ModelInfoScreenMode.MODERN) {
-            return new rip.ysm.gui.ModernModelInfoScreen(other, modelAssembly);
+    public Screen createTextureScreen(PlayerModelScreen parentScreen, String modelId, ModelAssembly modelAssembly) {
+        if (GeneralConfig.TEXTURE_SCREEN_MODE != null && GeneralConfig.TEXTURE_SCREEN_MODE.get() == GeneralConfig.TextureScreenMode.MODERN) {
+            return new rip.ysm.gui.ModernPlayerTextureScreen(parentScreen, modelId, modelAssembly);
         }
-        return new ModelInfoScreen(other, modelAssembly);
+        return new PlayerTextureScreen(parentScreen, modelId, modelAssembly);
+    }
+
+    protected Optional<ModelAssembly> findCurrentModelAssemblyForInfo() {
+        var player = Minecraft.getInstance().player;
+        return player == null ? Optional.empty() : PlayerCapability.get(player).map(PlayerCapability::getModelAssembly);
+    }
+
+    public Screen createModelInfoScreen(PlayerModelScreen parentScreen, ModelAssembly modelAssembly) {
+        if (GeneralConfig.MODEL_INFO_SCREEN_MODE != null && GeneralConfig.MODEL_INFO_SCREEN_MODE.get() == GeneralConfig.ModelInfoScreenMode.MODERN) {
+            return new rip.ysm.gui.ModernModelInfoScreen(parentScreen, modelAssembly);
+        }
+        return new ModelInfoScreen(parentScreen, modelAssembly);
     }
 
     private Map<String, ModelAssembly> buildFilteredModelMap() {
@@ -355,21 +368,12 @@ public class PlayerModelScreen extends Screen implements IGuiWidget {
         this.suggestions.refresh();
         addWidget(this.searchBox);
         addRenderableWidget(new IconButton(this.guiLeft + 5, this.guiTop + 5, 20, 20, 80, 16, button -> {
-            if (Minecraft.getInstance().player != null) {
-                PlayerCapability.get(Minecraft.getInstance().player).ifPresent(cap -> {
-                    ModelAssembly modelAssembly = cap.getModelAssembly();
-                    if (modelAssembly.getModelData().getExtraInfo() != null) {
-                        Minecraft.getInstance().setScreenAndShow(createModelInfoScreen(this, modelAssembly));
-                    }
-                });
-            }
+            findCurrentModelAssemblyForInfo()
+                    .filter(assembly -> assembly.getModelData().getExtraInfo() != null)
+                    .ifPresent(assembly -> Minecraft.getInstance().setScreenAndShow(createModelInfoScreen(this, assembly)));
         })).setTooltipText("gui.yes_steve_model.model.info");
         addRenderableWidget(new IconButton(this.guiLeft + 28, this.guiTop + 5, 79, 20, 32, 16, button2 -> {
-            if (Minecraft.getInstance().player != null) {
-                PlayerCapability.get(Minecraft.getInstance().player).ifPresent(cap -> {
-                    Minecraft.getInstance().setScreenAndShow(createTextureScreen(this, cap.getModelId(), cap.getModelAssembly()));
-                });
-            }
+            openTextureScreen();
         }).setTooltipText("gui.yes_steve_model.model.texture"));
         addRenderableWidget(new ModIconButton(this.guiLeft + 110, this.guiTop + 5));
         if (StringUtils.isNotBlank(currentPath)) {

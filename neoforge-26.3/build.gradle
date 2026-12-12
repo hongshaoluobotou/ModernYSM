@@ -4,5 +4,6 @@ plugins {
 }
 
 ext.preprocessTarget = [mc: 260300, sourceLoader: 'neoforge-26.3', overlay: '263',
-                       compat: [firstperson: 'rip/ysm/compat/firstperson', carryon: 'rip/ysm/compat/carryon']]
+                       compat: [firstperson: 'rip/ysm/compat/firstperson', carryon: 'rip/ysm/compat/carryon', tlm: null]]
 apply from: rootProject.file('gradle/neoforge.gradle')
+apply from: rootProject.file('gradle/tlm.gradle')

@@ -28,6 +28,7 @@
 | `compat-stubs/` | 未启用联动的编译存根；是否选入由模块构建配置决定 |
 | `compat-carryon/` | 仅由 26.3 三个目标选入的 Carry On 客户端联动；26.4 使用存根 |
 | `compat-firstperson/` | 仅由 Fabric / NeoForge 26.3 选入的 First-person Model 联动；其他目标使用存根 |
+| `compat-tlm/` | Fabric 和 NeoForge 两个版本共用的女仆模型与贴图界面，联动入口由各加载器提供 |
 | `gradle/` | Wrapper、Forge / NeoForge 共用构建脚本、跨版本预处理脚本及其映射文件 |
 | `libs/maven/` | 当前构建使用的本地 Maven 仓库和依赖来源说明 |
 | `libs/legacy-1.20.1/` | 旧版联动参考，不加入当前构建类路径 |
@@ -36,8 +37,38 @@
 共享源码不直接依赖某一加载器。优先通过已有的平台桥接层调用加载器 API。处理 Minecraft 版本差异时，在原始源码使用 `//#if MC ...`；不要编辑 `<模块>/build/preprocessed/main/` 下的生成文件。资源和 Mixin JSON 不会经过预处理。
 
 多个加载器共用且只依赖 Minecraft 或项目自身接口的类（例如网络消息编码与载荷）放在 `common/`。网络注册、事件挂接等加载器专用实现留在对应模块。只对部分目标启用的第三方联动不放进默认共享源码集。
-可选联动由各目标的 `preprocessTarget.compat` 声明源码目录和替换的存根包，不由 Minecraft 版本号隐式决定。
+可选联动由各目标的 `preprocessTarget.compat` 声明源码目录和替换的存根包。`tlm: null` 选入共享界面、加载器实现、依赖和可选模组声明。移除该键后使用存根。
 联动专属资源（含 Mixin 配置）随该目录选入，加载器元数据按同一条件注册。共享联动测试放在 `compat-*/src/test/java`，由启用了对应实现的 Fabric 测试任务执行。
+
+### 女仆联调
+
+| 26.4 加载器 | 客户端图形后端 | 专用服务器双客户端验证 |
+| --- | --- | --- |
+| Fabric | OpenGL、Vulkan | 换装、贴图切换、轮盘动作播放与停止均同步正常 |
+| NeoForge | OpenGL、Vulkan | 换装、贴图切换、轮盘动作播放与停止均同步正常 |
+
+Fabric 和 NeoForge 的 26.3、26.4 共用 `gradle/tlm.gradle`。默认仅编译联动代码，联调时加 `-Ptlm_dev_runtime=true`，服务端将任务换成 `runServer`。
+
+```sh
+./gradlew :fabric-26.3:runClient -Ptlm_dev_runtime=true
+./gradlew :fabric-26.4:runClient -Ptlm_dev_runtime=true
+./gradlew :neoforge-26.3:runClient -Ptlm_dev_runtime=true
+./gradlew :neoforge-26.4:runClient -Ptlm_dev_runtime=true
+```
+
+依赖按以下优先级选择，路径相对于 OpenYSM 仓库根目录，也可使用绝对路径。
+
+1. 指定单个 JAR，例如 `-Ptlm_fabric_jar_264=path/to/maid.jar`。属性名中的加载器可用 `fabric` 或 `neoforge`，版本可用 `263` 或 `264`。
+2. 指定 `-Ptlm_local_dir=../TouhouLittleMaid`，从对应模块的 `build/libs` 读取与 `tlm_mod_version` 匹配的正式 JAR。先在女仆工程执行对应模块的 `assemble`。
+3. 使用固定 Maven 构件。四个目标共用 `gradle.properties` 中的 `tlm_revision`。该提交发布到 Zaku 前，可从 OpenYSM 根目录一次性安装到项目专用的本地 Maven 仓库。
+
+```sh
+../TouhouLittleMaid/gradlew -p ../TouhouLittleMaid publishToMavenLocal \
+  -Dmaven.repo.local="$PWD/.gradle/tlm-maven" \
+  -PmavenRevision="$(git -C ../TouhouLittleMaid rev-parse HEAD)"
+```
+
+安装前确认女仆工程的 HEAD 与 `tlm_revision` 一致。发布前缺少本地构件时，26.3 使用 Zaku 已发布版本，26.4 仅用该 API 编译，开启联调会提示缺少匹配构件。四个构件全部发布后将 `tlm_published` 设为 `true`，统一从 Zaku 解析锁定版本。
 
 ## 提交前检查
 
