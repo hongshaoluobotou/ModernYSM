@@ -84,13 +84,16 @@ public class CustomPlayerRenderer extends GeoReplacedEntityRenderer<Player, Cust
         if (!SpecialPlayerRenderEvent.post(renderEvent)) {
             return false;
         }
-        int packedLight = this.entityRenderDispatcher.getPackedLightCoords(player, partialTick);
+        PlayerPreviewView.Rotation portrait = PlayerPreviewView.portraitRotation(vanillaState);
+        boolean isPaperdoll = PlayerPreviewView.isPaperdoll(vanillaState);
+        boolean isGuiPreview = portrait != null || isPaperdoll;
+        // 肖像和纸娃娃沿用 GUI 提交的满亮度，只有世界中的玩家需要重新采样光照。
+        int renderLight = isGuiPreview ? vanillaState.lightCoords
+                : this.entityRenderDispatcher.getPackedLightCoords(player, partialTick);
         setCurrentCollector(submitNodeCollector);
         setLayerRenderState(vanillaState);
         GeoBufferSource bufferSource = new GeoBufferSource();
         setCurrentRTB(bufferSource);
-        PlayerPreviewView.Rotation portrait = PlayerPreviewView.portraitRotation(vanillaState);
-        boolean isPaperdoll = PlayerPreviewView.isPaperdoll(vanillaState);
         boolean oldPreview = RenderBridge.preview;
         boolean oldExtraPlayer = RenderBridge.extraPlayer;
         if (portrait != null) {
@@ -124,10 +127,8 @@ public class CustomPlayerRenderer extends GeoReplacedEntityRenderer<Player, Cust
             player.yHeadRotO = yRot;
         }
         try {
-            // GUI 预览使用提取阶段指定的光照，不再从预览实体脚下的世界重新采样。
-            int renderLight = portrait != null ? vanillaState.lightCoords : packedLight;
-            var animation = FirstPersonCompat.isLoaded() && player == Minecraft.getInstance().player
-                    && (portrait != null || isPaperdoll) ? capability.preparePreviewAnimation() : capability;
+            var animation = isGuiPreview && FirstPersonCompat.isLoaded() && player == Minecraft.getInstance().player
+                    ? capability.preparePreviewAnimation() : capability;
             renderEntityWithTexture(animation, renderEvent.getTextureLocation(), player.getYRot(), partialTick, poseStack, bufferSource, renderLight);
         } finally {
             RenderBridge.preview = oldPreview;
