@@ -2,6 +2,7 @@ version = project.mod_version
 def minecraft263 = preprocessTarget.mc == 260300
 def neoForgeVersion = minecraft263 ? project.neoforge_version : project.neoforge_version_264
 apply from: rootProject.file('gradle/preprocess.gradle')
+apply from: rootProject.file('gradle/tacz.gradle')
 group = project.maven_group
 
 apply from: rootProject.file('gradle/maven-publish.gradle')
@@ -63,13 +64,13 @@ neoForge {
 dependencies {
 	if (firstPersonMixinEnabled) {
 		compileOnly "maven.modrinth:first-person-model:${firstperson_neoforge_version}"
-		if (firstperson_dev_runtime.toBoolean()) {
+		if (devRuntimeEnabled('FIRSTPERSON')) {
 			runtimeOnly "maven.modrinth:first-person-model:${firstperson_neoforge_version}"
 		}
 	}
 	if (carryOnMixinEnabled) {
 		compileOnly "maven.modrinth:carry-on:${carryon_neoforge_version}"
-		if (carryon_dev_runtime.toBoolean()) runtimeOnly "maven.modrinth:carry-on:${carryon_neoforge_version}"
+		if (devRuntimeEnabled('CARRYON')) runtimeOnly "maven.modrinth:carry-on:${carryon_neoforge_version}"
 	}
 	implementation "com.github.TartaricAlkaline:ImageStream:1.0.0"
 	// 客户端和服务端都要解码模型贴图，因此将 ImageStream 内嵌到发布 JAR。

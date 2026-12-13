@@ -51,7 +51,7 @@
 | TweakerMore | Poor | None | None | None | None | None | [Modrinth](https://modrinth.com/mod/tweakermore) · [源码](https://github.com/Fallen-Breath/tweakermore) | 纸娃娃存在光照 bug，显示全黑 |
 | Better Combat | None | None | None | None | None | None | [Modrinth](https://modrinth.com/mod/better-combat) · [源码](https://github.com/ZsoltMolnarrr/BetterCombat) | 旧版战斗联动未恢复 |
 | Player Animator | None | None | None | None | None | None | [Modrinth](https://modrinth.com/mod/playeranimator) · [源码](https://github.com/KosmX/fabricPlayerAnimation) | 旧版动画联动未恢复 |
-| TaCZ (fork) | Excellent | Excellent | Excellent | None | None | None | [见下表 TaCZ (fork)](#tacz-fork) | [3个fork](#tacz-fork)均已适配，含第一人称和第三人称的动作和模型 |
+| TaCZ (fork) | Excellent | Excellent | Excellent | Good | None | None | [见下表 TaCZ (fork)](#tacz-fork) | 26.3 支持三条移植线，26.4 已与 q14433686-arch 的 Fabric 分支联调 |
 | Superb Warfare | None | None | None | None | None | None | [Modrinth](https://modrinth.com/mod/superb-warfare) · [源码](https://github.com/Mercurows/SuperbWarfare) | 旧版武器联动未恢复 |
 | SlashBlade | None | None | None | None | None | None | [CurseForge](https://www.curseforge.com/minecraft/mc-mods/slashblade) · [源码／后继版本](https://github.com/flammpfeil/SlashBlade) | 旧版武器联动未恢复 |
 | Iron's Spells 'n Spellbooks | None | None | None | None | None | None | [Modrinth](https://modrinth.com/mod/irons-spells-n-spellbooks) · [源码](https://github.com/iron431/Irons-Spells-n-Spellbooks) | 旧版施法联动未恢复 |
@@ -77,6 +77,7 @@
 | 移植线 | 已验证版本 | Fabric | NeoForge | Forge | 获取链接 |
 |---|---|---|---|---|---|
 | q14433686-arch | `1.2.0+fabric.26.3.R1` | ✓ | 无对应版 | 无对应版 | [源码／发布](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial) |
+| q14433686-arch | `1.2.0+fabric.26.4.R1` | ✓ | 无对应版 | 无对应版 | [26.4 发布](https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/releases/tag/26.4%E7%9A%84mod%E6%96%87%E4%BB%B6_1.2.0_R1) |
 | Modrinth unofficial port | `0.8.6+fabric26.3` | ✓ | 无对应版 | 无对应版 | [Modrinth](https://modrinth.com/mod/tacz-refabricated-unofficial-port) |
 | TACZ-updated | `1.1.8+mc26.3` | ✓ | ✓ | ✓ | [源码／发布](https://github.com/fmpapierz/TACZ-updated) |
 

@@ -87,6 +87,9 @@ fabric.properties
 .gradle
 **/build/
 **/run/
+/fabric-*/libs/
+/forge-*/libs/
+/neoforge-*/libs/
 # FG7 的 dev 运行目录（Slime Launcher 用 runs/main/{client,server}）
 **/runs/
 /logs/

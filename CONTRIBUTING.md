@@ -40,6 +40,24 @@
 可选联动由各目标的 `preprocessTarget.compat` 声明源码目录和替换的存根包。`tlm: null` 选入共享界面、加载器实现、依赖和可选模组声明。移除该键后使用存根。
 联动专属资源（含 Mixin 配置）随该目录选入，加载器元数据按同一条件注册。共享联动测试放在 `compat-*/src/test/java`，由启用了对应实现的 Fabric 测试任务执行。
 
+### 开发运行时开关
+
+默认关闭。环境变量优先于对应的 Gradle 属性，可在 IDEA 的 Gradle 运行配置中填写。使用 `true`、`1`、`on` 开启，使用 `false`、`0`、`off` 关闭。加载器会独立扫描 `mods/`，请先移出手动安装的同名模组。
+
+| 环境变量 | Gradle 属性 | 支持目标 |
+| --- | --- | --- |
+| `TLM` | `tlm_dev_runtime` | Fabric / NeoForge 26.3、26.4 |
+| `CARRYON` | `carryon_dev_runtime` | 26.3 三个加载器 |
+| `FIRSTPERSON` | `firstperson_dev_runtime` | Fabric / NeoForge 26.3 |
+| `TACZ` | `tacz_dev_runtime` | 26.3 三个加载器和 Fabric 26.4，另可[指定分支](#tacz-联调) |
+
+```sh
+TLM=true ./gradlew :fabric-26.4:runClient
+CARRYON=true ./gradlew :forge-26.3:runClient
+FIRSTPERSON=true ./gradlew :neoforge-26.3:runClient
+TLM=true CARRYON=true FIRSTPERSON=true TACZ=updated ./gradlew :fabric-26.3:runClient
+```
+
 ### 女仆联调
 
 | 26.4 加载器 | 客户端图形后端 | 专用服务器双客户端验证 |
@@ -70,6 +88,28 @@ Fabric 和 NeoForge 的 26.3、26.4 共用 `gradle/tlm.gradle`。默认仅编译
 
 安装前确认女仆工程的 HEAD 与 `tlm_revision` 一致。发布前缺少本地构件时，26.3 使用 Zaku 已发布版本，26.4 仅用该 API 编译，开启联调会提示缺少匹配构件。四个构件全部发布后将 `tlm_published` 设为 `true`，统一从 Zaku 解析锁定版本。
 
+### TaCZ 联调
+
+[各移植版](README.md#tacz-fork)的依赖由 [Gradle 脚本](gradle/tacz.gradle) 按分支解析。前置和 `modrinth` 分支来自 Modrinth Maven，`refabricated` 通过 Ivy 从 GitHub Releases 获取。首次启用时联网下载，缓存完整后可用 `--offline`。模块下的 `libs/` 已忽略，放入其中的 JAR 不参与解析。
+
+| `TACZ` | 移植线 | 目标 | 前置 |
+| --- | --- | --- | --- |
+| `refabricated` | q14433686-arch | Fabric 26.3 / 26.4 | Forge Config API Port，26.3 用 26.3.1，26.4 用 26.4.2 |
+| `modrinth` | Modrinth unofficial port | Fabric 26.3 | Forge Config API Port 26.3.1 和 Player Animation Library 1.2.7 |
+| `updated` | TACZ-updated | 26.3 三个加载器 | 无 |
+
+```bash
+TACZ=refabricated ./gradlew :fabric-26.4:runClient
+TACZ=modrinth ./gradlew :fabric-26.3:runClient
+TACZ=updated ./gradlew :neoforge-26.3:runClient
+TACZ=false ./gradlew :fabric-26.3:runClient
+./gradlew :fabric-26.3:runClient -Ptacz_dev_runtime=true
+```
+
+默认关闭。`true` 在 Fabric 选 `refabricated`，在 Forge / NeoForge 26.3 选 `updated`。环境变量 `TACZ` 优先于同样接受分支名的 Gradle 属性 `tacz_dev_runtime`。IDEA 中可在 Gradle 运行配置的环境变量栏填写 `TACZ=updated` 等。
+
+`TACZ=updated` 首次启动时，Gradle 从 GitHub 下载 [TACZ-updated 的固定提交](https://github.com/fmpapierz/TACZ-updated/commit/3c153b4a0d0fcd2ddb51762461acb28aa25f2755)，用当前 JDK 25 和上游 Gradle Wrapper 执行对应加载器的 `shadowJar`。源码和产物位于模块的 `build/tacz/`。后续启动复用已有产物，执行 `clean` 后会重新构建。也可单独运行 `TACZ=updated ./gradlew :fabric-26.3:buildTaczUpdated` 预先构建。
+
 ## 提交前检查
 
 - 运行 `git diff --check` 和 `./gradlew build`，不要提交构建产物、开发存档或临时探针。
@@ -77,5 +117,6 @@ Fabric 和 NeoForge 的 26.3、26.4 共用 `gradle/tlm.gradle`。默认仅编译
 - 渲染、输入或 Mixin 改动要启动对应客户端验证；涉及专用服务器类加载或联网同步的改动，也要验证对应服务端。
 - 验证 Carry On 时，对 26.3 的 `runClient` 加 `-Pcarryon_dev_runtime=true`；也要检查未安装时的启动。该开关不改变发布包内容。
 - Fabric / NeoForge 26.3 的 `runClient` 可加 `-Pfirstperson_dev_runtime=true` 验证 First-person Model。两个开关可同时启用；共存测试请分别检查本地第一人称、第三人称、纸娃娃和远程玩家，不能只看主菜单启动。
-- 与 TaCZ 26.3 共存时，检查持动画物品、瞄准、切槽收枪以及过渡结束后的普通物品。收枪时即使真实主手已经切到普通物品，TaCZ 暂存的枪仍应继续使用 YSM 手臂。本地世界身体提取只跳过 TaCZ 自己的否决；NeoForge 的手部事件只让 First-person Model 自己不取消 TaCZ 的绘制，不撤销其他监听器的取消结果。
+- 同时验证两个版本可用 `./gradlew :fabric-26.3:test :fabric-26.4:test -Ptacz_263_contract_jars=/path/to/tacz-26.3.jar -Ptacz_264_contract_jars=/path/to/TACZ-Refabricated-26.4.jar`。两个属性可单独使用。旧参数 `-Ptacz_contract_jars` 仅用于 26.3，优先使用 `-Ptacz_263_contract_jars`。未指定 JAR 的版本会跳过 TaCZ 契约检查。两个版本都检查共享接口，26.4 要求每个 JAR 的 `fabric.mod.json` 中 `depends.minecraft` 为 `26.4`，还检查第一人称渲染判定和第三人称提交字段。
+- 与 TaCZ 26.3 或 Fabric 26.4 共存时，检查持动画物品、瞄准、切槽收枪以及过渡结束后的普通物品。收枪时即使真实主手已经切到普通物品，TaCZ 暂存的枪仍应继续使用 YSM 手臂。26.3 与 First-person Model 共存时，本地世界身体提取只跳过 TaCZ 自己的否决；NeoForge 的手部事件只让 First-person Model 自己不取消 TaCZ 的绘制，不撤销其他监听器的取消结果。
 - 报告问题时，请附 Minecraft、加载器和模组版本；渲染问题请注明图形后端。操作规范见 [AGENTS.md](AGENTS.md)，移植排障结论见 [移植排障要点](docs/porting-notes.md)。

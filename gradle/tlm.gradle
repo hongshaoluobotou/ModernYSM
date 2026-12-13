@@ -8,7 +8,7 @@ def explicitJar = providers.gradleProperty(jarProperty).orNull
 def localDir = providers.gradleProperty('tlm_local_dir').orNull
 def baseVersion = "${tlm_mod_version}-${loader}+mc${mc}"
 def runtime = loader == 'fabric' ? 'localRuntime' : 'runtimeOnly'
-def enabled = tlm_dev_runtime.toBoolean()
+def enabled = devRuntimeEnabled('TLM')
 
 if (explicitJar || localDir) {
     def jar = explicitJar ? rootProject.file(explicitJar) :

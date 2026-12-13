@@ -1,0 +1,72 @@
+def selection = devRuntimeSetting('TACZ')
+if (selection in ['', '0', 'false', 'off']) return
+
+def (loader, mc) = project.name.split('-')
+def fabric = loader == 'fabric'
+def branch = selection in ['1', 'true', 'on'] ? (fabric ? 'refabricated' : 'updated') : selection
+def runtime = fabric ? 'localRuntime' : 'runtimeOnly'
+def configPort = mc == '26.3' ? 'JpKvrr9J' : 'SzVdWkgY'
+
+if (branch == 'refabricated' && fabric) {
+    def module = "TACZ-Refabricated-${mc}"
+    repositories.exclusiveContent {
+        forRepository {
+            repositories.ivy {
+                name = 'TaCZRefabricatedReleases'
+                url = "https://github.com/q14433686-arch/TaCZ_Refabricated_Unofficial/releases/download/${mc}的mod文件_1.2.0_R1/"
+                patternLayout { artifact '[module]-[revision].[ext]' }
+                metadataSources { artifact() }
+            }
+        }
+        filter { includeModule 'github.q14433686-arch', module }
+    }
+    dependencies.add(runtime, "github.q14433686-arch:${module}:1.2.0+fabric.${mc}.R1@jar")
+    dependencies.add(runtime, "maven.modrinth:forge-config-api-port:${configPort}")
+} else if (branch == 'modrinth' && fabric && mc == '26.3') {
+    dependencies.add(runtime, 'maven.modrinth:tacz-refabricated-unofficial-port:LrPBPYx9')
+    dependencies.add(runtime, "maven.modrinth:forge-config-api-port:${configPort}")
+    dependencies.add(runtime, 'maven.modrinth:player-animation-library:kemJXVHZ')
+} else if (branch == 'updated' && mc == '26.3') {
+    def commit = '3c153b4a0d0fcd2ddb51762461acb28aa25f2755'
+    repositories.exclusiveContent {
+        forRepository {
+            repositories.ivy {
+                name = 'TaCZUpdatedSource'
+                url = 'https://github.com/fmpapierz/TACZ-updated/archive/'
+                patternLayout { artifact '[revision].[ext]' }
+                metadataSources { artifact() }
+            }
+        }
+        filter { includeModule 'github.fmpapierz', 'TACZ-updated' }
+    }
+    def archive = configurations.detachedConfiguration(
+            dependencies.create("github.fmpapierz:TACZ-updated:${commit}@zip"))
+    def source = layout.buildDirectory.dir("tacz/TACZ-updated-${commit}").get().asFile
+    def jarFile = new File(source, "${loader}/build/libs/tacz-${loader}-1.1.8+mc26.3.jar")
+    def unpack = tasks.register('unpackTaczUpdated', Copy) {
+        from zipTree(providers.provider { archive.singleFile })
+        into source.parentFile
+    }
+    def buildMod = tasks.register('buildTaczUpdated', Exec) {
+        dependsOn unpack
+        inputs.files(archive)
+        outputs.file(jarFile)
+        // 上游使用不同的 Gradle 版本，并在 gradle.properties 中写死了 Windows JDK 路径。
+        def jdk = System.getProperty('java.home')
+        workingDir source
+        commandLine new File(jdk, 'bin/java'), '-classpath', 'gradle/wrapper/gradle-wrapper.jar',
+                'org.gradle.wrapper.GradleWrapperMain', "-Dorg.gradle.java.home=${jdk}",
+                '--configure-on-demand', ":${loader}:shadowJar"
+        if (gradle.startParameter.offline) args '--offline'
+        doLast {
+            if (!jarFile.isFile()) throw new GradleException("TACZ-updated 未生成预期产物 ${jarFile}")
+        }
+    }
+    dependencies.add(runtime, files(jarFile).builtBy(buildMod))
+} else {
+    // 仅在解析该模块运行依赖时报错，避免阻止其他加载器启动。
+    def target = project.name
+    dependencies.add(runtime, files(providers.provider {
+        throw new GradleException("${target} 不支持 TACZ=${selection}，可用组合见 CONTRIBUTING.md 的 TaCZ 联调章节")
+    }))
+}

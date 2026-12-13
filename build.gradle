@@ -33,6 +33,19 @@ repositories {
 }
 
 subprojects {
+	// 启动环境变量优先于 -P 和 gradle.properties，TaCZ 还接受移植分支名。
+	ext.devRuntimeSetting = { String name ->
+		def propertyName = name.toLowerCase(Locale.ROOT) + '_dev_runtime'
+		providers.environmentVariable(name).orElse(providers.gradleProperty(propertyName))
+				.get().trim().toLowerCase(Locale.ROOT)
+	}
+	ext.devRuntimeEnabled = { String name ->
+		def value = devRuntimeSetting(name)
+		if (value in ['true', '1', 'on', 'y']) return true
+		if (value in ['false', '0', 'off', 'n', '']) return false
+		throw new GradleException("${name} 请设置为 true 或 false")
+	}
+
 	repositories {
 		// First-person Model、Carry On 软联动构件，以及 Fabric 女仆联动的 Cloth Config 传递依赖。
 		exclusiveContent {

@@ -7,6 +7,7 @@ version = project.mod_version
 ext.preprocessTarget = [mc: 260300, sourceLoader: 'fabric-26.3', overlay: '263',
                        compat: [firstperson: 'rip/ysm/compat/firstperson', carryon: 'rip/ysm/compat/carryon', tlm: null]]
 apply from: rootProject.file('gradle/preprocess.gradle')
+apply from: rootProject.file('gradle/tacz.gradle')
 group = project.maven_group
 
 base {
@@ -70,13 +71,13 @@ dependencies {
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 	if (firstPersonMixinEnabled) {
 		compileOnly "maven.modrinth:first-person-model:${firstperson_fabric_version}"
-		if (firstperson_dev_runtime.toBoolean()) {
+		if (devRuntimeEnabled('FIRSTPERSON')) {
 			localRuntime "maven.modrinth:first-person-model:${firstperson_fabric_version}"
 		}
 	}
 	if (carryOnMixinEnabled) {
 		compileOnly "maven.modrinth:carry-on:${carryon_fabric_version}"
-		if (carryon_dev_runtime.toBoolean()) localRuntime "maven.modrinth:carry-on:${carryon_fabric_version}"
+		if (devRuntimeEnabled('CARRYON')) localRuntime "maven.modrinth:carry-on:${carryon_fabric_version}"
 	}
 
 	implementation "com.github.TartaricAlkaline:ImageStream:1.0.0"
@@ -95,8 +96,11 @@ dependencies {
 
 tasks.named('test') {
 	useJUnitPlatform()
-	if (project.hasProperty('tacz_contract_jars')) {
-		systemProperty 'ysm.tacz.contractJars', project.property('tacz_contract_jars')
+	def contractJars = providers.gradleProperty('tacz_263_contract_jars').orElse(providers.gradleProperty('tacz_contract_jars'))
+	if (contractJars.isPresent()) {
+		def jars = contractJars.get().split(File.pathSeparator).collect { rootProject.file(it) }
+		inputs.files(jars)
+		systemProperty 'ysm.tacz.contractJars', files(jars).asPath
 	}
 }
 

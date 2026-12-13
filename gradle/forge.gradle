@@ -2,6 +2,7 @@ version = project.mod_version
 def minecraft263 = preprocessTarget.mc == 260300
 def forgeVersion = minecraft263 ? project.forge_version : project.forge_version_264
 apply from: rootProject.file('gradle/preprocess.gradle')
+apply from: rootProject.file('gradle/tacz.gradle')
 group = project.maven_group
 
 base {
@@ -80,7 +81,7 @@ dependencies {
 	implementation minecraft.dependency(project.name, "net.minecraftforge:forge:${forgeVersion}")
 	if (carryOnMixinEnabled) {
 		compileOnly "maven.modrinth:carry-on:${carryon_forge_version}"
-		if (carryon_dev_runtime.toBoolean()) runtimeOnly "maven.modrinth:carry-on:${carryon_forge_version}"
+		if (devRuntimeEnabled('CARRYON')) runtimeOnly "maven.modrinth:carry-on:${carryon_forge_version}"
 	}
 
 	implementation "com.github.TartaricAlkaline:ImageStream:1.0.0"
