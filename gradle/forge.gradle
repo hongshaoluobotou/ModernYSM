@@ -1,6 +1,5 @@
 version = project.mod_version
 def minecraft263 = preprocessTarget.mc == 260300
-def forgeVersion = minecraft263 ? project.forge_version : project.forge_version_264
 apply from: rootProject.file('gradle/preprocess.gradle')
 apply from: rootProject.file('gradle/tacz.gradle')
 group = project.maven_group
@@ -78,10 +77,10 @@ configurations {
 
 dependencies {
 	// Mavenizer 将解析结果写到根工程，按目标命名以区分两个 Forge 版本。
-	implementation minecraft.dependency(project.name, "net.minecraftforge:forge:${forgeVersion}")
+	implementation minecraft.dependency(project.name, "net.minecraftforge:forge:${project.forge_version}")
 	if (carryOnMixinEnabled) {
-		compileOnly "maven.modrinth:carry-on:${carryon_forge_version}"
-		if (devRuntimeEnabled('CARRYON')) runtimeOnly "maven.modrinth:carry-on:${carryon_forge_version}"
+		compileOnly "maven.modrinth:carry-on:${carryon_version}"
+		if (devRuntimeEnabled('CARRYON')) runtimeOnly "maven.modrinth:carry-on:${carryon_version}"
 	}
 
 	implementation "com.github.TartaricAlkaline:ImageStream:1.0.0"
@@ -124,8 +123,8 @@ processResources {
 	duplicatesStrategy = DuplicatesStrategy.INCLUDE
 	def devMixinConfigs = mixinConfigs.join(',\n ')
 	def metadata = [version: project.version,
-	                minecraftRange: minecraft263 ? '[26.3,26.4)' : '[26.4,26.5)',
-	                forgeRange: minecraft263 ? '[1,)' : "[${forgeVersion.split('-', 2)[1]},)"]
+	                minecraftRange: project.minecraft_version_range,
+	                forgeRange: minecraft263 ? '[1,)' : '[67.0.0,)']
 	def packFormats = [minFormat: minecraft263 ? 97 : 104, maxFormat: minecraft263 ? 121 : 129]
 	inputs.properties(metadata + packFormats + [mixinConfigs: devMixinConfigs])
 	filesMatching('META-INF/MANIFEST.MF') {

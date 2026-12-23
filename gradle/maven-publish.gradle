@@ -1,7 +1,7 @@
 apply plugin: 'maven-publish'
 
-def (loader, minecraftTarget) = project.name.split('-', 2)
-def minecraftVersion = minecraftTarget == '26.4' ? project.minecraft_version_264 : project.minecraft_version
+def loader = project.name.split('-', 2)[0]
+def minecraftVersion = project.minecraft_version
 def revision = providers.gradleProperty('mavenRevision')
 
 publishing {

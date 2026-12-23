@@ -70,14 +70,14 @@ dependencies {
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 	if (firstPersonMixinEnabled) {
-		compileOnly "maven.modrinth:first-person-model:${firstperson_fabric_version}"
+		compileOnly "maven.modrinth:first-person-model:${firstperson_version}"
 		if (devRuntimeEnabled('FIRSTPERSON')) {
-			localRuntime "maven.modrinth:first-person-model:${firstperson_fabric_version}"
+			localRuntime "maven.modrinth:first-person-model:${firstperson_version}"
 		}
 	}
 	if (carryOnMixinEnabled) {
-		compileOnly "maven.modrinth:carry-on:${carryon_fabric_version}"
-		if (devRuntimeEnabled('CARRYON')) localRuntime "maven.modrinth:carry-on:${carryon_fabric_version}"
+		compileOnly "maven.modrinth:carry-on:${carryon_version}"
+		if (devRuntimeEnabled('CARRYON')) localRuntime "maven.modrinth:carry-on:${carryon_version}"
 	}
 
 	implementation "com.github.TartaricAlkaline:ImageStream:1.0.0"

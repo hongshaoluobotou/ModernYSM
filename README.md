@@ -11,9 +11,11 @@
 | 26.3 | Fabric | Loader 0.19.5、Fabric API 0.161.0+26.3 | `openysm-fabric-26.3` |
 | 26.3 | NeoForge | NeoForge 26.3.0.99 | `openysm-neoforge-26.3` |
 | 26.3 | Forge | Forge 26.3-66.1.2 | `openysm-forge-26.3` |
-| 26.4 | Fabric | Loader 0.20.1、Fabric API 0.169.3+26.4 | `openysm-fabric-26.4` |
-| 26.4 | Forge | Forge 26.4-67.0.0 | `openysm-forge-26.4` |
-| 26.4 | NeoForge | NeoForge 26.4.0.4-beta | `openysm-neoforge-26.4` |
+| 26.4 / 26.4.1 | Fabric | Loader 0.20.1、Fabric API 0.169.3+26.4.1 | `openysm-fabric-26.4` |
+| 26.4 / 26.4.1 | Forge | Forge 26.4.1-68.0.0 | `openysm-forge-26.4` |
+| 26.4 / 26.4.1 | NeoForge | NeoForge 26.4.1.0-beta | `openysm-neoforge-26.4` |
+
+26.4 和 26.4.1 共用同一加载器的 JAR。请按游戏版本安装对应的加载器和 Fabric API。26.4 的 NeoForge 至少需要 26.4.0.34-beta。
 
 ## 使用
 

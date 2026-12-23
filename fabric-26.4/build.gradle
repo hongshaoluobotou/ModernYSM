@@ -36,9 +36,9 @@ sourceSets {
     test.java.srcDir '../common/src/test/java'
 }
 dependencies {
-    minecraft "com.mojang:minecraft:${minecraft_version_264}"
-    implementation "net.fabricmc:fabric-loader:${loader_version_264}"
-    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version_264}"
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
     implementation 'com.github.TartaricAlkaline:ImageStream:1.0.0'
     include 'com.github.TartaricAlkaline:ImageStream:1.0.0'
     ['core', 'toml'].each {

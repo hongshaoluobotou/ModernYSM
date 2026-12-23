@@ -21,8 +21,8 @@ import net.minecraftforge.fml.loading.FMLEnvironment;
 @Mod(YesSteveModel.MOD_ID)
 public final class YesSteveModelForge {
 
-    public YesSteveModelForge() {
-        ForgeModBus.set(FMLJavaModLoadingContext.get().getModBusGroup());
+    public YesSteveModelForge(FMLJavaModLoadingContext context) {
+        ForgeModBus.set(context.getModBusGroup());
         YesSteveModel.init();
         ForgeCapabilityHooks.register();
         if (FMLEnvironment.dist.isClient()) {

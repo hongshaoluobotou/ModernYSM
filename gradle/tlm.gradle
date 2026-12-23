@@ -6,7 +6,10 @@ def target = project.name
 def jarProperty = "tlm_${loader}_jar_${preprocessTarget.overlay}"
 def explicitJar = providers.gradleProperty(jarProperty).orNull
 def localDir = providers.gradleProperty('tlm_local_dir').orNull
-def baseVersion = "${tlm_mod_version}-${loader}+mc${mc}"
+def published = tlm_published.toBoolean()
+// 上游构件标签与模块名中的游戏版本不同时，由该模块指定。
+def minecraftVersionLabel = project.findProperty('tlm_minecraft_version_label') ?: mc
+def baseVersion = "${tlm_mod_version}-${loader}+mc${minecraftVersionLabel}"
 def runtime = loader == 'fabric' ? 'localRuntime' : 'runtimeOnly'
 def enabled = devRuntimeEnabled('TLM')
 
@@ -31,7 +34,6 @@ def artifact = mc == '26.3' ? legacyArtifact : "${legacyArtifact}-${mc}"
 def pinnedVersion = "${baseVersion}-${tlm_revision}"
 def localRepo = rootProject.file('.gradle/tlm-maven')
 def localJar = new File(localRepo, "com/github/tartaricacid/${artifact}/${pinnedVersion}/${artifact}-${pinnedVersion}.jar")
-def published = tlm_published.toBoolean()
 def useLocalRepo = !published && localJar.isFile()
 repositories {
     exclusiveContent {
@@ -49,8 +51,7 @@ def coordinate = "com.github.tartaricacid:${artifact}:${pinnedVersion}"
 // 新提交发布前，干净检出仍可编译。禁止把 26.3 构件注入 26.4 运行环境。
 def useLegacy = !published && !useLocalRepo
 if (useLegacy) {
-    def legacyVersion = loader == 'fabric' ? tlm_version : tlm_neoforge_version
-    coordinate = "com.github.tartaricacid:${legacyArtifact}:${legacyVersion}"
+    coordinate = "com.github.tartaricacid:${legacyArtifact}:${project.tlm_legacy_version}"
 }
 dependencies.add('compileOnly', coordinate) { transitive = false }
 if (!enabled) return

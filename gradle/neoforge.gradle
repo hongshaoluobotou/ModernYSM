@@ -1,6 +1,5 @@
 version = project.mod_version
 def minecraft263 = preprocessTarget.mc == 260300
-def neoForgeVersion = minecraft263 ? project.neoforge_version : project.neoforge_version_264
 apply from: rootProject.file('gradle/preprocess.gradle')
 apply from: rootProject.file('gradle/tacz.gradle')
 group = project.maven_group
@@ -43,7 +42,7 @@ sourceSets {
 }
 
 neoForge {
-	version = neoForgeVersion
+	version = project.neoforge_version
 
 	runs {
 		client {
@@ -63,14 +62,14 @@ neoForge {
 
 dependencies {
 	if (firstPersonMixinEnabled) {
-		compileOnly "maven.modrinth:first-person-model:${firstperson_neoforge_version}"
+		compileOnly "maven.modrinth:first-person-model:${firstperson_version}"
 		if (devRuntimeEnabled('FIRSTPERSON')) {
-			runtimeOnly "maven.modrinth:first-person-model:${firstperson_neoforge_version}"
+			runtimeOnly "maven.modrinth:first-person-model:${firstperson_version}"
 		}
 	}
 	if (carryOnMixinEnabled) {
-		compileOnly "maven.modrinth:carry-on:${carryon_neoforge_version}"
-		if (devRuntimeEnabled('CARRYON')) runtimeOnly "maven.modrinth:carry-on:${carryon_neoforge_version}"
+		compileOnly "maven.modrinth:carry-on:${carryon_version}"
+		if (devRuntimeEnabled('CARRYON')) runtimeOnly "maven.modrinth:carry-on:${carryon_version}"
 	}
 	implementation "com.github.TartaricAlkaline:ImageStream:1.0.0"
 	// 客户端和服务端都要解码模型贴图，因此将 ImageStream 内嵌到发布 JAR。
@@ -84,8 +83,8 @@ processResources {
 	duplicatesStrategy = DuplicatesStrategy.INCLUDE
 
 	def minecraftMixins = minecraft263 ? '\n[[mixins]]\nconfig = "yes_steve_model_263.mixins.json"' : ''
-	def minecraftRange = minecraft263 ? '[26.3,26.4)' : '[26.4,26.5)'
-	def neoForgeRange = minecraft263 ? '[1,)' : "[${neoForgeVersion},)"
+	def minecraftRange = project.minecraft_version_range
+	def neoForgeRange = minecraft263 ? '[1,)' : '[26.4.0.34-beta,)'
 	def firstPersonMixins = firstPersonMixinEnabled ? '''
 [[mixins]]
 config = "yes_steve_model_firstperson.mixins.json"
